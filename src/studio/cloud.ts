@@ -1,7 +1,7 @@
 import { supabase } from "../lib/supabase";
 
 export type CloudStudio = "video" | "audio";
-export type CloudMedia = { id: string; name: string; blob: Blob };
+export type CloudMedia = { id: string; name: string; blob: Blob; metadata?: Record<string, unknown> };
 
 async function currentUser() {
   const { data, error } = await supabase.auth.getUser();
@@ -28,6 +28,7 @@ export async function saveCloudMedia(studio: CloudStudio, media: CloudMedia): Pr
     media_id: media.id,
     file_name: media.name,
     mime_type: media.blob.type || "application/octet-stream",
+    metadata: media.metadata ?? {},
     updated_at: new Date().toISOString(),
   }, { onConflict: "user_id,studio,media_id" });
   if (error) throw error;
@@ -58,7 +59,7 @@ export async function loadCloudStudio(studio: CloudStudio): Promise<{ project: u
   const user = await currentUser();
   const [{ data: projectRow, error: projectError }, { data: rows, error: mediaError }] = await Promise.all([
     supabase.from("studio_projects").select("project_data").eq("user_id", user.id).eq("studio", studio).maybeSingle(),
-    supabase.from("studio_media").select("media_id,file_name").eq("user_id", user.id).eq("studio", studio),
+    supabase.from("studio_media").select("media_id,file_name,metadata").eq("user_id", user.id).eq("studio", studio),
   ]);
   if (projectError) throw projectError;
   if (mediaError) throw mediaError;
@@ -67,7 +68,7 @@ export async function loadCloudStudio(studio: CloudStudio): Promise<{ project: u
     const path = mediaPath(user.id, studio, row.media_id);
     const { data, error } = await supabase.storage.from("studio-media").download(path);
     if (error) throw error;
-    media.push({ id: row.media_id, name: row.file_name, blob: data });
+    media.push({ id: row.media_id, name: row.file_name, blob: data, metadata: row.metadata ?? {} });
   }
   return { project: projectRow?.project_data ?? null, media };
 }
