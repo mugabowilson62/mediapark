@@ -6,7 +6,7 @@ import { supabase } from "./lib/supabase";
 // The Supabase Auth URL allowlist must also include this exact origin.
 const MEDIAPARK_SITE_URL = "https://mediapark.onrender.com";
 
-export default function AuthScreen() {
+export default function AuthScreen({ onCancel }: { onCancel: () => void }) {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -83,6 +83,7 @@ export default function AuthScreen() {
             {message && <div className="auth-feedback success" role="status">{message}</div>}
             <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Please wait..." : mode === "signin" ? "Sign in to MediaPark" : "Create my account"} <ArrowRight size={17} /></button>
           </form>
+          <button type="button" className="auth-back-home" onClick={onCancel}>← Back to public home</button>
           <p className="auth-security-note"><LockKeyhole size={14} /> Your account is secured by Supabase authentication.</p>
           <p className="auth-public-note">Just visiting? You can view the public home page after signing in to explore member features.</p>
         </div>
