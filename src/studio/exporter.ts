@@ -81,7 +81,9 @@ function drawFitted(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw
   const w = sw * scale;
   const h = sh * scale;
   ctx.globalAlpha = clamp(alpha, 0, 1);
+  ctx.filter = colorFilter(clip);
   ctx.drawImage(source, (cw - w) / 2, (ch - h) / 2, w, h);
+  ctx.filter = "none";
   ctx.globalAlpha = 1;
 }
 
