@@ -101,13 +101,14 @@ function App() {
     return () => window.removeEventListener("keydown", handleKeyboardShortcut);
   }, []);
 
-  if (authLoading) return <div className="auth-loading">Preparing your MediaPark workspace…</div>;
   useEffect(() => {
     if (session && pendingFeature) {
       setActiveNav(pendingFeature);
       setPendingFeature(null);
     }
   }, [session, pendingFeature]);
+
+  if (authLoading) return <div className="auth-loading">Preparing your MediaPark workspace…</div>;
 
   if (!session && pendingFeature) return <AuthScreen onCancel={() => setPendingFeature(null)} />;
 
