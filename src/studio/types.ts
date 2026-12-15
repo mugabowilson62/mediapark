@@ -54,6 +54,12 @@ export type Clip = {
   titleStyle?: TitleStyle;
   color?: string;
   size?: number;
+  /** Per-clip color correction; optional for compatibility with older projects. */
+  exposure?: number;
+  contrast?: number;
+  temperature?: number;
+  saturation?: number;
+  hue?: number;
 };
 
 export type Project = { tracks: Track[]; clips: Clip[] };

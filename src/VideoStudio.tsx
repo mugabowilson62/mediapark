@@ -114,6 +114,16 @@ function FrameStrip({ media, clip, pps, height }: { media: Media; clip: Clip; pp
   );
 }
 
+function colorFilter(clip: Clip): string {
+  const exposure = clip.exposure ?? 0;
+  const contrast = (clip.contrast ?? 100) / 100;
+  const temperature = clip.temperature ?? 0;
+  const saturation = (clip.saturation ?? 100) / 100;
+  const hue = (clip.hue ?? 0) - temperature * 0.12;
+  const warm = Math.max(0, temperature) / 500;
+  return `brightness(${Math.pow(2, exposure)}) contrast(${contrast}) saturate(${saturation}) hue-rotate(${hue}deg) sepia(${warm})`;
+}
+
 function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
   clip: Clip; media: Media; time: number; playing: boolean; muted: boolean; asAudio: boolean;
 }) {
@@ -139,7 +149,7 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
   }, [local, playing, muted, volume, clip.speed]);
 
   if (asAudio || media.kind === "audio") return <audio ref={setElement} src={media.url} preload="auto" />;
-  const style: CSSProperties = { opacity: clip.opacity * fade, objectFit: clip.fit, transform: clip.zoom !== 1 ? "scale(" + clip.zoom + ")" : undefined };
+  const style: CSSProperties = { opacity: clip.opacity * fade, objectFit: clip.fit, transform: clip.zoom !== 1 ? "scale(" + clip.zoom + ")" : undefined, filter: colorFilter(clip) };
   if (media.kind === "image") return <img className="vs-layer" style={style} src={media.url} alt="" />;
   return <video ref={setElement} className="vs-layer" style={style} src={media.url} playsInline preload="auto" />;
 }
@@ -1064,6 +1074,36 @@ export default function VideoStudio() {
                 </label>
               )}
 
+              {selectedTrack?.kind === "video" && selectedMedia && (
+                <section className="vs-color-panel" aria-label="Color correction">
+                  <div className="vs-color-head"><b>Color correction</b><button type="button" onClick={() => updateClip(selected.id, { exposure: 0, contrast: 100, temperature: 0, saturation: 100, hue: 0 })}>Reset</button></div>
+                  <div className="vs-color-presets">
+                    {[
+                      { name: "Natural", values: { exposure: 0, contrast: 100, temperature: 0, saturation: 100, hue: 0 } },
+                      { name: "Warm", values: { exposure: 0.15, contrast: 108, temperature: 32, saturation: 112, hue: 0 } },
+                      { name: "Cool", values: { exposure: 0, contrast: 108, temperature: -30, saturation: 105, hue: 0 } },
+                      { name: "Cinematic", values: { exposure: -0.15, contrast: 118, temperature: -12, saturation: 92, hue: 0 } },
+                      { name: "Mono", values: { exposure: 0, contrast: 112, temperature: 0, saturation: 0, hue: 0 } },
+                    ].map((preset) => <button key={preset.name} type="button" onClick={() => updateClip(selected.id, preset.values)}>{preset.name}</button>)}
+                  </div>
+                  <label className="vs-field">Exposure <output>{(selected.exposure ?? 0).toFixed(1)} EV</output>
+                    <input type="range" min={-2} max={2} step={0.05} value={selected.exposure ?? 0} onChange={(e) => updateClip(selected.id, { exposure: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                  </label>
+                  <label className="vs-field">Contrast <output>{selected.contrast ?? 100}%</output>
+                    <input type="range" min={0} max={200} step={1} value={selected.contrast ?? 100} onChange={(e) => updateClip(selected.id, { contrast: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                  </label>
+                  <label className="vs-field">Temperature <output>{selected.temperature ?? 0}</output>
+                    <input type="range" min={-100} max={100} step={1} value={selected.temperature ?? 0} onChange={(e) => updateClip(selected.id, { temperature: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                  </label>
+                  <label className="vs-field">Saturation <output>{selected.saturation ?? 100}%</output>
+                    <input type="range" min={0} max={200} step={1} value={selected.saturation ?? 100} onChange={(e) => updateClip(selected.id, { saturation: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                  </label>
+                  <label className="vs-field">Hue <output>{selected.hue ?? 0}°</output>
+                    <input type="range" min={-180} max={180} step={1} value={selected.hue ?? 0} onChange={(e) => updateClip(selected.id, { hue: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                  </label>
+                  <p className="vs-hint">Adjustments are saved with this clip and included in video export.</p>
+                </section>
+              )}
               {selectedTrack?.kind === "video" && selectedMedia && (
                 <>
                   <div className="vs-field">Framing
