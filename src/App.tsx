@@ -198,7 +198,7 @@ function App() {
       })}
       <div className="sidebar-bottom">
         <div className="upgrade-card"><span className="wildlife-decoration upgrade-wildlife" aria-hidden="true">🦒 🦓</span><div className="upgrade-icon"><Sparkles size={17} /></div><strong>Your ideas, amplified.</strong><p>Your creative space is just getting started.</p><button onClick={() => requestFeature("AI music")}>Explore creator tools <ChevronRight size={15} /></button></div>
-        <button className="profile-row" onClick={() => { void signOut().catch((error) => setNotice(error instanceof Error ? error.message : "Could not sign out.")); }} title="Sign out of MediaPark"><div className="avatar avatar-me">{(session.user.email?.[0] ?? "U").toUpperCase()}</div><span><b>{session.user.email ?? "Your account"}</b><small>Sign out</small></span><ChevronDown size={16} /></button>
+        {session && <button className="profile-row" onClick={() => { void signOut().catch((error) => setNotice(error instanceof Error ? error.message : "Could not sign out.")); }} title="Sign out of MediaPark"><div className="avatar avatar-me">{(session.user.email?.[0] ?? "U").toUpperCase()}</div><span><b>{session.user.email ?? "Your account"}</b><small>Sign out</small></span><ChevronDown size={16} /></button>}
       </div>
     </aside>
   );
