@@ -34,7 +34,7 @@ async function run<T>(store: string, mode: IDBTransactionMode, action: (s: IDBOb
 export async function saveMedia(media: Media): Promise<void> {
   const { url: _url, ...stored } = media;
   void _url;
-  await saveCloudMedia("video", { id: media.id, name: media.name, blob: media.blob });
+  await saveCloudMedia("video", { id: media.id, name: media.name, blob: media.blob, metadata: { kind: media.kind, duration: media.duration, width: media.width, height: media.height, strip: media.strip, frames: media.frames, peaks: media.peaks } });
   await run(MEDIA, "readwrite", (s) => s.put(stored));
 }
 
@@ -50,7 +50,7 @@ export async function saveProject(saved: SavedProject): Promise<void> {
 
 export async function loadAll(): Promise<{ media: StoredMedia[]; project: SavedProject | null } | null> {
   const cloud = await loadCloudStudio("video");
-  const media: StoredMedia[] = cloud.media.map((item) => ({ id: item.id, name: item.name, kind: item.blob.type.startsWith("video/") ? "video" : item.blob.type.startsWith("image/") ? "image" : "audio", duration: 0, blob: item.blob }));
+  const media: StoredMedia[] = cloud.media.map((item) => ({ id: item.id, name: item.name, kind: (item.metadata?.kind as Media["kind"]) ?? (item.blob.type.startsWith("video/") ? "video" : item.blob.type.startsWith("image/") ? "image" : "audio"), duration: Number(item.metadata?.duration ?? 0), width: item.metadata?.width as number | undefined, height: item.metadata?.height as number | undefined, strip: item.metadata?.strip as string | undefined, frames: item.metadata?.frames as number | undefined, peaks: item.metadata?.peaks as number[] | undefined, blob: item.blob }));
   return { media, project: cloud.project as SavedProject | null };
 }
 
