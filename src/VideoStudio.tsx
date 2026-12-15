@@ -33,12 +33,6 @@ const MEDIA_MIME = "application/x-mediapark-media";
 const SPEEDS = [0.25, 0.5, 1, 1.5, 2, 4];
 const TEXT_COLORS = ["#ffffff", "#b8e99b", "#ffd27a", "#ff9a7a", "#8fd3ff", "#111111"];
 
-const titlePresets: Array<{ name: string; text: string; style: TitleStyle; note: string }> = [
-  { name: "Center title", text: "Your title", style: "center", note: "Large text in the middle" },
-  { name: "Lower third", text: "Name, role", style: "lower", note: "Names and places" },
-  { name: "Subtitle", text: "Type your caption", style: "subtitle", note: "Captions on a dark strip" },
-];
-
 type Drag = { mode: "move" | "left" | "right"; id: string; x0: number; y0: number; orig: Clip; moved: boolean };
 type DropHint = { trackId: string; start: number; duration: number };
 type Actions = {
@@ -556,15 +550,15 @@ export default function VideoStudio() {
 
   const trackLocked = (clip: Clip) => trackById.get(clip.trackId)?.locked ?? false;
 
-  const addTitle = (preset: (typeof titlePresets)[number]) => {
+  const addTitle = () => {
     const track = project.tracks.find((t) => t.kind === "title");
     if (!track || track.locked) { flash("Unlock the Text track to add text."); return; }
     const start = freeStart(project.clips, track.id, playheadRef.current, 3);
-    const clip = newClip({ trackId: track.id, label: preset.name, start, duration: 3, text: preset.text, titleStyle: preset.style, color: "#ffffff", size: 1, fadeIn: 0.3, fadeOut: 0.3 });
+    const clip = newClip({ trackId: track.id, label: "Text", start, duration: 3, text: "", titleStyle: "center", color: "#ffffff", size: 1, fadeIn: 0, fadeOut: 0 });
     change((p) => ({ ...p, clips: [...p.clips, clip] }));
     setSelectedId(clip.id);
     setPanelTab("media");
-    flash("Added text. Type your own in the panel on the right.");
+    flash("Blank text element added. Enter your own text in Clip Settings.");
   };
 
   const split = () => {
@@ -965,14 +959,12 @@ export default function VideoStudio() {
               </>
             )
           ) : (
-            <div className="vs-presets">
-              {titlePresets.map((preset) => (
-                <button className="vs-preset" key={preset.name} onClick={() => addTitle(preset)}>
-                  <span className={"vs-preset-sample " + preset.style}>Aa</span>
-                  <span><b>{preset.name}</b><small>{preset.note}</small></span>
-                  <Plus size={16} />
-                </button>
-              ))}
+            <div className="vs-bin-empty">
+              <button className="vs-dropzone" onClick={addTitle}>
+                <Type size={24} />
+                <b>Create your own text</b>
+                <span>Add a blank text element, then write and style your own words in Clip Settings.</span>
+              </button>
             </div>
           )}
         </aside>
@@ -1256,7 +1248,7 @@ export default function VideoStudio() {
             <ToolButton icon={Magnet} label="Snap" onClick={() => setSnapOn((v) => !v)} active={snapOn} />
           </div>
           <div className="vs-tool-group right">
-            <ToolButton icon={Type} label="Add text" onClick={() => addTitle(titlePresets[0])} />
+            <ToolButton icon={Type} label="Add text" onClick={addTitle} />
             <ToolButton icon={ImageIcon} label="Import" onClick={() => pickFiles(false)} />
           </div>
         </div>
