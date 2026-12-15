@@ -530,7 +530,7 @@ export default function AudioStudio() {
       const source: Source = { id: uid("s"), name: label, duration: buffer.duration, buffer, peaks: computeSourcePeaks(buffer), blob };
       setSources((prev) => [...prev, source]);
       sourcesRef.current = [...sourcesRef.current, source];
-      saveFile({ id: source.id, name: source.name, blob }).catch(() => { setSaveState("error"); flash("Browser storage is full. This file will be gone after a refresh."); });
+      saveFile({ id: source.id, name: source.name, blob }).catch(() => { setSaveState("error"); flash("Cloud backup failed. Check your connection and the 50 MB per-file limit."); });
       return source;
     } catch {
       return null;

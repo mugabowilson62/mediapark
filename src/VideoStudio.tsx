@@ -521,7 +521,7 @@ export default function VideoStudio() {
       mediaRef.current = [...mediaRef.current, ...added];
       setPanelTab("media");
       for (const item of added) {
-        saveMedia(item).catch(() => { setSaveState("error"); flash("Browser storage is full. This file will be gone after a refresh."); });
+        saveMedia(item).catch(() => { setSaveState("error"); flash("Cloud backup failed. Check your connection and the 50 MB per-file limit."); });
         void enrich(item);
       }
       if (opts.add) placeMedia(added, { start: opts.start, trackId: opts.trackId });
