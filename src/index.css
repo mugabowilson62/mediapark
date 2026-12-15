@@ -451,3 +451,6 @@ body{
 .nav-subitems{padding-left:5px;border-left:1px solid rgba(166,230,161,.12);margin-left:8px}
 .nav-subitems .nav-item{height:35px;font-size:11px;padding-left:10px}
 .nav-subitems .nav-item.active:before{left:-6px}
+
+/* Keep the editing workspace focused: no global sidebar while a studio is open. */
+@media(min-width:701px){.app-shell.studio-active .main-area{margin-left:0}}
