@@ -889,7 +889,7 @@ export default function VideoStudio() {
   const canUndo = pastRef.current.length > 0;
   const canRedo = futureRef.current.length > 0;
   const empty = project.clips.length === 0;
-  const saveLabel = saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "Saved in this browser";
+  const saveLabel = saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "Saved to your account";
 
   return (
     <section className="vs" aria-label="Video studio" onClick={(event) => {
@@ -906,7 +906,7 @@ export default function VideoStudio() {
             <div className="vs-status" role="status" aria-live="polite">{importing > 0 ? "Reading " + importing + (importing === 1 ? " file…" : " files…") : status}</div>
           </div>
         </div>
-        <span className={"vs-save " + saveState} title="Your project and files are saved in this browser, not uploaded anywhere.">{saveState === "saved" && <Check size={13} />}{saveLabel}</span>
+        <span className={"vs-save " + saveState} title="Your project and imported files are saved privately to your MediaPark account.">{saveState === "saved" && <Check size={13} />}{saveLabel}</span>
         <button className="vs-secondary" onClick={newProject} title="Start a new, empty project"><FilePlus size={15} /> New</button>
         <button className="vs-export" onClick={() => { setPlaying(false); setExportOpen(true); }} disabled={empty} title={empty ? "Add a clip to export" : "Render your video to a file"}><Download size={16} /> Export</button>
       </header>
