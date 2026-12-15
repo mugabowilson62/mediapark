@@ -10,6 +10,7 @@ import AudioStudio from "./AudioStudio";
 import ProfilePage from "./ProfilePage";
 import AuthScreen from "./AuthScreen";
 import { useAuth } from "./AuthContext";
+import { supabase } from "./lib/supabase";
 
 type Feature = {
   title: string;
@@ -64,6 +65,23 @@ function App() {
   const [tracks, setTracks] = useState<Array<{ name: string; url: string }>>([]);
   const [currentTrack, setCurrentTrack] = useState(0);
   const [pendingFeature, setPendingFeature] = useState<string | null>(null);
+  const [profileAvatarUrl, setProfileAvatarUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const loadAvatar = async () => {
+      if (!session?.user.id) { setProfileAvatarUrl(null); return; }
+      const { data } = await supabase.from("profiles").select("avatar_url").eq("id", session.user.id).maybeSingle();
+      if (active) setProfileAvatarUrl(data?.avatar_url ?? null);
+    };
+    void loadAvatar();
+    const handleAvatarUpdate = (event: Event) => {
+      const detail = (event as CustomEvent<string | null>).detail;
+      setProfileAvatarUrl(detail ?? null);
+    };
+    window.addEventListener("mediapark:avatar-updated", handleAvatarUpdate);
+    return () => { active = false; window.removeEventListener("mediapark:avatar-updated", handleAvatarUpdate); };
+  }, [session?.user.id]);
 
   useEffect(() => {
     try {
@@ -216,7 +234,7 @@ function App() {
           <div className="top-actions">
             <label className="search-box"><Search size={17} /><input ref={searchInputRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search Mediapark" aria-label="Search Mediapark" /><kbd>⌘ K</kbd></label>
             <button className="icon-button notification-button" aria-label="Notifications" onClick={() => showNotice("Notifications")}><Bell size={18} /><i /></button>
-            <button className="avatar avatar-top" aria-label="Open profile" onClick={() => handleNavigation("Profile")}>{(session?.user.email?.[0] ?? "U").toUpperCase()}</button>
+            <button className="avatar avatar-top" aria-label="Open profile" onClick={() => handleNavigation("Profile")}>{profileAvatarUrl ? <img src={profileAvatarUrl} alt="" /> : (session?.user.email?.[0] ?? "U").toUpperCase()}</button>
           </div>
         </header>
 

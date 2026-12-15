@@ -84,6 +84,7 @@ export default function ProfilePage() {
     } else {
       const { data } = supabase.storage.from("profile-avatars").getPublicUrl(path);
       setProfile((current) => ({ ...current, avatar_url: data.publicUrl }));
+      window.dispatchEvent(new CustomEvent("mediapark:avatar-updated", { detail: data.publicUrl }));
       setMessage("Photo uploaded. Save your profile to keep the change.");
     }
     setUploadingAvatar(false);
@@ -107,6 +108,7 @@ export default function ProfilePage() {
     if (saveError) setError(saveError.message);
     else {
       setProfile((current) => ({ ...current, username }));
+      window.dispatchEvent(new CustomEvent("mediapark:avatar-updated", { detail: profile.avatar_url }));
       setMessage("Your profile has been saved.");
     }
     setSaving(false);
