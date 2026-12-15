@@ -114,6 +114,16 @@ function FrameStrip({ media, clip, pps, height }: { media: Media; clip: Clip; pp
   );
 }
 
+function colorFilter(clip: Clip): string {
+  const exposure = clip.exposure ?? 0;
+  const contrast = (clip.contrast ?? 100) / 100;
+  const temperature = clip.temperature ?? 0;
+  const saturation = (clip.saturation ?? 100) / 100;
+  const hue = (clip.hue ?? 0) - temperature * 0.12;
+  const warm = Math.max(0, temperature) / 500;
+  return `brightness(${Math.pow(2, exposure)}) contrast(${contrast}) saturate(${saturation}) hue-rotate(${hue}deg) sepia(${warm})`;
+}
+
 function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
   clip: Clip; media: Media; time: number; playing: boolean; muted: boolean; asAudio: boolean;
 }) {
@@ -139,7 +149,7 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
   }, [local, playing, muted, volume, clip.speed]);
 
   if (asAudio || media.kind === "audio") return <audio ref={setElement} src={media.url} preload="auto" />;
-  const style: CSSProperties = { opacity: clip.opacity * fade, objectFit: clip.fit, transform: clip.zoom !== 1 ? "scale(" + clip.zoom + ")" : undefined };
+  const style: CSSProperties = { opacity: clip.opacity * fade, objectFit: clip.fit, transform: clip.zoom !== 1 ? "scale(" + clip.zoom + ")" : undefined, filter: colorFilter(clip) };
   if (media.kind === "image") return <img className="vs-layer" style={style} src={media.url} alt="" />;
   return <video ref={setElement} className="vs-layer" style={style} src={media.url} playsInline preload="auto" />;
 }
