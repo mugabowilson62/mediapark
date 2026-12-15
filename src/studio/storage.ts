@@ -1,9 +1,9 @@
 import type { Media, SavedProject } from "./types";
+import { clearCloudStudio, deleteCloudMedia, loadCloudStudio, saveCloudMedia, saveCloudProject } from "./cloud";
 
 const DB_NAME = "mediapark-studio";
 const MEDIA = "media";
 const PROJECT = "project";
-
 type StoredMedia = Omit<Media, "url">;
 
 function openDb(): Promise<IDBDatabase> {
@@ -34,28 +34,28 @@ async function run<T>(store: string, mode: IDBTransactionMode, action: (s: IDBOb
 export async function saveMedia(media: Media): Promise<void> {
   const { url: _url, ...stored } = media;
   void _url;
+  await saveCloudMedia("video", { id: media.id, name: media.name, blob: media.blob });
   await run(MEDIA, "readwrite", (s) => s.put(stored));
 }
 
 export async function deleteMedia(id: string): Promise<void> {
+  await deleteCloudMedia("video", id);
   await run(MEDIA, "readwrite", (s) => s.delete(id));
 }
 
 export async function saveProject(saved: SavedProject): Promise<void> {
+  await saveCloudProject("video", saved);
   await run(PROJECT, "readwrite", (s) => s.put(saved, "current"));
 }
 
 export async function loadAll(): Promise<{ media: StoredMedia[]; project: SavedProject | null } | null> {
-  try {
-    const media = (await run<StoredMedia[]>(MEDIA, "readonly", (s) => s.getAll())) ?? [];
-    const project = (await run<SavedProject>(PROJECT, "readonly", (s) => s.get("current"))) ?? null;
-    return { media, project };
-  } catch {
-    return null;
-  }
+  const cloud = await loadCloudStudio("video");
+  const media: StoredMedia[] = cloud.media.map((item) => ({ id: item.id, name: item.name, kind: item.blob.type.startsWith("video/") ? "video" : item.blob.type.startsWith("image/") ? "image" : "audio", duration: 0, blob: item.blob }));
+  return { media, project: cloud.project as SavedProject | null };
 }
 
 export async function clearAll(): Promise<void> {
+  await clearCloudStudio("video");
   await run(MEDIA, "readwrite", (s) => s.clear());
   await run(PROJECT, "readwrite", (s) => s.clear());
 }
