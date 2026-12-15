@@ -207,7 +207,7 @@ function App() {
   return (
     <div className={"app-shell" + (studioMode ? " studio-active" : "")} id="top">
       {mobileOpen && <button className="mobile-scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} />}
-      {sidebar}
+      {!studioMode && sidebar}
       <main className={"main-area" + (studioMode ? " studio-mode" : "")}>
         <header className="topbar">
           <button className="icon-button mobile-menu" aria-label="Open menu" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X size={20} /> : <Menu size={20} />}</button>
