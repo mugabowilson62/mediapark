@@ -1,0 +1,18 @@
+{
+  "name": "MediaPark",
+  "short_name": "MediaPark",
+  "description": "Your creative universe to make, discover, play and connect.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07140c",
+  "theme_color": "#082b1d",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
