@@ -85,7 +85,7 @@ export default function AuthScreen({ onCancel }: { onCancel: () => void }) {
           </form>
           <button type="button" className="auth-back-home" onClick={onCancel}>← Back to public home</button>
           <p className="auth-security-note"><LockKeyhole size={14} /> Your account is secured by Supabase authentication.</p>
-          <p className="auth-public-note">Just visiting? You can view the public home page after signing in to explore member features.</p>
+          <p className="auth-public-note">Only opening a Pro feature? Sign in to continue, or return to the public home page.</p>
         </div>
       </section>
     </main>
