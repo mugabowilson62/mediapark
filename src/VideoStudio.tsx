@@ -121,7 +121,10 @@ function colorFilter(clip: Clip): string {
   const saturation = (clip.saturation ?? 100) / 100;
   const hue = (clip.hue ?? 0) - temperature * 0.12;
   const warm = Math.max(0, temperature) / 500;
-  return `brightness(${Math.pow(2, exposure)}) contrast(${contrast}) saturate(${saturation}) hue-rotate(${hue}deg) sepia(${warm})`;
+  const lift = clip.lift ?? 0;
+  const gamma = clip.gamma ?? 1;
+  const gain = clip.gain ?? 1;
+  return `brightness(${Math.pow(2, exposure) * Math.max(0.05, 1 + lift) / gamma}) contrast(${contrast * gain}) saturate(${saturation}) hue-rotate(${hue}deg) sepia(${warm})`;
 }
 
 function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
@@ -1076,14 +1079,14 @@ export default function VideoStudio() {
 
               {selectedTrack?.kind === "video" && selectedMedia && (
                 <section className="vs-color-panel" aria-label="Color correction">
-                  <div className="vs-color-head"><b>Color correction</b><button type="button" onClick={() => updateClip(selected.id, { exposure: 0, contrast: 100, temperature: 0, saturation: 100, hue: 0 })}>Reset</button></div>
+                  <div className="vs-color-head"><b>Color correction</b><button type="button" onClick={() => updateClip(selected.id, { exposure: 0, contrast: 100, temperature: 0, saturation: 100, hue: 0, lift: 0, gamma: 1, gain: 1 })}>Reset</button></div>
                   <div className="vs-color-presets">
                     {[
-                      { name: "Natural", values: { exposure: 0, contrast: 100, temperature: 0, saturation: 100, hue: 0 } },
-                      { name: "Warm", values: { exposure: 0.15, contrast: 108, temperature: 32, saturation: 112, hue: 0 } },
-                      { name: "Cool", values: { exposure: 0, contrast: 108, temperature: -30, saturation: 105, hue: 0 } },
-                      { name: "Cinematic", values: { exposure: -0.15, contrast: 118, temperature: -12, saturation: 92, hue: 0 } },
-                      { name: "Mono", values: { exposure: 0, contrast: 112, temperature: 0, saturation: 0, hue: 0 } },
+                      { name: "Natural", values: { exposure: 0, contrast: 100, temperature: 0, saturation: 100, hue: 0, lift: 0, gamma: 1, gain: 1 } },
+                      { name: "Warm", values: { exposure: 0.15, contrast: 108, temperature: 32, saturation: 112, hue: 0, lift: 0, gamma: 1, gain: 1 } },
+                      { name: "Cool", values: { exposure: 0, contrast: 108, temperature: -30, saturation: 105, hue: 0, lift: 0, gamma: 1, gain: 1 } },
+                      { name: "Cinematic", values: { exposure: -0.15, contrast: 118, temperature: -12, saturation: 92, hue: 0, lift: 0, gamma: 1, gain: 1 } },
+                      { name: "Mono", values: { exposure: 0, contrast: 112, temperature: 0, saturation: 0, hue: 0, lift: 0, gamma: 1, gain: 1 } },
                     ].map((preset) => <button key={preset.name} type="button" onClick={() => updateClip(selected.id, preset.values)}>{preset.name}</button>)}
                   </div>
                   <label className="vs-field">Exposure <output>{(selected.exposure ?? 0).toFixed(1)} EV</output>
@@ -1100,6 +1103,16 @@ export default function VideoStudio() {
                   </label>
                   <label className="vs-field">Hue <output>{selected.hue ?? 0}°</output>
                     <input type="range" min={-180} max={180} step={1} value={selected.hue ?? 0} onChange={(e) => updateClip(selected.id, { hue: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                  </label>
+                  <div className="vs-color-subhead">Advanced tonal grading</div>
+                  <label className="vs-field">Lift · Shadows <output>{((selected.lift ?? 0) * 100).toFixed(0)}</output>
+                    <input type="range" min={-0.5} max={0.5} step={0.01} value={selected.lift ?? 0} onChange={(e) => updateClip(selected.id, { lift: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                  </label>
+                  <label className="vs-field">Gamma · Midtones <output>{(selected.gamma ?? 1).toFixed(2)}</output>
+                    <input type="range" min={0.5} max={2} step={0.01} value={selected.gamma ?? 1} onChange={(e) => updateClip(selected.id, { gamma: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                  </label>
+                  <label className="vs-field">Gain · Highlights <output>{(selected.gain ?? 1).toFixed(2)}</output>
+                    <input type="range" min={0.5} max={1.5} step={0.01} value={selected.gain ?? 1} onChange={(e) => updateClip(selected.id, { gain: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
                   </label>
                   <p className="vs-hint">Adjustments are saved with this clip and included in video export.</p>
                 </section>
