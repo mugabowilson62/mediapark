@@ -1076,7 +1076,7 @@ export default function VideoStudio() {
 
               {selectedTrack?.kind === "video" && selectedMedia && (
                 <section className="vs-color-panel" aria-label="Color correction">
-                  <div className="vs-color-head"><b>Color correction</b><button type="button" onClick={() => updateClip(selected.id, { exposure: 0, contrast: 100, temperature: 0, saturation: 100, hue: 0 })}>Reset</button></div>
+                  <div className="vs-color-head"><b>Color correction</b><button type="button" onClick={() => updateClip(selected.id, { exposure: 0, contrast: 100, temperature: 0, saturation: 100, hue: 0, lift: 0, gamma: 1, gain: 1 })}>Reset</button></div>
                   <div className="vs-color-presets">
                     {[
                       { name: "Natural", values: { exposure: 0, contrast: 100, temperature: 0, saturation: 100, hue: 0 } },
@@ -1100,6 +1100,16 @@ export default function VideoStudio() {
                   </label>
                   <label className="vs-field">Hue <output>{selected.hue ?? 0}°</output>
                     <input type="range" min={-180} max={180} step={1} value={selected.hue ?? 0} onChange={(e) => updateClip(selected.id, { hue: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                  </label>
+                  <div className="vs-color-subhead">Advanced tonal grading</div>
+                  <label className="vs-field">Lift · Shadows <output>{((selected.lift ?? 0) * 100).toFixed(0)}</output>
+                    <input type="range" min={-0.5} max={0.5} step={0.01} value={selected.lift ?? 0} onChange={(e) => updateClip(selected.id, { lift: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                  </label>
+                  <label className="vs-field">Gamma · Midtones <output>{(selected.gamma ?? 1).toFixed(2)}</output>
+                    <input type="range" min={0.5} max={2} step={0.01} value={selected.gamma ?? 1} onChange={(e) => updateClip(selected.id, { gamma: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                  </label>
+                  <label className="vs-field">Gain · Highlights <output>{(selected.gain ?? 1).toFixed(2)}</output>
+                    <input type="range" min={0.5} max={1.5} step={0.01} value={selected.gain ?? 1} onChange={(e) => updateClip(selected.id, { gain: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
                   </label>
                   <p className="vs-hint">Adjustments are saved with this clip and included in video export.</p>
                 </section>
