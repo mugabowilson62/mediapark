@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
-  AudioLines, Bell, ChevronDown, ChevronRight, Compass, Gamepad2,
+  AudioLines, Bell, ChevronDown, ChevronRight, Compass, Gamepad2, UserCircle,
   Headphones, Image, Menu, MessageCircle, Mic2, MonitorPlay, Music2,
   Newspaper, Plus, Search, Settings2, Sparkles, TrendingUp,
   Video, WandSparkles, X, Play, Radio, Heart, Bookmark, Send,
 } from "lucide-react";
 import VideoStudio from "./VideoStudio";
 import AudioStudio from "./AudioStudio";
+import ProfilePage from "./ProfilePage";
 import AuthScreen from "./AuthScreen";
 import { useAuth } from "./AuthContext";
 
@@ -121,7 +122,7 @@ function App() {
   };
 
   const handleNavigation = (name: string) => {
-    const protectedFeatures = ["Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Saved", "Settings", "Discover"];
+    const protectedFeatures = ["Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Saved", "Settings", "Discover", "Profile"];
     if (protectedFeatures.includes(name)) {
       requestFeature(name);
       setMobileOpen(false);
@@ -152,7 +153,7 @@ function App() {
       { name: "AI music", icon: Sparkles }, { name: "Audio studio", icon: Mic2 }, { name: "Video studio", icon: Video }, { name: "Image lab", icon: Image },
     ]},
     { label: "YOUR SPACE", items: [
-      { name: "Messages", icon: MessageCircle }, { name: "Saved", icon: Bookmark }, { name: "Games", icon: Gamepad2 }, { name: "Settings", icon: Settings2 },
+      { name: "Profile", icon: UserCircle }, { name: "Messages", icon: MessageCircle }, { name: "Saved", icon: Bookmark }, { name: "Games", icon: Gamepad2 }, { name: "Settings", icon: Settings2 },
     ]},
   ];
 
@@ -215,7 +216,7 @@ function App() {
           <div className="top-actions">
             <label className="search-box"><Search size={17} /><input ref={searchInputRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search Mediapark" aria-label="Search Mediapark" /><kbd>⌘ K</kbd></label>
             <button className="icon-button notification-button" aria-label="Notifications" onClick={() => showNotice("Notifications")}><Bell size={18} /><i /></button>
-            <button className="avatar avatar-top" aria-label="Open profile" onClick={() => showNotice("Profile")}>W</button>
+            <button className="avatar avatar-top" aria-label="Open profile" onClick={() => handleNavigation("Profile")}>{(session?.user.email?.[0] ?? "U").toUpperCase()}</button>
           </div>
         </header>
 
@@ -255,7 +256,9 @@ function App() {
 
 
 
-          {activeNav === "Video studio" ? (
+          {activeNav === "Profile" ? (
+            <ProfilePage />
+          ) : activeNav === "Video studio" ? (
             <VideoStudio />
           ) : activeNav === "Audio studio" ? (
             <AudioStudio />
