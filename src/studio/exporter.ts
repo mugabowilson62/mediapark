@@ -71,7 +71,10 @@ function colorFilter(clip: Clip): string {
   const saturation = (clip.saturation ?? 100) / 100;
   const hue = (clip.hue ?? 0) - temperature * 0.12;
   const warm = Math.max(0, temperature) / 500;
-  return `brightness(${Math.pow(2, exposure)}) contrast(${contrast}) saturate(${saturation}) hue-rotate(${hue}deg) sepia(${warm})`;
+  const lift = clip.lift ?? 0;
+  const gamma = clip.gamma ?? 1;
+  const gain = clip.gain ?? 1;
+  return `brightness(${Math.pow(2, exposure) * Math.max(0.05, 1 + lift) / gamma}) contrast(${contrast * gain}) saturate(${saturation}) hue-rotate(${hue}deg) sepia(${warm})`;
 }
 
 function drawFitted(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw: number, sh: number, cw: number, ch: number, clip: Clip, alpha: number) {
