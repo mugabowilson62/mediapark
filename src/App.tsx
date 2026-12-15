@@ -51,6 +51,7 @@ function readStoredList(key: string): string[] {
 
 function App() {
   const { session, loading: authLoading, signOut } = useAuth();
+  const hasProAccess = Boolean(session?.user.email_confirmed_at);
   const [activeNav, setActiveNav] = useState("Home");
   const [expandedGroups, setExpandedGroups] = useState<string[]>(["EXPLORE"]);
   const [search, setSearch] = useState("");
@@ -102,18 +103,18 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (session && pendingFeature) {
+    if (hasProAccess && pendingFeature) {
       setActiveNav(pendingFeature);
       setPendingFeature(null);
     }
-  }, [session, pendingFeature]);
+  }, [hasProAccess, pendingFeature]);
 
   if (authLoading) return <div className="auth-loading">Preparing your MediaPark workspace…</div>;
 
-  if (!session && pendingFeature) return <AuthScreen onCancel={() => setPendingFeature(null)} />;
+  if (!hasProAccess && pendingFeature) return <AuthScreen onCancel={() => setPendingFeature(null)} />;
 
   const requestFeature = (name: string) => {
-    if (!session) {
+    if (!hasProAccess) {
       setPendingFeature(name);
       return;
     }
@@ -199,7 +200,7 @@ function App() {
       })}
       <div className="sidebar-bottom">
         <div className="upgrade-card"><span className="wildlife-decoration upgrade-wildlife" aria-hidden="true">🦒 🦓</span><div className="upgrade-icon"><Sparkles size={17} /></div><strong>Your ideas, amplified.</strong><p>Your creative space is just getting started.</p><button onClick={() => requestFeature("AI music")}>Explore creator tools <ChevronRight size={15} /></button></div>
-        {session && <button className="profile-row" onClick={() => { void signOut().catch((error) => setNotice(error instanceof Error ? error.message : "Could not sign out.")); }} title="Sign out of MediaPark"><div className="avatar avatar-me">{(session.user.email?.[0] ?? "U").toUpperCase()}</div><span><b>{session.user.email ?? "Your account"}</b><small>Sign out</small></span><ChevronDown size={16} /></button>}
+        {hasProAccess && <button className="profile-row" onClick={() => { void signOut().catch((error) => setNotice(error instanceof Error ? error.message : "Could not sign out.")); }} title="Sign out of MediaPark"><div className="avatar avatar-me">{(session.user.email?.[0] ?? "U").toUpperCase()}</div><span><b>{session.user.email ?? "Your account"}</b><small>Sign out</small></span><ChevronDown size={16} /></button>}
       </div>
     </aside>
   );
@@ -323,7 +324,7 @@ function App() {
 
           <section className="section-block">
             <div className="section-heading"><div><div className="overline">YOUR TOOLKIT</div><h2>What are we making today?</h2><p>A whole creative universe, one place to start.</p></div><button className="subtle-link" onClick={() => showNotice("All tools")}>Explore all tools <ChevronRight size={16} /></button></div>
-            <div className="feature-grid">{visibleFeatures.map(({ title, description, icon: Icon, label, tone }) => <button className="feature-card" key={title} onClick={() => title === "AI Music Studio" ? (session ? setMusicStudioOpen(true) : requestFeature("AI music")) : title === "Video editor" ? (session ? openStudio("Video studio") : requestFeature("Video studio")) : title === "Audio workshop" ? (session ? openStudio("Audio studio") : requestFeature("Audio studio")) : title === "Image lab" || title === "Game zone" ? requestFeature(title === "Image lab" ? "Image lab" : "Games") : showNotice(title)}><div className="feature-card-top"><span className="feature-wildlife" aria-hidden="true">{title === "AI Music Studio" ? "🦜" : title === "Audio workshop" ? "🐒" : title === "Video editor" ? "🦓" : title === "Image lab" ? "🦋" : title === "Game zone" ? "🐸" : "🦩"}</span><span className={"feature-icon " + tone}><Icon size={21} /></span><span className={"feature-label " + tone}>{label}</span></div><h3>{title}</h3><p>{description}</p><span className="feature-link">Open workspace <ChevronRight size={15} /></span></button>)}{visibleFeatures.length === 0 && <div className="empty-state">No tools match “{search}”. Try another search.</div>}</div>
+            <div className="feature-grid">{visibleFeatures.map(({ title, description, icon: Icon, label, tone }) => <button className="feature-card" key={title} onClick={() => title === "AI Music Studio" ? (hasProAccess ? setMusicStudioOpen(true) : requestFeature("AI music")) : title === "Video editor" ? (hasProAccess ? openStudio("Video studio") : requestFeature("Video studio")) : title === "Audio workshop" ? (hasProAccess ? openStudio("Audio studio") : requestFeature("Audio studio")) : title === "Image lab" || title === "Game zone" ? requestFeature(title === "Image lab" ? "Image lab" : "Games") : showNotice(title)}><div className="feature-card-top"><span className="feature-wildlife" aria-hidden="true">{title === "AI Music Studio" ? "🦜" : title === "Audio workshop" ? "🐒" : title === "Video editor" ? "🦓" : title === "Image lab" ? "🦋" : title === "Game zone" ? "🐸" : "🦩"}</span><span className={"feature-icon " + tone}><Icon size={21} /></span><span className={"feature-label " + tone}>{label}</span></div><h3>{title}</h3><p>{description}</p><span className="feature-link">Open workspace <ChevronRight size={15} /></span></button>)}{visibleFeatures.length === 0 && <div className="empty-state">No tools match “{search}”. Try another search.</div>}</div>
           </section>
 
           <section className="section-block discover-section">
