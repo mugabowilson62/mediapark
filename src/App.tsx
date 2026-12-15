@@ -62,6 +62,7 @@ function App() {
   const [musicStudioOpen, setMusicStudioOpen] = useState(false);
   const [tracks, setTracks] = useState<Array<{ name: string; url: string }>>([]);
   const [currentTrack, setCurrentTrack] = useState(0);
+  const [pendingFeature, setPendingFeature] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -101,7 +102,33 @@ function App() {
   }, []);
 
   if (authLoading) return <div className="auth-loading">Preparing your MediaPark workspace…</div>;
-  if (!session) return <AuthScreen />;
+  useEffect(() => {
+    if (session && pendingFeature) {
+      setActiveNav(pendingFeature);
+      setPendingFeature(null);
+    }
+  }, [session, pendingFeature]);
+
+  if (!session && pendingFeature) return <AuthScreen onCancel={() => setPendingFeature(null)} />;
+
+  const requestFeature = (name: string) => {
+    if (!session) {
+      setPendingFeature(name);
+      return;
+    }
+    setActiveNav(name);
+  };
+
+  const handleNavigation = (name: string) => {
+    const protectedFeatures = ["Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Saved", "Settings", "Discover"];
+    if (protectedFeatures.includes(name)) {
+      requestFeature(name);
+      setMobileOpen(false);
+      return;
+    }
+    setActiveNav(name);
+    setMobileOpen(false);
+  };
 
   const showNotice = (name: string) => {
     setNotice(name + " is part of the Mediapark plan. This is the first frontend preview; its service will be connected in a later step.");
@@ -151,7 +178,7 @@ function App() {
         <span className="brand-mark"><AudioLines size={22} strokeWidth={2.5} /><i aria-hidden="true">🦋</i></span>
         <span>media<span className="brand-light">park</span><small>YOUR CREATIVE UNIVERSE</small></span>
       </a>
-      <button className="create-button" onClick={() => showNotice("Create new project")}><Plus size={18} /> Create something <span>↗</span></button>
+      <button className="create-button" onClick={() => requestFeature("Video studio")}><Plus size={18} /> Create something <span>↗</span></button>
       {navGroups.map((group) => {
         const isExpanded = expandedGroups.includes(group.label);
         return (
@@ -161,7 +188,7 @@ function App() {
             </button>
             {isExpanded && <div className="nav-subitems">
               {group.items.map(({ name, icon: Icon }) => (
-                <button className={"nav-item " + (activeNav === name ? "active" : "")} aria-current={activeNav === name ? "page" : undefined} key={name} onClick={() => { setActiveNav(name); setMobileOpen(false); if (!["Home", "Discover", "Videos", "Music", "Live news", "Saved", "Video studio", "Audio studio"].includes(name)) showNotice(name); }}>
+                <button className={"nav-item " + (activeNav === name ? "active" : "")} aria-current={activeNav === name ? "page" : undefined} key={name} onClick={() => { handleNavigation(name); if (!["Home", "Discover", "Videos", "Music", "Live news", "Saved", "Video studio", "Audio studio"].includes(name)) showNotice(name); }}>
                   <Icon size={18} strokeWidth={1.8} /><span>{name}</span>{name === "Messages" && <i className="unread-dot" />}
                 </button>
               ))}
@@ -170,7 +197,7 @@ function App() {
         );
       })}
       <div className="sidebar-bottom">
-        <div className="upgrade-card"><span className="wildlife-decoration upgrade-wildlife" aria-hidden="true">🦒 🦓</span><div className="upgrade-icon"><Sparkles size={17} /></div><strong>Your ideas, amplified.</strong><p>Your creative space is just getting started.</p><button onClick={() => showNotice("Creator account")}>Explore creator tools <ChevronRight size={15} /></button></div>
+        <div className="upgrade-card"><span className="wildlife-decoration upgrade-wildlife" aria-hidden="true">🦒 🦓</span><div className="upgrade-icon"><Sparkles size={17} /></div><strong>Your ideas, amplified.</strong><p>Your creative space is just getting started.</p><button onClick={() => requestFeature("AI music")}>Explore creator tools <ChevronRight size={15} /></button></div>
         <button className="profile-row" onClick={() => { void signOut().catch((error) => setNotice(error instanceof Error ? error.message : "Could not sign out.")); }} title="Sign out of MediaPark"><div className="avatar avatar-me">{(session.user.email?.[0] ?? "U").toUpperCase()}</div><span><b>{session.user.email ?? "Your account"}</b><small>Sign out</small></span><ChevronDown size={16} /></button>
       </div>
     </aside>
@@ -271,7 +298,7 @@ function App() {
 
           <section className="welcome-row">
             <div><div className="date-label"><span className="live-dot" /> YOUR WORLD, ALL IN ONE PLACE</div><h1>Make room for <span>your next big thing.</span></h1><p>Create something new, find your next favorite, or catch up with your world.</p></div>
-            <div className="welcome-side"><span className="welcome-wildlife" aria-label="Park wildlife">🦁 <span>🐘</span> 🦒</span><button className="secondary-button welcome-action" onClick={() => showNotice("Quick create")}><Plus size={17} /> Quick create</button></div>
+            <div className="welcome-side"><span className="welcome-wildlife" aria-label="Park wildlife">🦁 <span>🐘</span> 🦒</span><button className="secondary-button welcome-action" onClick={() => requestFeature("Video studio")}><Plus size={17} /> Quick create</button></div>
           </section>
 
           <section className="hero-panel">
@@ -279,7 +306,7 @@ function App() {
               <div className="hero-pill"><Sparkles size={14} /> INTRODUCING YOUR CREATIVE SPACE</div>
               <h2>Your imagination.<br /><span>No limits.</span></h2>
               <p>From the first beat to the final frame, bring your ideas to life with tools made for curious minds.</p>
-              <div className="hero-actions"><button className="primary-button" onClick={() => showNotice("AI Music Studio")}><WandSparkles size={17} /> Start creating <ChevronRight size={17} /></button><button className="text-button" onClick={() => showNotice("Studio tour")}>Take a tour <Play size={14} fill="currentColor" /></button></div>
+              <div className="hero-actions"><button className="primary-button" onClick={() => requestFeature("AI music")}><WandSparkles size={17} /> Start creating <ChevronRight size={17} /></button><button className="text-button" onClick={() => showNotice("Studio tour")}>Take a tour <Play size={14} fill="currentColor" /></button></div>
               <div className="hero-foot"><span><span className="mini-avatar mini-one">N</span><span className="mini-avatar mini-two">K</span><span className="mini-avatar mini-three">A</span></span><small>Made for makers, listeners & storytellers</small></div>
             </div>
             <div className="hero-art" aria-label="Forest-inspired creative artwork with wildlife">
@@ -295,7 +322,7 @@ function App() {
 
           <section className="section-block">
             <div className="section-heading"><div><div className="overline">YOUR TOOLKIT</div><h2>What are we making today?</h2><p>A whole creative universe, one place to start.</p></div><button className="subtle-link" onClick={() => showNotice("All tools")}>Explore all tools <ChevronRight size={16} /></button></div>
-            <div className="feature-grid">{visibleFeatures.map(({ title, description, icon: Icon, label, tone }) => <button className="feature-card" key={title} onClick={() => title === "AI Music Studio" ? setMusicStudioOpen(true) : title === "Video editor" ? openStudio("Video studio") : title === "Audio workshop" ? openStudio("Audio studio") : showNotice(title)}><div className="feature-card-top"><span className="feature-wildlife" aria-hidden="true">{title === "AI Music Studio" ? "🦜" : title === "Audio workshop" ? "🐒" : title === "Video editor" ? "🦓" : title === "Image lab" ? "🦋" : title === "Game zone" ? "🐸" : "🦩"}</span><span className={"feature-icon " + tone}><Icon size={21} /></span><span className={"feature-label " + tone}>{label}</span></div><h3>{title}</h3><p>{description}</p><span className="feature-link">Open workspace <ChevronRight size={15} /></span></button>)}{visibleFeatures.length === 0 && <div className="empty-state">No tools match “{search}”. Try another search.</div>}</div>
+            <div className="feature-grid">{visibleFeatures.map(({ title, description, icon: Icon, label, tone }) => <button className="feature-card" key={title} onClick={() => title === "AI Music Studio" ? (session ? setMusicStudioOpen(true) : requestFeature("AI music")) : title === "Video editor" ? (session ? openStudio("Video studio") : requestFeature("Video studio")) : title === "Audio workshop" ? (session ? openStudio("Audio studio") : requestFeature("Audio studio")) : title === "Image lab" || title === "Game zone" ? requestFeature(title === "Image lab" ? "Image lab" : "Games") : showNotice(title)}><div className="feature-card-top"><span className="feature-wildlife" aria-hidden="true">{title === "AI Music Studio" ? "🦜" : title === "Audio workshop" ? "🐒" : title === "Video editor" ? "🦓" : title === "Image lab" ? "🦋" : title === "Game zone" ? "🐸" : "🦩"}</span><span className={"feature-icon " + tone}><Icon size={21} /></span><span className={"feature-label " + tone}>{label}</span></div><h3>{title}</h3><p>{description}</p><span className="feature-link">Open workspace <ChevronRight size={15} /></span></button>)}{visibleFeatures.length === 0 && <div className="empty-state">No tools match “{search}”. Try another search.</div>}</div>
           </section>
 
           <section className="section-block discover-section">
