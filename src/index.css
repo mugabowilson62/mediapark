@@ -500,3 +500,6 @@ body{
 .profile-feedback.error{color:#ff9d9d}.profile-feedback.success{color:#9be9ad}
 .profile-loading{display:flex;align-items:center;gap:10px;padding:50px;color:#b4c9b9}
 @media(max-width:820px){.profile-layout{grid-template-columns:minmax(0,1fr)}.profile-preview-card{min-height:0}.profile-page{padding-top:22px}}
+
+.profile-avatar-upload{position:absolute;right:-1px;bottom:1px;display:grid;place-items:center;width:31px;height:31px;border:2px solid #0b2416;border-radius:50%;background:#8fe5a1;color:#082315;cursor:pointer}
+.profile-avatar-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
