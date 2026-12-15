@@ -60,6 +60,10 @@ export type Clip = {
   temperature?: number;
   saturation?: number;
   hue?: number;
+  /** Advanced tonal grading; optional for older saved projects. */
+  lift?: number;
+  gamma?: number;
+  gain?: number;
 };
 
 export type Project = { tracks: Track[]; clips: Clip[] };
