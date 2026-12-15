@@ -925,12 +925,12 @@ export default function VideoStudio() {
               <button role="tab" aria-selected={panelTab === "media"} className={panelTab === "media" ? "active" : ""} onClick={() => setPanelTab("media")}><Film size={14} /> Media</button>
               <button role="tab" aria-selected={panelTab === "text"} className={panelTab === "text" ? "active" : ""} onClick={() => setPanelTab("text")}><Type size={14} /> Text</button>
             </div>
-            <button className="vs-icon-btn" onClick={() => pickFiles(false)} aria-label="Import media" title="Import video, audio or photos"><Upload size={16} /></button>
+            <button className="vs-icon-btn" onClick={() => pickFiles(true)} aria-label="Import media" title="Import video, audio or photos"><Upload size={16} /></button>
           </div>
           {panelTab === "media" ? (
             media.length === 0 ? (
               <div className="vs-bin-empty">
-                <button className="vs-dropzone" onClick={() => pickFiles(false)}>
+                <button className="vs-dropzone" onClick={() => pickFiles(true)}>
                   <Upload size={24} />
                   <b>Import your media</b>
                   <span>Video, music or photos from your device. You can also drop files here.</span>
@@ -1117,8 +1117,8 @@ export default function VideoStudio() {
         </aside>
       </div>
 
-      {/* Transport, timeline, toolbar */}
-      <div className="vs-panel vs-bottom">
+      {/* The timeline appears after media has been placed in the project. */}
+      {project.clips.length > 0 && <div className="vs-panel vs-bottom">
         <div className="vs-transport">
           <div className="vs-timecode" aria-label="Current time"><b>{timecode(playhead)}</b><span>/ {timecode(contentEnd)}</span></div>
           <div className="vs-controls">
@@ -1260,7 +1260,7 @@ export default function VideoStudio() {
             <ToolButton icon={ImageIcon} label="Import" onClick={() => pickFiles(false)} />
           </div>
         </div>
-      </div>
+      </div>}
 
       {fileDrag && (
         <div className="vs-drop-overlay" aria-hidden="true">
