@@ -879,7 +879,7 @@ export default function AudioStudio() {
   const trackIndex = new Map(project.tracks.map((t, i) => [t.id, i]));
   const canUndo = pastRef.current.length > 0;
   const canRedo = futureRef.current.length > 0;
-  const saveLabel = saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "Saved in this browser";
+  const saveLabel = saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "Saved to your account";
   const fx = selectedTrack.fx;
   const dB = (v: number) => (v > 0 ? "+" : "") + v.toFixed(0) + " dB";
   const pct = (v: number) => Math.round(v * 100) + "%";
