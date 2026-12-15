@@ -18,6 +18,7 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<Profile>(emptyProfile);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -60,6 +61,34 @@ export default function ProfilePage() {
     .map((part) => part[0].toUpperCase())
     .join("");
 
+  const uploadAvatar = async (file?: File) => {
+    if (!file || !user) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Choose a JPG, PNG or WebP image.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      setError("Your profile photo must be 2 MB or smaller.");
+      return;
+    }
+    setUploadingAvatar(true);
+    setError("");
+    setMessage("");
+    const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const path = user.id + "/" + Date.now() + "." + extension;
+    const { error: uploadError } = await supabase.storage
+      .from("profile-avatars")
+      .upload(path, file, { contentType: file.type, cacheControl: "3600", upsert: false });
+    if (uploadError) {
+      setError(uploadError.message);
+    } else {
+      const { data } = supabase.storage.from("profile-avatars").getPublicUrl(path);
+      setProfile((current) => ({ ...current, avatar_url: data.publicUrl }));
+      setMessage("Photo uploaded. Save your profile to keep the change.");
+    }
+    setUploadingAvatar(false);
+  };
+
   const saveProfile = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user) return;
@@ -95,6 +124,10 @@ export default function ProfilePage() {
           <div className="profile-cover-art"><span>🌿</span><span>🦋</span><span>🌱</span></div>
           <div className="profile-avatar-wrap">
             {profile.avatar_url ? <img className="profile-avatar-large" src={profile.avatar_url} alt="Your profile" /> : <div className="profile-avatar-large profile-avatar-initials">{initials || <UserRound size={38} />}</div>}
+            <label className="profile-avatar-upload" title="Upload profile photo">
+              <Camera size={14} />
+              <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Upload profile photo" disabled={uploadingAvatar} onChange={(event) => { void uploadAvatar(event.currentTarget.files?.[0]); event.currentTarget.value = ""; }} />
+            </label>
             <span className="profile-online-dot" />
           </div>
           <h2>{profile.full_name.trim() || "Your name"}</h2>
