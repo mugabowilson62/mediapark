@@ -66,6 +66,17 @@ function App() {
   const [currentTrack, setCurrentTrack] = useState(0);
   const [pendingFeature, setPendingFeature] = useState<string | null>(null);
   const [profileAvatarUrl, setProfileAvatarUrl] = useState<string | null>(null);
+  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
+
+  useEffect(() => {
+    const updateOnlineStatus = () => setIsOnline(navigator.onLine);
+    window.addEventListener("online", updateOnlineStatus);
+    window.addEventListener("offline", updateOnlineStatus);
+    return () => {
+      window.removeEventListener("online", updateOnlineStatus);
+      window.removeEventListener("offline", updateOnlineStatus);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -225,6 +236,7 @@ function App() {
 
   return (
     <div className={"app-shell" + (studioMode ? " studio-active" : "")} id="top">
+      {!isOnline && <div className="offline-status" role="status"><span className="offline-status-dot" /> You’re offline. MediaPark is showing its cached app; sign-in, cloud projects and online media need a connection.</div>}
       {mobileOpen && <button className="mobile-scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} />}
       {!studioMode && sidebar}
       <main className={"main-area" + (studioMode ? " studio-mode" : "")}>
