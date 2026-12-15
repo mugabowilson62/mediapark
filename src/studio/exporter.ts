@@ -64,6 +64,16 @@ function waitFor(element: HTMLMediaElement | HTMLImageElement, events: string[],
   });
 }
 
+function colorFilter(clip: Clip): string {
+  const exposure = clip.exposure ?? 0;
+  const contrast = (clip.contrast ?? 100) / 100;
+  const temperature = clip.temperature ?? 0;
+  const saturation = (clip.saturation ?? 100) / 100;
+  const hue = (clip.hue ?? 0) - temperature * 0.12;
+  const warm = Math.max(0, temperature) / 500;
+  return `brightness(${Math.pow(2, exposure)}) contrast(${contrast}) saturate(${saturation}) hue-rotate(${hue}deg) sepia(${warm})`;
+}
+
 function drawFitted(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw: number, sh: number, cw: number, ch: number, clip: Clip, alpha: number) {
   if (!sw || !sh || alpha <= 0) return;
   const base = clip.fit === "cover" ? Math.max(cw / sw, ch / sh) : Math.min(cw / sw, ch / sh);
