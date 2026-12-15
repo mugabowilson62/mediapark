@@ -1,9 +1,9 @@
 import type { SavedAudio } from "./types";
+import { clearCloudStudio, deleteCloudMedia, loadCloudStudio, saveCloudMedia, saveCloudProject } from "../studio/cloud";
 
 const DB_NAME = "mediapark-audio";
 const FILES = "files";
 const PROJECT = "project";
-
 export type StoredFile = { id: string; name: string; blob: Blob };
 
 function openDb(): Promise<IDBDatabase> {
@@ -31,21 +31,26 @@ async function run<T>(store: string, mode: IDBTransactionMode, action: (s: IDBOb
   });
 }
 
-export const saveFile = (file: StoredFile) => run(FILES, "readwrite", (s) => s.put(file)).then(() => undefined);
-export const deleteFile = (id: string) => run(FILES, "readwrite", (s) => s.delete(id)).then(() => undefined);
-export const saveAudioProject = (saved: SavedAudio) => run(PROJECT, "readwrite", (s) => s.put(saved, "current")).then(() => undefined);
+export async function saveFile(file: StoredFile): Promise<void> {
+  await saveCloudMedia("audio", file);
+  await run(FILES, "readwrite", (s) => s.put(file));
+}
+export async function deleteFile(id: string): Promise<void> {
+  await deleteCloudMedia("audio", id);
+  await run(FILES, "readwrite", (s) => s.delete(id));
+}
+export async function saveAudioProject(saved: SavedAudio): Promise<void> {
+  await saveCloudProject("audio", saved);
+  await run(PROJECT, "readwrite", (s) => s.put(saved, "current"));
+}
 
 export async function loadAudio(): Promise<{ files: StoredFile[]; project: SavedAudio | null } | null> {
-  try {
-    const files = (await run<StoredFile[]>(FILES, "readonly", (s) => s.getAll())) ?? [];
-    const project = (await run<SavedAudio>(PROJECT, "readonly", (s) => s.get("current"))) ?? null;
-    return { files, project };
-  } catch {
-    return null;
-  }
+  const cloud = await loadCloudStudio("audio");
+  return { files: cloud.media, project: cloud.project as SavedAudio | null };
 }
 
 export async function clearAudio(): Promise<void> {
+  await clearCloudStudio("audio");
   await run(FILES, "readwrite", (s) => s.clear());
   await run(PROJECT, "readwrite", (s) => s.clear());
 }
