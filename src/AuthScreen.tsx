@@ -34,11 +34,15 @@ export default function AuthScreen({ onCancel }: { onCancel: () => void }) {
           setMessage("Your account is ready. Welcome to MediaPark!");
         }
       } else {
-        const { error: authError } = await supabase.auth.signInWithPassword({
+        const { data, error: authError } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
         });
         if (authError) throw authError;
+        if (!data.user?.email_confirmed_at) {
+          await supabase.auth.signOut();
+          setMessage("Your email is not confirmed yet. Open the confirmation link in your inbox before using Pro features.");
+        }
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
@@ -83,6 +87,15 @@ export default function AuthScreen({ onCancel }: { onCancel: () => void }) {
             {message && <div className="auth-feedback success" role="status">{message}</div>}
             <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Please wait..." : mode === "signin" ? "Sign in to MediaPark" : "Create my account"} <ArrowRight size={17} /></button>
           </form>
+          {mode === "signup" && message.toLowerCase().includes("check your email") && (
+            <button type="button" className="auth-back-home" disabled={busy} onClick={async () => {
+              setBusy(true); setError(""); setMessage("");
+              const { error: resendError } = await supabase.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: MEDIAPARK_SITE_URL } });
+              if (resendError) setError(resendError.message);
+              else setMessage("A new confirmation email has been sent. Check your inbox and spam folder.");
+              setBusy(false);
+            }}>Resend confirmation email</button>
+          )}
           <button type="button" className="auth-back-home" onClick={onCancel}>← Back to public home</button>
           <p className="auth-security-note"><LockKeyhole size={14} /> Your account is secured by Supabase authentication.</p>
           <p className="auth-public-note">Only opening a Pro feature? Sign in to continue, or return to the public home page.</p>
