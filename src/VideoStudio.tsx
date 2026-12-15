@@ -479,7 +479,10 @@ export default function VideoStudio() {
   const placeMedia = (items: Media[], opts: { start?: number; trackId?: string } = {}) => {
     const current = projectRef.current;
     let clips = current.clips;
-    let cursor = opts.start ?? playheadRef.current;
+    const startAt = opts.start ?? playheadRef.current;
+    // Keep each media type in its own sequence: video/photos and audio can
+    // begin together, while items of the same type are placed one after another.
+    const cursors: Record<"video" | "audio", number> = { video: startAt, audio: startAt };
     const created: Clip[] = [];
     let blockedKind: TrackKind | null = null;
     for (const item of items) {
@@ -488,11 +491,11 @@ export default function VideoStudio() {
       const preferred = opts.trackId ? usable.find((t) => t.id === opts.trackId) : undefined;
       const track = preferred ?? (kind === "video" ? usable[usable.length - 1] : usable[0]);
       if (!track) { blockedKind = kind; continue; }
-      const start = freeStart(clips, track.id, cursor, item.duration);
+      const start = freeStart(clips, track.id, cursors[kind], item.duration);
       const clip = newClip({ trackId: track.id, mediaId: item.id, label: item.name, start, duration: item.duration });
       clips = [...clips, clip];
       created.push(clip);
-      cursor = start + item.duration;
+      cursors[kind] = start + item.duration;
     }
     if (created.length === 0) {
       if (blockedKind) flash("Unlock a " + blockedKind + " track to add this.");
@@ -500,7 +503,7 @@ export default function VideoStudio() {
     }
     change((p) => ({ ...p, clips: [...p.clips, ...created] }));
     setSelectedId(created[created.length - 1].id);
-    flash(created.length === 1 ? "Added " + created[0].label + "." : "Added " + created.length + " clips to the timeline.");
+    flash(created.length === 1 ? "Added " + created[0].label + "." : "Added " + created.length + " imported items to the timeline.");
   };
 
   const importFiles = async (files: File[], opts: { add: boolean; start?: number; trackId?: string }) => {
