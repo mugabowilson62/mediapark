@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   AudioLines, Bell, ChevronDown, ChevronRight, Compass, Gamepad2, UserCircle,
   Headphones, Image, Menu, MessageCircle, Mic2, MonitorPlay, Music2,
   Newspaper, Plus, Search, Settings2, Sparkles, TrendingUp,
   Video, WandSparkles, X, Play, Radio, Heart, Bookmark, Send, LogOut,
 } from "lucide-react";
-import VideoStudio from "./VideoStudio";
-import AudioStudio from "./AudioStudio";
-import ProfilePage from "./ProfilePage";
+const VideoStudio = lazy(() => import("./VideoStudio"));
+const AudioStudio = lazy(() => import("./AudioStudio"));
+const ProfilePage = lazy(() => import("./ProfilePage"));
 import AuthScreen from "./AuthScreen";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
@@ -287,11 +287,11 @@ function App() {
 
 
           {activeNav === "Profile" ? (
-            <ProfilePage />
+            <Suspense fallback={<div className="auth-loading">Opening your profile…</div>}><ProfilePage /></Suspense>
           ) : activeNav === "Video studio" ? (
-            <VideoStudio />
+            <Suspense fallback={<div className="auth-loading">Opening Video Studio…</div>}><VideoStudio /></Suspense>
           ) : activeNav === "Audio studio" ? (
-            <AudioStudio />
+            <Suspense fallback={<div className="auth-loading">Opening Audio Studio…</div>}><AudioStudio /></Suspense>
           ) : (<>
           <section className="gahi-promo" aria-labelledby="gahi-promo-title">
             <div className="gahi-promo-copy">
