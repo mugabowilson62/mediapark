@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, ImagePlus, RotateCcw, RotateCw, FlipHorizontal, SlidersHorizontal, Sparkles, X, Crop, Eraser } from "lucide-react";
 import "./imagelab.css";
 
@@ -16,11 +16,10 @@ export default function ImageLab(){
  const load=(next:File)=>{if(!next.type.startsWith("image/"))return;setFile(next);setUrl(URL.createObjectURL(next));setAdjust(defaults);setRotation(0);setFlip(false);setRatio("original");setRemoveBg(false)};
  const reset=()=>{setAdjust(defaults);setRotation(0);setFlip(false);setRatio("original");setRemoveBg(false);setTolerance(42)};
  const filter=`brightness(${adjust.brightness}%) contrast(${adjust.contrast}%) saturate(${adjust.saturation}%) blur(${adjust.blur}px)`;
- const crop=useMemo(()=>{if(!file||!ratios[ratio])return null;const imgRatio=file.type?1:1;return imgRatio},[file,ratio]);
  const exportImage=async()=>{if(!url||!file)return;setBusy(true);try{
   const img=new window.Image();img.src=url;await img.decode();
   const sideways=Math.abs(rotation%180)===90;let sw=img.naturalWidth,sh=img.naturalHeight;
-  const target=ratios[ratio];if(target){const rotatedRatio=sideways?sh/sw:sw/sh;if(rotatedRatio>target)sw=Math.round(sh*target);else sh=Math.round(sw/target)}
+  const target=ratios[ratio];if(target){const sourceTarget=sideways?1/target:target;if(sw/sh>sourceTarget)sw=Math.round(sh*sourceTarget);else sh=Math.round(sw/sourceTarget)}
   const sx=Math.round((img.naturalWidth-sw)/2),sy=Math.round((img.naturalHeight-sh)/2);
   const canvas=document.createElement("canvas");canvas.width=sideways?sh:sw;canvas.height=sideways?sw:sh;
   const ctx=canvas.getContext("2d",{willReadFrequently:true});if(!ctx)throw new Error("Canvas unavailable");
