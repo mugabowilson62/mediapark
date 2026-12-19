@@ -514,3 +514,19 @@ body{
 .offline-status{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 16px;background:#493512;color:#fff0c7;border-bottom:1px solid rgba(255,230,170,.22);font-size:12px;line-height:1.5;text-align:center}
 .offline-status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#ffd36a;box-shadow:0 0 0 3px rgba(255,211,106,.14)}
 @media(max-width:600px){.offline-status{font-size:10px;padding:9px 12px}}
+
+/* Native PWA installation and cross-browser installation guidance */
+.install-button{gap:7px;color:#c9f0c5;border-color:rgba(147,224,157,.28)}
+.install-button:hover{background:rgba(117,211,133,.12);border-color:rgba(147,224,157,.5)}
+.install-help-backdrop{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;padding:18px;background:rgba(0,8,3,.72);backdrop-filter:blur(12px)}
+.install-help-card{position:relative;width:min(100%,440px);padding:27px;border:1px solid rgba(169,232,176,.3);border-radius:20px;background:linear-gradient(145deg,#143b24,#091b10);box-shadow:0 25px 90px rgba(0,0,0,.5);color:#eff9ef}
+.install-help-close{position:absolute;top:14px;right:14px;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(218,255,221,.16);border-radius:9px;background:rgba(255,255,255,.05);color:#d6ead8}
+.install-help-icon{width:48px;height:48px;display:grid;place-items:center;margin-bottom:18px;border:1px solid rgba(168,236,166,.25);border-radius:14px;background:rgba(130,221,139,.12);color:#aaf0a7}
+.install-help-card h2{margin:5px 35px 8px 0;font:800 23px/1.2 Manrope,sans-serif;letter-spacing:-.7px}
+.install-help-card>p{margin:0 0 18px;color:#b2cbb6;font-size:12px;line-height:1.65}
+.install-help-steps{display:grid;gap:6px;padding:15px;border:1px solid rgba(181,232,185,.16);border-radius:12px;background:rgba(1,13,6,.28)}
+.install-help-steps b{margin-top:7px;color:#c9f4c6;font-size:11px}
+.install-help-steps b:first-child{margin-top:0}
+.install-help-steps span{color:#b5c9b8;font-size:11px;line-height:1.55}
+.install-help-done{width:100%;margin-top:18px}
+@media(max-width:700px){.top-actions{gap:8px}.install-button{height:33px;padding:0 9px;font-size:9px}.install-button svg{width:14px}.install-help-card{padding:23px 19px}}
