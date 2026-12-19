@@ -1,0 +1,133 @@
+/* MediaPark automatically changes its accent palette with the local weekday. */
+:root {
+  --day-accent: #77d88e;
+  --day-accent-soft: rgba(119,216,142,.18);
+  --day-accent-border: rgba(119,216,142,.34);
+  --day-accent-ink: #e0ffe6;
+  --day-page-glow: rgba(70,180,105,.18);
+}
+html[data-day-theme="monday-green"] {
+  --day-accent:#65d98b; --day-accent-soft:rgba(101,217,139,.18);
+  --day-accent-border:rgba(101,217,139,.38); --day-accent-ink:#dcffe7;
+  --day-page-glow:rgba(50,190,105,.2);
+}
+html[data-day-theme="tuesday-pink"] {
+  --day-accent:#f28cbd; --day-accent-soft:rgba(242,140,189,.18);
+  --day-accent-border:rgba(242,140,189,.4); --day-accent-ink:#ffe1ef;
+  --day-page-glow:rgba(225,91,157,.2);
+}
+html[data-day-theme="wednesday-blue"] {
+  --day-accent:#79b6ff; --day-accent-soft:rgba(121,182,255,.18);
+  --day-accent-border:rgba(121,182,255,.4); --day-accent-ink:#e0efff;
+  --day-page-glow:rgba(61,133,226,.22);
+}
+html[data-day-theme="thursday-yellow"] {
+  --day-accent:#f0ca59; --day-accent-soft:rgba(240,202,89,.18);
+  --day-accent-border:rgba(240,202,89,.4); --day-accent-ink:#fff4c7;
+  --day-page-glow:rgba(213,166,44,.2);
+}
+html[data-day-theme="friday-violet"] {
+  --day-accent:#b69aff; --day-accent-soft:rgba(182,154,255,.2);
+  --day-accent-border:rgba(182,154,255,.42); --day-accent-ink:#eee5ff;
+  --day-page-glow:rgba(137,91,221,.23);
+}
+html[data-day-theme="saturday-brown"] {
+  --day-accent:#c18b5d; --day-accent-soft:rgba(193,139,93,.2);
+  --day-accent-border:rgba(193,139,93,.4); --day-accent-ink:#f7e0c9;
+  --day-page-glow:rgba(139,91,48,.23);
+}
+html[data-day-theme="sunday-spectrum"] {
+  --day-accent:#d4a6ff; --day-accent-soft:rgba(191,150,255,.2);
+  --day-accent-border:rgba(207,164,255,.42); --day-accent-ink:#fff0fc;
+  --day-page-glow:rgba(174,103,214,.23);
+}
+html[data-day-theme] body {
+  background:
+    radial-gradient(ellipse at 75% 0%,var(--day-page-glow),transparent 39%),
+    radial-gradient(ellipse at 12% 80%,var(--day-accent-soft),transparent 35%),
+    linear-gradient(135deg,#07140c 0%,#0b1c11 52%,#07120b 100%);
+  background-attachment:fixed;
+}
+html[data-day-theme] .brand-mark,
+html[data-day-theme] .primary-button,
+html[data-day-theme] .gahi-channel-button,
+html[data-day-theme] .profile-save-button {
+  background:linear-gradient(115deg,var(--day-accent),color-mix(in srgb,var(--day-accent) 52%,#ffffff));
+  color:#102016;
+}
+html[data-day-theme] .brand-light,
+html[data-day-theme] .subtle-link,
+html[data-day-theme] .feature-link,
+html[data-day-theme] .upgrade-card button,
+html[data-day-theme] .page-footer button,
+html[data-day-theme] .section-heading .overline,
+html[data-day-theme] .date-label,
+html[data-day-theme] .side-title h3 svg {
+  color:var(--day-accent);
+}
+html[data-day-theme] .hero-panel,
+html[data-day-theme] .gahi-promo,
+html[data-day-theme] .feature-card:hover,
+html[data-day-theme] .tip-panel,
+html[data-day-theme] .youtube-section {
+  border-color:var(--day-accent-border);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 20px 55px rgba(0,0,0,.2);
+}
+html[data-day-theme] .nav-item.active,
+html[data-day-theme] .notice-banner,
+html[data-day-theme] .search-result-note {
+  color:var(--day-accent-ink);
+  background:linear-gradient(105deg,var(--day-accent-soft),rgba(255,255,255,.025));
+}
+html[data-day-theme] .nav-item.active:before,
+html[data-day-theme] .live-badge i,
+html[data-day-theme] .gahi-sound-dot {
+  background:var(--day-accent);
+}
+html[data-day-theme] .hero-copy h2 span,
+html[data-day-theme] .welcome-row h1 span {
+  background:linear-gradient(90deg,var(--day-accent),#f4e9ff);
+  background-clip:text;-webkit-background-clip:text;color:transparent;
+}
+html[data-day-theme] .feature-icon,
+html[data-day-theme] .feature-label,
+html[data-day-theme] .upgrade-icon,
+html[data-day-theme] .tip-icon {
+  border-color:var(--day-accent-border);
+  color:var(--day-accent-ink);
+  background:var(--day-accent-soft);
+}
+html[data-day-theme="sunday-spectrum"] body {
+  background:
+    radial-gradient(ellipse at 10% 8%,rgba(255,93,145,.22),transparent 30%),
+    radial-gradient(ellipse at 85% 12%,rgba(255,205,86,.2),transparent 32%),
+    radial-gradient(ellipse at 72% 78%,rgba(76,161,255,.2),transparent 34%),
+    radial-gradient(ellipse at 20% 85%,rgba(94,219,157,.2),transparent 32%),
+    linear-gradient(135deg,#101322,#171027 52%,#0b1b18);
+}
+html[data-day-theme="sunday-spectrum"] .brand-mark,
+html[data-day-theme="sunday-spectrum"] .primary-button,
+html[data-day-theme="sunday-spectrum"] .gahi-channel-button {
+  background:linear-gradient(110deg,#7ed9a1,#75baff,#c49bff,#f28dbd,#f1cd65);
+}
+html[data-day-theme="sunday-spectrum"] .hero-panel,
+html[data-day-theme="sunday-spectrum"] .gahi-promo {
+  border-image:linear-gradient(110deg,#7ed9a1,#75baff,#c49bff,#f28dbd,#f1cd65) 1;
+}
+
+
+/* Compact manual theme selector in the workspace header. */
+.theme-picker {
+  display:inline-flex; align-items:center; gap:6px; min-height:38px;
+  padding:0 10px; border:1px solid var(--day-accent-border);
+  border-radius:12px; background:var(--day-accent-soft); color:var(--day-accent-ink);
+}
+.theme-picker select {
+  max-width:112px; border:0; outline:0; background:transparent;
+  color:inherit; font:inherit; font-size:12px; font-weight:700; cursor:pointer;
+}
+.theme-picker option { background:#102016; color:#fff; }
+@media (max-width: 680px) {
+  .theme-picker { min-height:34px; padding:0 7px; }
+  .theme-picker select { max-width:82px; font-size:11px; }
+}

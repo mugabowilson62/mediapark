@@ -4,6 +4,7 @@ import App from "./App";
 import { AuthProvider } from "./AuthContext";
 import "./index.css";
 import "./auth.css";
+import "./day-theme.css";
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
