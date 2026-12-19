@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   AudioLines, Bell, ChevronDown, ChevronRight, Compass, Gamepad2, UserCircle,
   Headphones, Image, Menu, MessageCircle, Mic2, MonitorPlay, Music2,
