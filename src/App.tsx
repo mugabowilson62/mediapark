@@ -3,7 +3,7 @@ import {
   AudioLines, Bell, ChevronDown, ChevronRight, Compass, Gamepad2, UserCircle,
   Headphones, Image, Menu, MessageCircle, Mic2, MonitorPlay, Music2,
   Newspaper, Plus, Search, Settings2, Sparkles, TrendingUp,
-  Video, WandSparkles, X, Play, Radio, Heart, Bookmark, Send, LogOut,
+  Video, WandSparkles, X, Play, Radio, Heart, Bookmark, Send, LogOut, Download,
 } from "lucide-react";
 const VideoStudio = lazy(() => import("./VideoStudio"));
 const AudioStudio = lazy(() => import("./AudioStudio"));
@@ -52,6 +52,8 @@ function readStoredList(key: string): string[] {
   }
 }
 
+type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }> };
+
 function App() {
   const { session, loading: authLoading, signOut } = useAuth();
   const [activeNav, setActiveNav] = useState("Home");
@@ -69,6 +71,8 @@ function App() {
   const [profileAvatarUrl, setProfileAvatarUrl] = useState<string | null>(null);
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
   const [selectedTheme, setSelectedTheme] = useState(() => window.localStorage.getItem("mediapark:theme") || "auto");
+  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [installHelpOpen, setInstallHelpOpen] = useState(false);
 
   useEffect(() => {
     const dayThemes = ["sunday-spectrum", "monday-green", "tuesday-pink", "wednesday-blue", "thursday-yellow", "friday-violet", "saturday-brown"];
@@ -78,6 +82,14 @@ function App() {
     const colors: Record<string, string> = { "sunday-spectrum":"#8b5cf6", "monday-green":"#16834a", "tuesday-pink":"#db6a9f", "wednesday-blue":"#347bd4", "thursday-yellow":"#c49a22", "friday-violet":"#7952c7", "saturday-brown":"#815536" };
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", colors[theme] || "#16834a");
   }, [selectedTheme]);
+
+  useEffect(() => {
+    const handleInstallAvailable = (event: Event) => { event.preventDefault(); setInstallPrompt(event as InstallPromptEvent); };
+    const handleInstalled = () => { setInstallPrompt(null); setInstallHelpOpen(false); setNotice("MediaPark is installed on this device."); };
+    window.addEventListener("beforeinstallprompt", handleInstallAvailable);
+    window.addEventListener("appinstalled", handleInstalled);
+    return () => { window.removeEventListener("beforeinstallprompt", handleInstallAvailable); window.removeEventListener("appinstalled", handleInstalled); };
+  }, []);
 
   useEffect(() => {
     const updateOnlineStatus = () => setIsOnline(navigator.onLine);
@@ -152,6 +164,17 @@ function App() {
   if (authLoading) return <div className="auth-loading">Preparing your MediaPark workspace…</div>;
 
   if (!session && pendingFeature) return <AuthScreen onCancel={() => setPendingFeature(null)} />;
+
+  const handleInstallClick = async () => {
+    if (installPrompt) {
+      await installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === "accepted") setNotice("MediaPark is being installed.");
+      setInstallPrompt(null);
+      return;
+    }
+    setInstallHelpOpen(true);
+  };
 
   const requestFeature = (name: string) => {
     if (!session) {
@@ -255,6 +278,7 @@ function App() {
           <button className="icon-button mobile-menu" aria-label="Open menu" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X size={20} /> : <Menu size={20} />}</button>
           <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={14} /><b>{activeNav}</b></div>
           <div className="top-actions">
+            <button className="secondary-button install-button" onClick={() => { void handleInstallClick(); }} title="Install MediaPark on this device"><Download size={15} /><span>Install app</span></button>
             <label className="theme-picker" title="Choose your MediaPark color theme"><span aria-hidden="true">🎨</span><select aria-label="Color theme" value={selectedTheme} onChange={(event) => setSelectedTheme(event.target.value)}><option value="auto">Auto · day</option><option value="monday-green">Green</option><option value="tuesday-pink">Pink</option><option value="wednesday-blue">Blue</option><option value="thursday-yellow">Yellow</option><option value="friday-violet">Violet</option><option value="saturday-brown">Brown</option><option value="sunday-spectrum">Rainbow</option></select></label>
             <label className="search-box"><Search size={17} /><input ref={searchInputRef} value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search Mediapark" aria-label="Search Mediapark" /><kbd>⌘ K</kbd></label>
             <button className="icon-button notification-button" aria-label="Notifications" onClick={() => showNotice("Notifications")}><Bell size={18} /><i /></button>
@@ -386,6 +410,21 @@ function App() {
           </section>
           <footer className="page-footer"><span className="footer-wildlife" aria-label="Wildlife">🦋 🐢 🐦</span><span>© 2026 Mediapark</span><span>Built for your creative universe <Sparkles size={13} /></span><button onClick={() => showNotice("Feedback")}>Send feedback</button></footer>
           </>)}
+          {installHelpOpen && <div className="install-help-backdrop" role="presentation" onClick={() => setInstallHelpOpen(false)}>
+            <section className="install-help-card" role="dialog" aria-modal="true" aria-labelledby="install-help-title" onClick={(event) => event.stopPropagation()}>
+              <button className="install-help-close" onClick={() => setInstallHelpOpen(false)} aria-label="Close install instructions"><X size={18} /></button>
+              <div className="install-help-icon"><Download size={24} /></div>
+              <div className="overline">MEDIA PARK · DEVICE INSTALL</div>
+              <h2 id="install-help-title">Add MediaPark to your device</h2>
+              <p>Install MediaPark for an app-like experience, a home-screen icon and quicker access.</p>
+              <div className="install-help-steps">
+                <b>Android (Chrome)</b><span>Open the browser menu ⋮ and choose “Install app” or “Add to Home screen”.</span>
+                <b>iPhone or iPad (Safari)</b><span>Tap Share, then “Add to Home Screen”.</span>
+                <b>Computer (Chrome or Edge)</b><span>Use the install icon in the address bar, or open the browser menu and choose “Install MediaPark”.</span>
+              </div>
+              <button className="primary-button install-help-done" onClick={() => setInstallHelpOpen(false)}>Got it</button>
+            </section>
+          </div>}
         </div>
       </main>
     </div>
