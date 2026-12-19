@@ -11,6 +11,7 @@ const ProfilePage = lazy(() => import("./ProfilePage"));
 import AuthScreen from "./AuthScreen";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
+const ImageLab = lazy(() => import("./ImageLab"));
 
 type Feature = {
   title: string;
@@ -303,6 +304,8 @@ function App() {
             <Suspense fallback={<div className="auth-loading">Opening Video Studio…</div>}><VideoStudio /></Suspense>
           ) : activeNav === "Audio studio" ? (
             <Suspense fallback={<div className="auth-loading">Opening Audio Studio…</div>}><AudioStudio /></Suspense>
+          ) : activeNav === "Image lab" ? (
+            <Suspense fallback={<div className="auth-loading">Opening Image Lab…</div>}><ImageLab /></Suspense>
           ) : (<>
           <section className="gahi-promo" aria-labelledby="gahi-promo-title">
             <div className="gahi-promo-copy">
