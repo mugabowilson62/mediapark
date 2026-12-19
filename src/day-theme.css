@@ -114,3 +114,20 @@ html[data-day-theme="sunday-spectrum"] .hero-panel,
 html[data-day-theme="sunday-spectrum"] .gahi-promo {
   border-image:linear-gradient(110deg,#7ed9a1,#75baff,#c49bff,#f28dbd,#f1cd65) 1;
 }
+
+
+/* Compact manual theme selector in the workspace header. */
+.theme-picker {
+  display:inline-flex; align-items:center; gap:6px; min-height:38px;
+  padding:0 10px; border:1px solid var(--day-accent-border);
+  border-radius:12px; background:var(--day-accent-soft); color:var(--day-accent-ink);
+}
+.theme-picker select {
+  max-width:112px; border:0; outline:0; background:transparent;
+  color:inherit; font:inherit; font-size:12px; font-weight:700; cursor:pointer;
+}
+.theme-picker option { background:#102016; color:#fff; }
+@media (max-width: 680px) {
+  .theme-picker { min-height:34px; padding:0 7px; }
+  .theme-picker select { max-width:82px; font-size:11px; }
+}
