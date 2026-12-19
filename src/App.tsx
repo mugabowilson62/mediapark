@@ -11,6 +11,7 @@ const ProfilePage = lazy(() => import("./ProfilePage"));
 import AuthScreen from "./AuthScreen";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
+import "./home-hero.css";
 const ImageLab = lazy(() => import("./ImageLab"));
 
 type Feature = {
@@ -368,28 +369,27 @@ function App() {
             </section>
 
 
-          <section className="welcome-row">
-            <div><div className="date-label"><span className="live-dot" /> YOUR WORLD, ALL IN ONE PLACE</div><h1>Make room for <span>your next big thing.</span></h1><p>Create something new, find your next favorite, or catch up with your world.</p></div>
-            <div className="welcome-side"><span className="welcome-wildlife" aria-label="Park wildlife">🦁 <span>🐘</span> 🦒</span><button className="secondary-button welcome-action" onClick={() => requestFeature("Video studio")}><Plus size={17} /> Quick create</button></div>
-          </section>
-
-          <section className="hero-panel">
-            <div className="hero-copy">
-              <div className="hero-pill"><Sparkles size={14} /> INTRODUCING YOUR CREATIVE SPACE</div>
-              <h2>Your imagination.<br /><span>No limits.</span></h2>
-              <p>From the first beat to the final frame, bring your ideas to life with tools made for curious minds.</p>
-              <div className="hero-actions"><button className="primary-button" onClick={() => requestFeature("AI music")}><WandSparkles size={17} /> Start creating <ChevronRight size={17} /></button><button className="text-button" onClick={() => showNotice("Studio tour")}>Take a tour <Play size={14} fill="currentColor" /></button></div>
-              <div className="hero-foot"><span><span className="mini-avatar mini-one">N</span><span className="mini-avatar mini-two">K</span><span className="mini-avatar mini-three">A</span></span><small>Made for makers, listeners & storytellers</small></div>
+          <section className="homepage-hero" aria-labelledby="homepage-hero-title">
+            <div className="homepage-hero-copy">
+              <div className="homepage-eyebrow"><span className="homepage-live-dot" /> YOUR CREATIVE UNIVERSE</div>
+              <h1 id="homepage-hero-title">YOUR WORLD.<br /><span>YOUR CREATIVITY.</span><br />YOUR MEDIAPARK.</h1>
+              <p>Discover inspiration, shape your ideas and bring your next creation to life — all in one place.</p>
+              <div className="homepage-hero-actions">
+                <button className="homepage-primary" onClick={() => setActiveNav("Discover")}><Compass size={17} /> Explore MediaPark <ChevronRight size={17} /></button>
+                <button className="homepage-secondary" onClick={() => requestFeature("Video studio")}><Plus size={17} /> Start creating</button>
+              </div>
+              <div className="homepage-hero-proof"><span>DISCOVER</span><i /> <span>CREATE</span><i /> <span>CONNECT</span></div>
             </div>
-            <div className="hero-art" aria-label="Forest-inspired creative artwork with wildlife">
-              <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" /><div className="art-glow" />
-              <div className="art-label"><span className="equalizer"><i /><i /><i /><i /></span> FOREST CREATIVE STUDIO <span className="art-live">● READY</span></div>
-              <div className="art-disc"><div className="disc-core"><AudioLines size={42} /></div></div>
-              <div className="sound-wave">{Array.from({ length: 37 }, (_, i) => <i key={i} style={{ "--bar-height": (18 + Math.abs(Math.sin(i * 0.7) * Math.cos(i * 0.17)) * 76) + "px", "--bar-delay": (i * 0.035) + "s" } as CSSProperties & { "--bar-height": string; "--bar-delay": string }} />)}</div>
-              <div className="animal-strip" aria-label="Park wildlife: lion, elephant, giraffe, zebra, gorilla, rhino, hippo, buffalo, antelope, crocodile, monkey, parrot, flamingo, butterfly and birds">🌿 🦁 🐘 🦒 🦓 🦍 🦏 🦛 🐃 🦌 🐊 🐒 🦜 🦩 🦋 🐦</div>
-              <div className="floating-card floating-top"><span className="float-icon purple"><Music2 size={17} /></span><span><b>Find your sound</b><small>AI Music Studio</small></span><ChevronRight size={15} /></div>
-              <div className="floating-card floating-bottom"><span className="float-icon peach"><Video size={17} /></span><span><b>Tell your story</b><small>Creator tools</small></span><span className="float-play"><Play size={12} fill="currentColor" /></span></div>
+            <div className="homepage-hero-visual" aria-label="Abstract forest-inspired creative universe">
+              <div className="homepage-visual-glow" />
+              <div className="homepage-visual-orbit orbit-a" />
+              <div className="homepage-visual-orbit orbit-b" />
+              <div className="homepage-visual-core"><AudioLines size={54} /><span>MP</span></div>
+              <div className="homepage-float-card float-discover"><span>✦</span><div><b>Find inspiration</b><small>Explore your world</small></div></div>
+              <div className="homepage-float-card float-create"><Video size={19} /><div><b>Make something</b><small>Your ideas, in motion</small></div></div>
+              <div className="homepage-visual-wildlife" aria-hidden="true">🌿 🦋 🦜 🦒</div>
             </div>
+            <div className="homepage-hero-scroll" aria-hidden="true"><span /> SCROLL TO EXPLORE</div>
           </section>
 
           <section className="section-block">
