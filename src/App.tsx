@@ -13,6 +13,7 @@ import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
 import "./home-hero.css";
 import "./creative-universe.css";
+import "./phase3-discovery.css";
 const ImageLab = lazy(() => import("./ImageLab"));
 
 type Feature = {
@@ -43,6 +44,9 @@ const feedItems = [
   { name: "Nia Creates", handle: "@niacreates", time: "12 min ago", title: "A little sunset, a little sound 🌅", kind: "VIDEO", icon: Video, tone: "feed-art-one", likes: "2.4k" },
   { name: "Kivu Sound", handle: "@kivusound", time: "38 min ago", title: "New beat idea — late night in Kigali", kind: "AUDIO", icon: Headphones, tone: "feed-art-two", likes: "986" },
   { name: "World Brief", handle: "@worldbrief", time: "1 hr ago", title: "The stories people are talking about today", kind: "NEWS", icon: Newspaper, tone: "feed-art-three", likes: "1.2k" },
+  { name: "Amahoro Frames", handle: "@amahoroframes", time: "2 hrs ago", title: "Kigali in the golden hour — a photo story", kind: "PHOTO", icon: Image, tone: "feed-art-four", likes: "754" },
+  { name: "Imena Studio", handle: "@imenastudio", time: "3 hrs ago", title: "Meet a creator turning everyday moments into art", kind: "CREATOR", icon: UserCircle, tone: "feed-art-five", likes: "1.8k" },
+  { name: "East Africa Motion", handle: "@eamotion", time: "4 hrs ago", title: "A new short film from the hills", kind: "VIDEO", icon: Video, tone: "feed-art-six", likes: "3.1k" },
 ];
 
 function readStoredList(key: string): string[] {
@@ -62,6 +66,7 @@ function App() {
   const [activeNav, setActiveNav] = useState("Home");
   const [expandedGroups, setExpandedGroups] = useState<string[]>(["EXPLORE"]);
   const [search, setSearch] = useState("");
+  const [discoverCategory, setDiscoverCategory] = useState("All");
   const [notice, setNotice] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -216,7 +221,7 @@ function App() {
     ]},
   ];
 
-  const visibleFeedItems = feedItems.filter((item) => {
+  const visibleFeedItems = [...feedItems].filter((item) => {
     const query = search.trim().toLowerCase();
     const matchesSearch = !query || (item.title + " " + item.name + " " + item.handle + " " + item.kind).toLowerCase().includes(query);
     const matchesSection =
@@ -225,7 +230,13 @@ function App() {
       activeNav === "Live news" ? item.kind === "NEWS" :
       activeNav === "Saved" ? saved.includes(item.name) :
       true;
-    return matchesSearch && matchesSection;
+    const matchesCategory = discoverCategory === "All" || item.kind === discoverCategory;
+    return matchesSearch && matchesSection && matchesCategory;
+  }).sort((a, b) => {
+    if (discoverCategory !== "All") return 0;
+    const aEngaged = liked.includes(a.name) || saved.includes(a.name) ? 1 : 0;
+    const bEngaged = liked.includes(b.name) || saved.includes(b.name) ? 1 : 0;
+    return bEngaged - aEngaged;
   });
 
   const visibleFeatures = features.filter(({ title, description }) => {
@@ -394,6 +405,13 @@ function App() {
 
           <section className="section-block discover-section">
             <div className="section-heading"><div><div className="overline">THE COMMUNITY</div><h2>There's a world to discover.</h2><p>Fresh videos, new sounds and stories worth your time.</p></div><button className="subtle-link" onClick={() => setActiveNav("Discover")}>Open discover feed <ChevronRight size={16} /></button></div>
+            <div className="discover-filter-bar" role="group" aria-label="Filter discovery content">
+              {["All", "VIDEO", "AUDIO", "PHOTO", "CREATOR", "NEWS"].map((category) => (
+                <button key={category} className={"discover-filter " + (discoverCategory === category ? "active" : "")} aria-pressed={discoverCategory === category} onClick={() => setDiscoverCategory(category)}>
+                  {category === "All" ? "For you" : category === "VIDEO" ? "Videos" : category === "AUDIO" ? "Music" : category === "PHOTO" ? "Photography" : category === "CREATOR" ? "Creators" : "News"}
+                </button>
+              ))}
+            </div>
             <div className="discover-layout">
               <div className="feed-list">{visibleFeedItems.map((item) => { const Icon = item.icon; const isLiked = liked.includes(item.name); return <article className="feed-card" key={item.name}><div className={"feed-art " + item.tone}><span className="feed-kind"><Icon size={13} /> {item.kind}</span><span className="feed-wildlife" aria-hidden="true">{item.kind === "VIDEO" ? "🦓" : item.kind === "AUDIO" ? "🦜" : "🦉"}</span><span className="feed-art-symbol">{item.kind === "VIDEO" ? <Play size={34} fill="currentColor" /> : item.kind === "AUDIO" ? <AudioLines size={46} /> : <Newspaper size={43} />}</span><span className="feed-art-caption">{item.kind === "VIDEO" ? "MOMENTS IN MOTION" : item.kind === "AUDIO" ? "SOUND OF THE CITY" : "THE DAILY EDIT"}</span></div><div className="feed-body"><div className="feed-author"><div className={"avatar " + (item.kind === "AUDIO" ? "avatar-kivu" : item.kind === "NEWS" ? "avatar-news" : "avatar-nia")}>{item.name.charAt(0)}</div><div><b>{item.name}</b><small>{item.handle} · {item.time}</small></div><button className="more-button" onClick={() => showNotice("More options")} aria-label="More options">•••</button></div><h3>{item.title}</h3><div className="feed-actions"><button className={isLiked ? "liked" : ""} aria-label={isLiked ? `Unlike ${item.name} post` : `Like ${item.name} post`} aria-pressed={isLiked} onClick={() => setLiked((prev) => isLiked ? prev.filter((n) => n !== item.name) : [...prev, item.name])}><Heart size={16} fill={isLiked ? "currentColor" : "none"} /> {isLiked ? "Liked" : item.likes}</button><button onClick={() => showNotice("Comments")}><MessageCircle size={16} /> Comment</button><button className={saved.includes(item.name) ? "saved" : ""} aria-pressed={saved.includes(item.name)} onClick={() => setSaved((prev) => saved.includes(item.name) ? prev.filter((n) => n !== item.name) : [...prev, item.name])} aria-label={saved.includes(item.name) ? "Remove saved post" : "Save post"} title={saved.includes(item.name) ? "Saved" : "Save post"}><Bookmark size={16} fill={saved.includes(item.name) ? "currentColor" : "none"} /></button><button onClick={() => showNotice("Share post")} aria-label="Share post"><Send size={15} /></button></div></div></article>; })}{(search.trim() || activeNav === "Videos" || activeNav === "Music" || activeNav === "Live news" || activeNav === "Saved") && visibleFeedItems.length === 0 && <div className="empty-state">{activeNav === "Saved" ? "You have not saved any posts yet." : `No ${activeNav === "Home" || activeNav === "Discover" ? "preview posts" : activeNav.toLowerCase() + " posts"} match this view. Try another search.`}</div>}</div>
               <aside className="right-column">
