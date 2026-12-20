@@ -22,7 +22,6 @@ export default function BeatMaker() {
   const [bpm,setBpm] = useState(110);
   const [playing,setPlaying] = useState(false);
   const [step,setStep] = useState(-1);
-  const [notes,setNotes] = useState<number[]>([0,2,4,2,5,4,2,0]);
   const ctxRef = useRef<AudioContext|null>(null);
   const timerRef = useRef<number|undefined>(undefined);
   const stepRef = useRef(0);
@@ -85,7 +84,6 @@ export default function BeatMaker() {
     osc.type="triangle";osc.frequency.value=frequencies[index];
     gain.gain.setValueAtTime(0.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.18,ctx.currentTime+0.015);gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.45);
     osc.connect(gain).connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+0.46);
-    setNotes(old=>old.map((v,i)=>i===index?(v+1)%4:v));
   };
   const download=()=>{
     const data={name:"MediaPark beat",bpm,steps:16,lanes:lanes.map((lane,i)=>({name:lane.name,steps:pattern[i]}))};
@@ -109,6 +107,6 @@ export default function BeatMaker() {
     </div></div>
     <div className="bm-piano-head"><b>Quick piano</b><span>Tap a key to hear a note</span></div>
     <div className="bm-keys">{keys.map((key,i)=><button key={key} onClick={()=>playNote(i)} className={"bm-key "+(i===1||i===3||i===6?"blackkey":"")}>{key}</button>)}</div>
-    <p className="bm-footnote">This is a local browser beat sequencer. Save pattern exports the rhythm settings, not a mixed audio file. Import audio into the multitrack editor to arrange and export a mix.</p>
+    <p className="bm-footnote">This is a local browser beat sequencer. Download pattern exports the rhythm settings, not a mixed audio file. Import audio into the multitrack editor to arrange and export a mix.</p>
   </section>;
 }
