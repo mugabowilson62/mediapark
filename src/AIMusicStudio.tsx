@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { AudioLines, CircleHelp, Drum, Download, Headphones, Mic2, Music2, Piano, Play, Sparkles, WandSparkles } from "lucide-react";
+import { AudioLines, CircleHelp, Drum, Download, Headphones, Mic2, Music2, Piano, Sparkles, WandSparkles } from "lucide-react";
 import AudioStudio from "./AudioStudio";
 import "./ai-music-studio.css";
 
