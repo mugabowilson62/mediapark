@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 const VideoStudio = lazy(() => import("./VideoStudio"));
 const AudioStudio = lazy(() => import("./AudioStudio"));
+const AIMusicStudio = lazy(() => import("./AIMusicStudio"));
 const ProfilePage = lazy(() => import("./ProfilePage"));
 const CreatorCommunity = lazy(() => import("./CreatorCommunity"));
 import AuthScreen from "./AuthScreen";
@@ -211,7 +212,7 @@ function App() {
     setNotice(name + " is part of the Mediapark plan. This is the first frontend preview; its service will be connected in a later step.");
   };
 
-  const studioMode = activeNav === "Video studio" || activeNav === "Audio studio";
+  const studioMode = activeNav === "Video studio" || activeNav === "Audio studio" || activeNav === "AI music";
 
   const navGroups = [
     { label: "EXPLORE", items: [
@@ -341,6 +342,8 @@ function App() {
             <Suspense fallback={<div className="auth-loading">Opening Video Studio…</div>}><VideoStudio /></Suspense>
           ) : activeNav === "Audio studio" ? (
             <Suspense fallback={<div className="auth-loading">Opening Audio Studio…</div>}><AudioStudio /></Suspense>
+          ) : activeNav === "AI music" ? (
+            <Suspense fallback={<div className="auth-loading">Opening AI Music Studio…</div>}><AIMusicStudio /></Suspense>
           ) : activeNav === "Image lab" ? (
             <Suspense fallback={<div className="auth-loading">Opening Image Lab…</div>}><ImageLab /></Suspense>
           ) : (<>
