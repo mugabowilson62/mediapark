@@ -221,7 +221,7 @@ function App() {
     ]},
   ];
 
-  const visibleFeedItems = feedItems.filter((item) => {
+  const visibleFeedItems = [...feedItems].filter((item) => {
     const query = search.trim().toLowerCase();
     const matchesSearch = !query || (item.title + " " + item.name + " " + item.handle + " " + item.kind).toLowerCase().includes(query);
     const matchesSection =
@@ -232,6 +232,11 @@ function App() {
       true;
     const matchesCategory = discoverCategory === "All" || item.kind === discoverCategory;
     return matchesSearch && matchesSection && matchesCategory;
+  }).sort((a, b) => {
+    if (discoverCategory !== "All") return 0;
+    const aEngaged = liked.includes(a.name) || saved.includes(a.name) ? 1 : 0;
+    const bEngaged = liked.includes(b.name) || saved.includes(b.name) ? 1 : 0;
+    return bEngaged - aEngaged;
   });
 
   const visibleFeatures = features.filter(({ title, description }) => {
