@@ -118,3 +118,12 @@
   .as-side{max-height:300px}
   .as-toolbar .vs-tool{min-width:50px;font-size:9px}
 }
+
+
+/* Recording state: keep the live timer visible and unmistakable on touch screens. */
+.as-rec.on{gap:7px;min-width:94px;border-color:#ff625e;background:#491b20;color:#fff}
+.as-rec-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#ff625e;box-shadow:0 0 0 3px rgba(255,98,94,.18);animation:as-rec-pulse 1.15s ease-in-out infinite}
+.as-rec.on span{font-variant-numeric:tabular-nums;letter-spacing:.35px}
+@keyframes as-rec-pulse{0%,100%{opacity:1;box-shadow:0 0 0 3px rgba(255,98,94,.18)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(255,98,94,.08)}}
+@media(max-width:760px){.as-rec.on span{display:inline}.as-rec.on{min-width:104px;padding:0 9px}}
+@media(prefers-reduced-motion:reduce){.as-rec-dot{animation:none}}
