@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { AudioLines, CircleHelp, Drum, Download, Headphones, Mic2, Music2, Piano, Sparkles, WandSparkles } from "lucide-react";
 import AudioStudio from "./AudioStudio";
+import BeatMaker from "./BeatMaker";
 import LyricGenerator from "./LyricGenerator";
 import "./ai-music-studio.css";
 
@@ -130,6 +131,7 @@ export default function AIMusicStudio() {
       </div>
       <p className="aim-hint" style={{marginTop:8}}>The local engine creates 8, 16 or 32-bar instrumental arrangements with genre-aware grooves, chord progressions, bass, melodic phrases, swing and variation. It does not use a cloud AI model or generate vocals.</p>
     </section>
+    <BeatMaker />
     <LyricGenerator />
     <div className="aim-workspace-heading"><div><span className="aim-kicker"><Music2 size={14}/> MULTITRACK WORKSPACE</span><h2>Arrange and mix</h2></div><span className="aim-workspace-note"><span className="aim-live-dot"/> Audio engine ready</span></div>
     <div className="aim-daw"><AudioStudio/></div>
