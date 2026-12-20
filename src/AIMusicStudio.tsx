@@ -116,6 +116,9 @@ export default function AIMusicStudio() {
         <label>MOOD<select value={mood} onChange={e=>{setMood(e.target.value);setPrepared(false)}}>{moods.map(m=><option key={m}>{m}</option>)}</select></label>
         <label className="aim-tempo">TEMPO <b>{tempo} <small>BPM</small></b><input type="range" min="60" max="180" value={tempo} onChange={e=>{setTempo(Number(e.target.value));setPrepared(false)}}/></label>
         <label>KEY<select value={key} onChange={e=>{setKey(e.target.value);setPrepared(false)}}>{["C major","D major","E major","F major","G major","A minor","D minor","E minor"].map(k=><option key={k}>{k}</option>)}</select></label>
+        <label>LENGTH<select value={bars} onChange={e=>setBars(Number(e.target.value))}><option value={8}>8 bars</option><option value={16}>16 bars</option><option value={32}>32 bars</option></select></label>
+        <label className="aim-tempo">SWING <b>{swing}%</b><input type="range" min="0" max="60" value={swing} onChange={e=>setSwing(Number(e.target.value))}/></label>
+        <label className="aim-tempo">DETAIL <b>{["Simple","Balanced","Rich","Busy"][complexity]}</b><input type="range" min="0" max="3" value={complexity} onChange={e=>setComplexity(Number(e.target.value))}/></label>
       </div>
       {prepared && <div className="aim-prepared" role="status"><Sparkles size={15}/><span><b>Creative brief ready</b> {summary}. Use this direction while building your track below.</span></div>}
       <div className="aim-instrument-row"><span>BUILD WITH</span>{instruments.map(({name,icon:Icon})=><span className="aim-instrument" key={name}><Icon size={14}/>{name}</span>)}<span className="aim-hint"><CircleHelp size={13}/> Generated instrumental can be imported into the multitrack editor</span></div>
