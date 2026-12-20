@@ -127,3 +127,12 @@
 @keyframes as-rec-pulse{0%,100%{opacity:1;box-shadow:0 0 0 3px rgba(255,98,94,.18)}50%{opacity:.55;box-shadow:0 0 0 6px rgba(255,98,94,.08)}}
 @media(max-width:760px){.as-rec.on span{display:inline}.as-rec.on{min-width:104px;padding:0 9px}}
 @media(prefers-reduced-motion:reduce){.as-rec-dot{animation:none}}
+
+
+/* Live microphone input meter, shown only while recording. */
+.as-mic-meter{display:flex;align-items:center;gap:5px;width:78px;min-width:58px;margin-left:3px}
+.as-mic-meter>span{display:block;flex:1;height:7px;overflow:hidden;border-radius:99px;background:rgba(0,0,0,.42)}
+.as-mic-meter i{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#63d39a 0 70%,#e7b86a 70% 88%,#ff6f5a 88%);transition:width .06s linear}
+.as-mic-meter small{color:#ffb3a4;font-size:9px;font-weight:800;letter-spacing:.4px}
+@media(max-width:520px){.as-mic-meter{width:60px;min-width:48px;margin-left:0}.as-mic-meter small{font-size:8px}}
+@media(max-width:360px){.as-mic-meter{width:48px;min-width:42px}}
