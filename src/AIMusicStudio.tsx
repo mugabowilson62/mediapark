@@ -65,7 +65,7 @@ async function generateTrack(bpm:number, keyName:string, genre:string, mood:stri
     }
     // Chord voicings and rhythmic comping vary by style.
     if(isElectronic){chord.forEach((n)=>tone(base,n+12,beat*3.7,0.035,"sawtooth",n===chord[0]?-0.2:0.2));}
-    else if(isAmapiano){[0,2,3].forEach((s,i)=>chord.forEach((n,j)=>tone(base+s*beat,n+12,beat*0.62,0.045,"triangle",(j-1)*0.25)));}
+    else if(isAmapiano){[0,2,3].forEach((s)=>chord.forEach((n,j)=>tone(base+s*beat,n+12,beat*0.62,0.045,"triangle",(j-1)*0.25)));}
     else if(isHip){[0,2].forEach(s=>chord.forEach((n,j)=>tone(base+s*beat,n+12,beat*0.42,0.04,"sine",(j-1)*0.22)));}
     else {[0,1,2,3].forEach(s=>{if(s!==1||complexity>1)chord.forEach((n,j)=>tone(base+s*beat,n+12,beat*0.32,0.032,"triangle",(j-1)*0.2));});}
     // A melodic phrase uses the selected scale; every second bar answers the phrase.
