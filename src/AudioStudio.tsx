@@ -575,39 +575,79 @@ export default function AudioStudio() {
   const stopRecording = () => {
     const r = recorderRef.current;
     if (!r) return;
-    if (r.recorder.state !== "inactive") r.recorder.stop();
+    // Stop the microphone immediately; onstop will finalize the captured chunks.
+    r.stream.getTracks().forEach((track) => track.stop());
+    if (r.recorder.state !== "inactive") {
+      try { r.recorder.stop(); } catch { recorderRef.current = null; }
+    } else {
+      recorderRef.current = null;
+    }
     setRecording(false);
     stopSources();
     setPlaying(false);
   };
 
   const startRecording = async () => {
-    if (recording) { stopRecording(); return; }
-    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") { flash("Recording isn't available in this browser."); return; }
+    if (recorderRef.current) { stopRecording(); return; }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") { flash("Recording isn't available here. Open MediaPark in a browser that supports microphone recording."); return; }
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
-    } catch {
-      flash("Microphone access was blocked. Allow it in the address bar, then try again.");
+    } catch (error) {
+      const denied = error instanceof DOMException && (error.name === "NotAllowedError" || error.name === "SecurityError");
+      flash(denied ? "Microphone permission was denied. Allow microphone access in your browser settings, then tap Record again." : "Couldn't start the microphone. Check that it is connected and not being used by another app.");
       return;
     }
+
+    // Some mobile browsers expose MediaRecorder but support only selected codecs.
+    const mimeType = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find((type) => {
+      try { return !MediaRecorder.isTypeSupported || MediaRecorder.isTypeSupported(type); } catch { return false; }
+    });
+    let recorder: MediaRecorder;
+    try {
+      recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+    } catch {
+      stream.getTracks().forEach((track) => track.stop());
+      flash("This browser couldn't create an audio recording. Try Chrome or another updated browser.");
+      return;
+    }
+
     const trackId = selectedTrackRef.current;
-    const recorder = new MediaRecorder(stream);
     const chunks: Blob[] = [];
     const startAt = playheadRef.current;
-    recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
-    recorder.onstop = () => {
-      stream.getTracks().forEach((t) => t.stop());
+    recorder.ondataavailable = (event) => { if (event.data.size > 0) chunks.push(event.data); };
+    recorder.onerror = () => {
+      stream.getTracks().forEach((track) => track.stop());
       recorderRef.current = null;
+      setRecording(false);
+      stopSources();
+      setPlaying(false);
+      flash("Recording stopped because the browser reported a microphone error.");
+    };
+    recorder.onstop = () => {
+      stream.getTracks().forEach((track) => track.stop());
+      recorderRef.current = null;
+      setRecording(false);
+      if (chunks.length === 0 || chunks.every((chunk) => chunk.size === 0)) {
+        flash("No audio was captured. Check your microphone and try again.");
+        return;
+      }
       void (async () => {
-        const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-        const count = sourcesRef.current.filter((s) => s.name.startsWith("Recording")).length + 1;
+        const blob = new Blob(chunks, { type: recorder.mimeType || chunks[0]?.type || "audio/webm" });
+        const count = sourcesRef.current.filter((source) => source.name.startsWith("Recording")).length + 1;
         const source = await addSourceFromBlob(blob, "Recording " + count);
-        if (source) placeSources([source], trackId, startAt); else flash("That recording was too short to use.");
+        if (source) placeSources([source], trackId, startAt); else flash("Couldn't read that recording. Try recording again in a supported browser.");
       })();
     };
+
+    try {
+      recorder.start(250);
+    } catch {
+      stream.getTracks().forEach((track) => track.stop());
+      flash("The browser couldn't begin recording. Please try again.");
+      return;
+    }
     recorderRef.current = { recorder, stream, startAt, trackId };
-    recorder.start();
     setRecording(true);
     setRecSeconds(0);
     const began = performance.now();
@@ -616,10 +656,14 @@ export default function AudioStudio() {
       setRecSeconds((performance.now() - began) / 1000);
     }, 200);
     if (projectRef.current.clips.length > 0) {
-      await startPlayback(startAt);
-      setPlaying(true);
+      try {
+        await startPlayback(startAt);
+        if (recorderRef.current) setPlaying(true);
+      } catch {
+        flash("Recording is active, but playback couldn't start. You can still record your voice.");
+      }
     }
-    flash("Recording to " + (projectRef.current.tracks.find((t) => t.id === trackId)?.name ?? "the track") + ". Use headphones if other tracks are playing.");
+    flash("Recording to " + (projectRef.current.tracks.find((track) => track.id === trackId)?.name ?? "the track") + ". Use headphones if other tracks are playing.");
   };
 
   /* ---- editing ---- */
