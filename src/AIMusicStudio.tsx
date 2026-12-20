@@ -131,6 +131,15 @@ export default function AIMusicStudio() {
       </div>
       <p className="aim-hint" style={{marginTop:8}}>The local engine creates 8, 16 or 32-bar instrumental arrangements with genre-aware grooves, chord progressions, bass, melodic phrases, swing and variation. It does not use a cloud AI model or generate vocals.</p>
     </section>
+    <section className="aim-idea-panel" aria-label="External AI song generator" style={{marginTop:18}}>
+      <div className="aim-kicker"><Sparkles size={14}/> FULL AI SONGS & VOCALS</div>
+      <h2 style={{margin:"8px 0"}}>Create a complete song with AI</h2>
+      <p>Want singing and full-length songs? Open MusicGPT, describe your song or add lyrics, generate it there, then download the audio and import it into the multitrack workspace below.</p>
+      <a className="aim-generate-button" href="https://musicgpt.com/" target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:8,textDecoration:"none",marginTop:10}}>
+        <Sparkles size={16}/> Open MusicGPT
+      </a>
+      <p className="aim-hint" style={{marginTop:10}}>MusicGPT is an external service. Its free testing allowance and paid usage limits are set by MusicGPT; MediaPark does not send your data or API key to it.</p>
+    </section>
     <BeatMaker />
     <LyricGenerator />
     <div className="aim-workspace-heading"><div><span className="aim-kicker"><Music2 size={14}/> MULTITRACK WORKSPACE</span><h2>Arrange and mix</h2></div><span className="aim-workspace-note"><span className="aim-live-dot"/> Audio engine ready</span></div>
