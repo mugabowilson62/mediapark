@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { AudioLines, CircleHelp, Drum, Download, Headphones, Mic2, Music2, Piano, Play, Sparkles, WandSparkles } from "lucide-react";
+import { AudioLines, CircleHelp, Drum, Download, Headphones, Mic2, Music2, Piano, Sparkles, WandSparkles } from "lucide-react";
 import AudioStudio from "./AudioStudio";
 import "./ai-music-studio.css";
 
@@ -26,35 +26,56 @@ function makeWav(buffer: AudioBuffer): Blob {
   return new Blob([out],{type:"audio/wav"});
 }
 
-async function generateTrack(bpm:number, keyName:string, genre:string, mood:string): Promise<Blob> {
-  const secondsPerBeat=60/bpm, bars=8, duration=bars*4*secondsPerBeat;
-  const sampleRate=22050, ctx=new OfflineAudioContext(2,Math.ceil(duration*sampleRate),sampleRate);
-  const rootName=keyName.split(" ")[0], root=(NOTES[rootName]??0)+36;
-  const scale=keyName.includes("minor")?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11];
-  const energetic=["Upbeat","Energetic"].includes(mood);
-  const kick=(t:number,level=0.8)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.setValueAtTime(125,t);o.frequency.exponentialRampToValueAtTime(42,t+0.14);g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.2);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+0.21);};
-  const tone=(t:number,n:number,len:number,level:number,type:OscillatorType="triangle")=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(n-69)/12);g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(level,t+0.015);g.gain.exponentialRampToValueAtTime(0.001,t+len);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+len+0.02);};
-  const noise=(t:number,len:number,level:number,highpass:number)=>{const frames=Math.ceil(sampleRate*len),b=ctx.createBuffer(1,frames,sampleRate),a=b.getChannelData(0);for(let i=0;i<frames;i++)a[i]=Math.random()*2-1;const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=b;f.type="highpass";f.frequency.value=highpass;g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(0.001,t+len);src.connect(f).connect(g).connect(ctx.destination);src.start(t);};
-  const beat=secondsPerBeat, half=beat/2;
-  const house=genre==="Amapiano"||genre==="Electronic";
+async function generateTrack(bpm:number, keyName:string, genre:string, mood:string, bars:number, swing:number, complexity:number, seed:number): Promise<Blob> {
+  const beat=60/bpm, duration=bars*4*beat, sampleRate=22050;
+  const ctx=new OfflineAudioContext(2,Math.ceil(duration*sampleRate),sampleRate);
+  const root=(NOTES[keyName.split(" ")[0]]??0)+36;
+  const minor=keyName.includes("minor");
+  const scale=minor?[0,2,3,5,7,8,10]:[0,2,4,5,7,9,11];
+  const progressions=minor?[[0,3,5,4],[0,5,3,4],[0,6,3,4]]:[[0,4,5,3],[0,5,3,4],[0,3,4,0]];
+  const progression=progressions[seed%progressions.length];
+  let randomState=(seed+1)*2654435761>>>0;
+  const random=()=>{randomState=(1664525*randomState+1013904223)>>>0;return randomState/4294967296;};
+  const pan=(node:AudioNode,value:number)=>{const p=ctx.createStereoPanner();p.pan.value=value;node.connect(p).connect(ctx.destination);};
+  const kick=(t:number,level=0.8)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type="sine";o.frequency.setValueAtTime(145,t);o.frequency.exponentialRampToValueAtTime(39,t+0.17);g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.24);o.connect(g);pan(g,-0.08);o.start(t);o.stop(t+0.25);};
+  const tone=(t:number,n:number,len:number,level:number,type:OscillatorType="triangle",stereo=0)=>{const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();o.type=type;o.frequency.value=440*Math.pow(2,(n-69)/12);f.type="lowpass";f.frequency.value=type==="sawtooth"?1400:5200;g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(level,t+0.012);g.gain.exponentialRampToValueAtTime(0.001,t+Math.max(0.04,len));o.connect(f).connect(g);pan(g,stereo);o.start(t);o.stop(t+len+0.03);};
+  const noise=(t:number,len:number,level:number,cutoff:number,stereo=0)=>{const frames=Math.max(1,Math.ceil(sampleRate*len)),b=ctx.createBuffer(1,frames,sampleRate),a=b.getChannelData(0);for(let i=0;i<frames;i++)a[i]=random()*2-1;const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=b;f.type="highpass";f.frequency.value=cutoff;g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(0.001,t+len);src.connect(f).connect(g);pan(g,stereo);src.start(t);};
+  const clap=(t:number)=>{noise(t,0.13,0.2,900,-0.12);noise(t+0.012,0.09,0.1,1800,0.12);};
+  const isAmapiano=genre==="Amapiano", isAfro=genre==="Afrobeats", isHip=genre==="Hip-hop", isElectronic=genre==="Electronic";
+  const step=beat/4, swingOffset=step*swing/100, upbeat=["Upbeat","Energetic"].includes(mood);
   for(let bar=0;bar<bars;bar++){
-    const base=bar*4*beat;
-    for(let step=0;step<8;step++){
-      const t=base+step*half;
-      if(step===0||step===4||(house&&step===6))kick(t,step===0?0.9:0.65);
-      if(step===2||step===6)noise(t,0.12,genre==="Hip-hop"?0.24:0.14,7000);
-      if(step%2===1&&energetic)noise(t,0.035,0.055,9000);
+    const base=bar*4*beat, section=bar%4, chordDegree=progression[section];
+    const chordRoot=root+scale[chordDegree], chord=[chordRoot,chordRoot+scale[2],chordRoot+scale[4]];
+    const variation=bar===bars-1?1:bar%4===3?0.78:1;
+    // Genre-aware kick and backbeat patterns.
+    for(let s=0;s<16;s++){
+      const t=base+s*step+(s%2?swingOffset:0);
+      const kickHit=isAmapiano?[0,6,10,14].includes(s):isAfro?[0,7,10,14].includes(s):isHip?[0,8,11].includes(s):isElectronic?[0,4,8,12].includes(s):[0,8].includes(s);
+      if(kickHit)kick(t,(s===0?0.86:0.58)*variation);
+      if((isHip||isAfro)?[4,12].includes(s):[4,12].includes(s))clap(t);
+      if((s%2===1&&complexity>0)||((isAmapiano||isElectronic)&&[3,7,11,15].includes(s)))noise(t,0.035,0.025+complexity*0.009,7200,(s%4-1.5)*0.2);
+      if(isAmapiano&&[3,11].includes(s))noise(t,0.07,0.075,2600,0.18);
     }
-    noise(base+beat,0.16,0.16,1100); noise(base+beat*3,0.16,0.16,1100);
-    const chordRoot=root+scale[(bar%4===3?4:bar%4)*1];
-    const chord=[chordRoot,chordRoot+scale[2],chordRoot+scale[4]];
-    chord.forEach(n=>tone(base,n,beat*3.6,0.055,"sine"));
-    for(let step=0;step<4;step++){
-      const degree=(bar*2+step+(mood==="Dreamy"?2:0))%scale.length;
-      tone(base+step*beat,root+12+scale[degree],beat*0.72,0.09,"triangle");
+    // Bass movement follows the chord progression.
+    const bassRoot=chordRoot-12;
+    for(let s=0;s<4;s++){
+      const hit=isAmapiano?[0,2,3].includes(s):isHip?[0,2].includes(s):isElectronic?[0,1,2,3].includes(s):[0,2,3].includes(s);
+      if(hit)tone(base+s*beat,bassRoot+(s===3?scale[4]:0),beat*(s===3?0.42:0.72),0.13,"sawtooth",-0.18);
     }
-    tone(base,root-12,beat*0.8,0.18,"sawtooth");
-    tone(base+beat*2,root-12+scale[4],beat*0.7,0.13,"sawtooth");
+    // Chord voicings and rhythmic comping vary by style.
+    if(isElectronic){chord.forEach((n,i)=>tone(base,n+12,beat*3.7,0.035,"sawtooth",i===0?-0.2:0.2));}
+    else if(isAmapiano){[0,2,3].forEach((s,i)=>chord.forEach((n,j)=>tone(base+s*beat,n+12,beat*0.62,0.045,"triangle",(j-1)*0.25)));}
+    else if(isHip){[0,2].forEach(s=>chord.forEach((n,j)=>tone(base+s*beat,n+12,beat*0.42,0.04,"sine",(j-1)*0.22)));}
+    else {[0,1,2,3].forEach(s=>{if(s!==1||complexity>1)chord.forEach((n,j)=>tone(base+s*beat,n+12,beat*0.32,0.032,"triangle",(j-1)*0.2));});}
+    // A melodic phrase uses the selected scale; every second bar answers the phrase.
+    const phrase=[0,2,4,3,2,1,4,6];
+    for(let s=0;s<8;s++){
+      if(random()>0.22+complexity*0.08)continue;
+      const degree=(phrase[(s+bar)%phrase.length]+(mood==="Dreamy"?2:0)+(bar%4===2?1:0))%scale.length;
+      const t=base+s*beat/2+(s%2?swingOffset:0);
+      tone(t,root+12+scale[degree],beat*(isHip?0.24:0.38),0.045+complexity*0.012,isElectronic?"sawtooth":"triangle",s%2?0.22:-0.22);
+    }
+    if(bar%2===1&&complexity>1)noise(base+beat*3.75,0.12,0.045,3800,0.25);
   }
   const rendered=await ctx.startRendering();
   return makeWav(rendered);
@@ -67,12 +88,16 @@ export default function AIMusicStudio() {
   const [mood,setMood]=useState("Upbeat");
   const [tempo,setTempo]=useState(104);
   const [key,setKey]=useState("C major");
+  const [bars,setBars]=useState(16);
+  const [swing,setSwing]=useState(18);
+  const [complexity,setComplexity]=useState(2);
+  const [seed,setSeed]=useState(1);
   const [prepared,setPrepared]=useState(false);
   const [busy,setBusy]=useState(false);
   const [audioUrl,setAudioUrl]=useState("");
   const [error,setError]=useState("");
-  const summary=useMemo(()=>[genre,mood,tempo+" BPM",key].join(" · "),[genre,mood,tempo,key]);
-  const build=async()=>{setBusy(true);setError("");try{const blob=await generateTrack(tempo,key,genre,mood);if(audioUrl)URL.revokeObjectURL(audioUrl);setAudioUrl(URL.createObjectURL(blob));}catch(e){setError(e instanceof Error?e.message:"The local generator could not render this track in this browser.");}finally{setBusy(false);}};
+  const summary=useMemo(()=>[genre,mood,tempo+" BPM",key,bars+" bars"].join(" · "),[genre,mood,tempo,key,bars]);
+  const build=async()=>{setBusy(true);setError("");try{const blob=await generateTrack(tempo,key,genre,mood,bars,swing,complexity,seed);if(audioUrl)URL.revokeObjectURL(audioUrl);setAudioUrl(URL.createObjectURL(blob));}catch(e){setError(e instanceof Error?e.message:"The local generator could not render this track in this browser.");}finally{setBusy(false);}};
   return <div className="aim-studio">
     <header className="aim-header">
       <div className="aim-brand"><span><AudioLines size={21}/></span><div><b>AI Music Studio</b><small>Songwriting · Recording · Mixing</small></div></div>
@@ -91,15 +116,18 @@ export default function AIMusicStudio() {
         <label>MOOD<select value={mood} onChange={e=>{setMood(e.target.value);setPrepared(false)}}>{moods.map(m=><option key={m}>{m}</option>)}</select></label>
         <label className="aim-tempo">TEMPO <b>{tempo} <small>BPM</small></b><input type="range" min="60" max="180" value={tempo} onChange={e=>{setTempo(Number(e.target.value));setPrepared(false)}}/></label>
         <label>KEY<select value={key} onChange={e=>{setKey(e.target.value);setPrepared(false)}}>{["C major","D major","E major","F major","G major","A minor","D minor","E minor"].map(k=><option key={k}>{k}</option>)}</select></label>
+        <label>LENGTH<select value={bars} onChange={e=>setBars(Number(e.target.value))}><option value={8}>8 bars</option><option value={16}>16 bars</option><option value={32}>32 bars</option></select></label>
+        <label className="aim-tempo">SWING <b>{swing}%</b><input type="range" min="0" max="60" value={swing} onChange={e=>setSwing(Number(e.target.value))}/></label>
+        <label className="aim-tempo">DETAIL <b>{["Simple","Balanced","Rich","Busy"][complexity]}</b><input type="range" min="0" max="3" value={complexity} onChange={e=>setComplexity(Number(e.target.value))}/></label>
       </div>
       {prepared && <div className="aim-prepared" role="status"><Sparkles size={15}/><span><b>Creative brief ready</b> {summary}. Use this direction while building your track below.</span></div>}
       <div className="aim-instrument-row"><span>BUILD WITH</span>{instruments.map(({name,icon:Icon})=><span className="aim-instrument" key={name}><Icon size={14}/>{name}</span>)}<span className="aim-hint"><CircleHelp size={13}/> Generated instrumental can be imported into the multitrack editor</span></div>
       <div style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap",marginTop:16}}>
-        <button onClick={()=>void build()} disabled={busy} className="aim-generate-button"><Sparkles size={16}/>{busy?"Building track…":"Generate instrumental"}</button>
+        <button onClick={()=>{setSeed(v=>v+1);void build()}} disabled={busy} className="aim-generate-button"><Sparkles size={16}/>{busy?"Building track…":"Generate instrumental"}</button>
         {audioUrl&&<><audio controls src={audioUrl} style={{maxWidth:"100%",height:38}}/><a href={audioUrl} download={(title.trim()||"mediapark-track")+".wav"} className="aim-generate-button"><Download size={15}/> Download WAV</a></>}
         {error&&<span role="alert">{error}</span>}
       </div>
-      <p className="aim-hint" style={{marginTop:8}}>This built-in procedural generator creates an original 8-bar instrumental sketch on your device. It does not use a cloud AI model or generate vocals.</p>
+      <p className="aim-hint" style={{marginTop:8}}>The local engine creates 8, 16 or 32-bar instrumental arrangements with genre-aware grooves, chord progressions, bass, melodic phrases, swing and variation. It does not use a cloud AI model or generate vocals.</p>
     </section>
     <div className="aim-workspace-heading"><div><span className="aim-kicker"><Music2 size={14}/> MULTITRACK WORKSPACE</span><h2>Arrange and mix</h2></div><span className="aim-workspace-note"><span className="aim-live-dot"/> Audio engine ready</span></div>
     <div className="aim-daw"><AudioStudio/></div>
