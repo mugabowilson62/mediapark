@@ -303,6 +303,9 @@ export default function AudioStudio() {
   const fileRef = useRef<HTMLInputElement>(null);
   const meterL = useRef<HTMLSpanElement>(null);
   const meterR = useRef<HTMLSpanElement>(null);
+  const micMeter = useRef<HTMLSpanElement>(null);
+  const micMeterFrame = useRef<number | null>(null);
+  const micMeterContext = useRef<AudioContext | null>(null);
   const dragDepth = useRef(0);
   const actions = useRef<Actions | null>(null);
 
@@ -572,9 +575,50 @@ export default function AudioStudio() {
     if (rejected.length > 0) flash("Couldn't read " + rejected.slice(0, 2).join(", ") + (rejected.length > 2 ? " and more" : "") + ". Try MP3, WAV, M4A, OGG, FLAC, or a video file.");
   };
 
+  const stopMicMeter = () => {
+    if (micMeterFrame.current !== null) cancelAnimationFrame(micMeterFrame.current);
+    micMeterFrame.current = null;
+    const context = micMeterContext.current;
+    micMeterContext.current = null;
+    if (context && context.state !== "closed") void context.close().catch(() => undefined);
+    if (micMeter.current) micMeter.current.style.width = "0%";
+  };
+
+  const startMicMeter = (stream: MediaStream) => {
+    stopMicMeter();
+    try {
+      const context = new AudioContext();
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 256;
+      const source = context.createMediaStreamSource(stream);
+      source.connect(analyser); // Meter only: never connect the microphone to speakers.
+      micMeterContext.current = context;
+      const samples = new Uint8Array(analyser.fftSize);
+      const tick = () => {
+        if (!micMeterContext.current || micMeterContext.current !== context) return;
+        analyser.getByteTimeDomainData(samples);
+        let sum = 0;
+        for (let i = 0; i < samples.length; i++) {
+          const value = (samples[i] - 128) / 128;
+          sum += value * value;
+        }
+        const rms = Math.sqrt(sum / samples.length);
+        const percent = clamp(Math.round(Math.max(0, (20 * Math.log10(rms + 1e-5) + 48) / 48) * 100), 0, 100);
+        if (micMeter.current) micMeter.current.style.width = percent + "%";
+        micMeterFrame.current = requestAnimationFrame(tick);
+      };
+      if (context.state === "suspended") void context.resume().catch(() => undefined);
+      micMeterFrame.current = requestAnimationFrame(tick);
+    } catch {
+      // Recording remains available even if this browser cannot create a meter.
+      if (micMeter.current) micMeter.current.style.width = "0%";
+    }
+  };
+
   const stopRecording = () => {
     const r = recorderRef.current;
     if (!r) return;
+    stopMicMeter();
     // Ask MediaRecorder to flush its final data before releasing the microphone.
     if (r.recorder.state !== "inactive") {
       try { r.recorder.stop(); } catch {
@@ -620,6 +664,7 @@ export default function AudioStudio() {
     const startAt = playheadRef.current;
     recorder.ondataavailable = (event) => { if (event.data.size > 0) chunks.push(event.data); };
     recorder.onerror = () => {
+      stopMicMeter();
       stream.getTracks().forEach((track) => track.stop());
       recorderRef.current = null;
       setRecording(false);
@@ -628,6 +673,7 @@ export default function AudioStudio() {
       flash("Recording stopped because the browser reported a microphone error.");
     };
     recorder.onstop = () => {
+      stopMicMeter();
       stream.getTracks().forEach((track) => track.stop());
       recorderRef.current = null;
       setRecording(false);
@@ -651,6 +697,7 @@ export default function AudioStudio() {
       return;
     }
     recorderRef.current = { recorder, stream, startAt, trackId };
+    startMicMeter(stream);
     setRecording(true);
     setRecSeconds(0);
     const began = performance.now();
@@ -969,6 +1016,7 @@ export default function AudioStudio() {
                 {recording ? <Square size={14} fill="currentColor" /> : <Mic size={17} />}
                 <span>{recording ? "REC " + fmtTime(recSeconds).slice(0, 5) : "Record"}</span>
               </button>
+              {recording && <div className="as-mic-meter" role="meter" aria-label="Microphone input level" aria-valuemin={0} aria-valuemax={100} title="Live microphone input level"><span><i ref={micMeter} /></span><small>MIC</small></div>}
             </div>
             <div className="vs-zoom">
               <ZoomOut size={15} />
