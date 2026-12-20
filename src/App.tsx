@@ -3,7 +3,7 @@ import {
   AudioLines, Bell, ChevronDown, ChevronRight, Compass, Gamepad2, UserCircle,
   Headphones, Image, Menu, MessageCircle, Mic2, MonitorPlay, Music2,
   Newspaper, Plus, Search, Settings2, Sparkles, TrendingUp,
-  Video, WandSparkles, X, Play, Radio, Heart, Bookmark, Send, LogOut, Download,
+  Video, X, Play, Radio, Heart, Bookmark, Send, LogOut, Download,
 } from "lucide-react";
 const VideoStudio = lazy(() => import("./VideoStudio"));
 const AudioStudio = lazy(() => import("./AudioStudio"));
@@ -12,6 +12,7 @@ import AuthScreen from "./AuthScreen";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
 import "./home-hero.css";
+import "./creative-universe.css";
 const ImageLab = lazy(() => import("./ImageLab"));
 
 type Feature = {
@@ -20,15 +21,16 @@ type Feature = {
   icon: typeof Music2;
   label: string;
   tone: string;
+  destination: "Video studio" | "Audio studio" | "Image lab" | "Videos" | "Music" | "Live news";
 };
 
 const features: Feature[] = [
-  { title: "AI Music Studio", description: "Turn a simple idea into your next sound.", icon: WandSparkles, label: "CREATE", tone: "violet" },
-  { title: "Audio workshop", description: "Record vocals, layer tracks and polish audio.", icon: AudioLines, label: "RECORD", tone: "pink" },
-  { title: "Video editor", description: "Build stories from clips, scenes and moments.", icon: Video, label: "EDIT", tone: "blue" },
-  { title: "Image lab", description: "Design covers, posters and standout visuals.", icon: Image, label: "DESIGN", tone: "orange" },
-  { title: "Game zone", description: "Take a break and discover something fun.", icon: Gamepad2, label: "PLAY", tone: "green" },
-  { title: "Live & news", description: "Catch headlines, streams and what's happening.", icon: Radio, label: "WATCH", tone: "cyan" },
+  { title: "Video Studio", description: "Edit clips, shape scenes and turn footage into a story.", icon: Video, label: "EDIT VIDEO", tone: "blue", destination: "Video studio" },
+  { title: "Audio Studio", description: "Record, arrange and polish your own audio projects.", icon: AudioLines, label: "MAKE AUDIO", tone: "pink", destination: "Audio studio" },
+  { title: "Image Lab", description: "Crop, refine and create striking visual designs.", icon: Image, label: "EDIT IMAGES", tone: "orange", destination: "Image lab" },
+  { title: "Video Hub", description: "Explore video highlights and watch creator content.", icon: MonitorPlay, label: "WATCH", tone: "green", destination: "Videos" },
+  { title: "Music", description: "Discover sounds, playlists and Muziki Rwanda videos.", icon: Music2, label: "LISTEN", tone: "violet", destination: "Music" },
+  { title: "Live News", description: "Open the latest live and news discovery space.", icon: Radio, label: "DISCOVER", tone: "cyan", destination: "Live news" },
 ];
 
 const youtubeVideos = [
@@ -201,13 +203,6 @@ function App() {
   };
 
   const studioMode = activeNav === "Video studio" || activeNav === "Audio studio";
-
-  const openStudio = (name: "Video studio" | "Audio studio") => {
-    setActiveNav(name);
-    setExpandedGroups((current) => (current.includes("CREATE") ? current : [...current, "CREATE"]));
-    setMobileOpen(false);
-    window.scrollTo({ top: 0 });
-  };
 
   const navGroups = [
     { label: "EXPLORE", items: [
@@ -393,8 +388,8 @@ function App() {
           </section>
 
           <section className="section-block">
-            <div className="section-heading"><div><div className="overline">YOUR TOOLKIT</div><h2>What are we making today?</h2><p>A whole creative universe, one place to start.</p></div><button className="subtle-link" onClick={() => showNotice("All tools")}>Explore all tools <ChevronRight size={16} /></button></div>
-            <div className="feature-grid">{visibleFeatures.map(({ title, description, icon: Icon, label, tone }) => <button className="feature-card" key={title} onClick={() => title === "AI Music Studio" ? (session ? setMusicStudioOpen(true) : requestFeature("AI music")) : title === "Video editor" ? (session ? openStudio("Video studio") : requestFeature("Video studio")) : title === "Audio workshop" ? (session ? openStudio("Audio studio") : requestFeature("Audio studio")) : title === "Image lab" || title === "Game zone" ? requestFeature(title === "Image lab" ? "Image lab" : "Games") : showNotice(title)}><div className="feature-card-top"><span className="feature-wildlife" aria-hidden="true">{title === "AI Music Studio" ? "🦜" : title === "Audio workshop" ? "🐒" : title === "Video editor" ? "🦓" : title === "Image lab" ? "🦋" : title === "Game zone" ? "🐸" : "🦩"}</span><span className={"feature-icon " + tone}><Icon size={21} /></span><span className={"feature-label " + tone}>{label}</span></div><h3>{title}</h3><p>{description}</p><span className="feature-link">Open workspace <ChevronRight size={15} /></span></button>)}{visibleFeatures.length === 0 && <div className="empty-state">No tools match “{search}”. Try another search.</div>}</div>
+            <div className="section-heading"><div><div className="overline">PHASE 2 · CREATIVE UNIVERSE</div><h2>One creative universe. Six ways to make.</h2><p>Jump straight into a studio, explore videos, find music or catch up on live stories.</p></div><span className="creative-universe-count">06 CREATIVE SPACES</span></div>
+            <div className="feature-grid creative-universe-grid">{visibleFeatures.map(({ title, description, icon: Icon, label, tone, destination }) => <button className="feature-card creative-space-card" key={title} onClick={() => destination === "Video studio" ? requestFeature("Video studio") : destination === "Audio studio" ? requestFeature("Audio studio") : destination === "Image lab" ? requestFeature("Image lab") : handleNavigation(destination)}><div className="feature-card-top"><span className="feature-wildlife" aria-hidden="true">{destination === "Video studio" ? "🦓" : destination === "Audio studio" ? "🦜" : destination === "Image lab" ? "🦋" : destination === "Videos" ? "🦒" : destination === "Music" ? "🎵" : "🦉"}</span><span className={"feature-icon " + tone}><Icon size={21} /></span><span className={"feature-label " + tone}>{label}</span></div><h3>{title}</h3><p>{description}</p><span className="feature-link">{destination.endsWith("studio") || destination === "Image lab" ? "Open workspace" : "Explore now"} <ChevronRight size={15} /></span></button>)}{visibleFeatures.length === 0 && <div className="empty-state">No creative spaces match “{search}”. Try another search.</div>}</div>
           </section>
 
           <section className="section-block discover-section">
