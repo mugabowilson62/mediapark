@@ -964,8 +964,10 @@ export default function AudioStudio() {
             <div className="vs-controls">
               <button className="vs-icon-btn" aria-label="Go to start" title="Go to start (Home)" onClick={() => seek(0)}><SkipBack size={17} /></button>
               <button className="vs-play" aria-label={playing ? "Pause" : "Play"} title={playing ? "Pause (Space)" : "Play (Space)"} onClick={() => void togglePlay()}>{playing ? <Pause size={20} fill="currentColor" /> : <Play size={20} fill="currentColor" />}</button>
-              <button className={"as-rec" + (recording ? " on" : "")} aria-label={recording ? "Stop recording" : "Record voiceover"} title={recording ? "Stop recording" : "Record from your microphone onto the selected track"} onClick={() => void startRecording()}>
-                {recording ? <Square size={14} fill="currentColor" /> : <Mic size={17} />}<span>{recording ? "Stop " + fmtTime(recSeconds).slice(0, 5) : "Record"}</span>
+              <button className={"as-rec" + (recording ? " on" : "")} aria-label={recording ? "Stop recording, elapsed " + fmtTime(recSeconds) : "Record voiceover"} title={recording ? "Stop recording" : "Record from your microphone onto the selected track"} aria-pressed={recording} onClick={() => void startRecording()}>
+                {recording && <i className="as-rec-dot" aria-hidden="true" />}
+                {recording ? <Square size={14} fill="currentColor" /> : <Mic size={17} />}
+                <span>{recording ? "REC " + fmtTime(recSeconds).slice(0, 5) : "Record"}</span>
               </button>
             </div>
             <div className="vs-zoom">
