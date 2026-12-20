@@ -530,3 +530,37 @@ body{
 .install-help-steps span{color:#b5c9b8;font-size:11px;line-height:1.55}
 .install-help-done{width:100%;margin-top:18px}
 @media(max-width:700px){.top-actions{gap:8px}.install-button{height:33px;padding:0 9px;font-size:9px}.install-button svg{width:14px}.install-help-card{padding:23px 19px}}
+
+
+/* Phone-first viewport safety: prevent page-wide horizontal overflow. */
+@media(max-width:700px){
+  html,body,#root,.app-shell,.main-area{width:100%;max-width:100%;min-width:0}
+  body{overflow-x:hidden}
+  .topbar{min-width:0;width:100%;gap:7px}
+  .breadcrumbs{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:10px;gap:5px}
+  .top-actions{min-width:0;flex:0 1 auto}
+  .top-actions .theme-picker{display:none}
+  .top-actions .install-button{flex:0 0 auto;width:34px;justify-content:center;padding:0}
+  .top-actions .install-button span{display:none}
+  .page-content{width:100%;max-width:100%;min-width:0}
+  .hero-panel,.hero-copy,.hero-art,.feature-grid,.discover-layout,.feed-list,.right-column{min-width:0;max-width:100%}
+  .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feature-card,.feed-card{min-width:0;overflow-wrap:anywhere}
+  .feed-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .feed-actions{gap:8px;flex-wrap:wrap}
+  .feed-actions button{min-height:30px}
+}
+@media(max-width:380px){
+  .topbar{padding-left:8px;padding-right:8px}
+  .top-actions{gap:4px}
+  .search-box{min-width:90px;width:30vw}
+  .avatar-top{width:30px;height:30px}
+  .page-content{padding-left:9px;padding-right:9px}
+  .hero-copy{padding-left:16px;padding-right:16px}
+  .hero-copy h2{font-size:34px;letter-spacing:-1.5px}
+  .floating-card{max-width:calc(100% - 24px)}
+  .feature-grid,.feed-list,.right-column{grid-template-columns:minmax(0,1fr)}
+  .feature-card{min-height:0}
+  .feed-art{height:145px}
+  .page-footer{font-size:8px}
+}
