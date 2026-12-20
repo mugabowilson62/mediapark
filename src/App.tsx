@@ -16,7 +16,9 @@ import "./home-hero.css";
 import "./creative-universe.css";
 import "./phase3-discovery.css";
 import "./phase4-community.css";
+import "./phase5-assistant.css";
 const ImageLab = lazy(() => import("./ImageLab"));
+const MediaParkGuide = lazy(() => import("./MediaParkGuide"));
 
 type Feature = {
   title: string;
@@ -443,6 +445,7 @@ function App() {
             </section>
           </div>}
         </div>
+        <Suspense fallback={null}><MediaParkGuide onOpenFeature={requestFeature} /></Suspense>
       </main>
     </div>
   );
