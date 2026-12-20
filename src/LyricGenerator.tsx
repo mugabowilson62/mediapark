@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Copy, Download, Mic2, RefreshCw, Sparkles } from "lucide-react";
+import { Copy, Download, Mic2, Sparkles } from "lucide-react";
 import "./lyric-generator.css";
 
 const styles=["Afrobeats","Amapiano","Hip-hop","R&B","Gospel","Pop","Acoustic"];
