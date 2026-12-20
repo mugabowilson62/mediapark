@@ -1,0 +1,52 @@
+/* MediaPark Phase 2 — Creative workspace polish.
+   Presentation layer only: preserve editor state, export, storage and media workflows. */
+:root{--mp-studio-border:rgba(167,225,177,.17);--mp-studio-glow:rgba(91,211,133,.12)}
+/* Shared workspace rhythm */
+.main-area:has(.vs),.main-area:has(.image-lab){background:radial-gradient(ellipse at 52% 0%,rgba(62,135,79,.09),transparent 48%)}
+.main-area:has(.vs) .page-content{max-width:none;padding:16px clamp(10px,1.7vw,26px) 24px}
+.main-area:has(.image-lab) .page-content{max-width:1580px}
+.vs{--vs-panel:#0a1d12;--vs-panel-2:#10291a;--vs-raise:#173a25;--vs-line:var(--mp-studio-border);gap:12px}
+.vs-head{padding:3px 2px 9px;border-bottom:1px solid var(--mp-studio-border)}
+.vs-head-icon{width:42px;height:42px;border-radius:13px;box-shadow:0 8px 24px rgba(77,190,112,.17)}
+.vs-name{font-size:17px}
+.vs-main{gap:12px}
+.vs-panel{border-radius:16px;box-shadow:inset 0 1px 0 rgba(235,255,236,.055),0 12px 34px rgba(0,0,0,.13)}
+.vs-panel-head{padding:12px 14px;font-weight:750;letter-spacing:.01em}
+.vs-bin{gap:13px 11px;padding:14px}
+.vs-tile-thumb{border-radius:10px;background:linear-gradient(145deg,#153b25,#09170e)}
+.vs-tile:hover .vs-tile-thumb{box-shadow:0 0 0 2px rgba(153,231,164,.12)}
+.vs-preview{background:radial-gradient(ellipse at 50% 35%,rgba(43,100,59,.55),#050d08 72%);padding:16px}
+.vs-frame{border-radius:9px;box-shadow:0 0 0 1px rgba(198,235,205,.2),0 26px 70px rgba(0,0,0,.52)}
+.vs-export{min-height:40px;padding-inline:18px;border-radius:11px}
+.vs-preset{border-radius:12px;padding:12px;transition:background .18s,border-color .18s,transform .18s}
+.vs-preset:hover{transform:translateY(-1px)}
+/* Image Lab */
+.image-lab{padding-top:clamp(22px,3vw,38px)}
+.il-header{padding-bottom:20px;border-bottom:1px solid var(--mp-studio-border)}
+.il-header h1{letter-spacing:-2px}
+.il-workspace{gap:16px;grid-template-columns:minmax(220px,255px) minmax(0,1fr) minmax(190px,215px)}
+.il-tools,.il-presets,.il-canvas-area{border-color:var(--mp-studio-border);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 14px 36px rgba(0,0,0,.12)}
+.il-tools,.il-presets{background:linear-gradient(155deg,rgba(19,55,32,.88),rgba(6,24,13,.94))}
+.il-canvas-area{background:radial-gradient(ellipse at 50% 42%,rgba(55,113,67,.22),transparent 65%),rgba(3,15,8,.72)}
+.il-preview-frame{border-radius:12px;box-shadow:0 18px 48px rgba(0,0,0,.28)}
+.il-header-actions button,.il-bottom button,.il-transform button,.il-preset-list button{transition:transform .16s,border-color .16s,background .16s}
+.il-header-actions button:hover,.il-bottom button:hover,.il-transform button:hover,.il-preset-list button:hover{transform:translateY(-1px);border-color:#9de7a566}
+.il-export{box-shadow:0 9px 24px rgba(91,211,133,.16)}
+.il-control input[type=range]{cursor:pointer}
+@media(max-width:1050px){.il-workspace{grid-template-columns:minmax(205px,230px) minmax(0,1fr)}.il-presets{grid-column:1/-1}}
+@media(max-width:760px){
+ .vs{height:auto;min-height:0;gap:9px}
+ .vs-head{flex-wrap:wrap;gap:9px}
+ .vs-head-title{flex-basis:100%}
+ .vs-head-meta{display:none}
+ .vs-main{grid-template-columns:minmax(0,1fr);gap:9px}
+ .vs-panel{min-height:220px}
+ .vs-preview{min-height:330px}
+ .vs-stage{min-height:260px}
+ .vs-bin{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .image-lab{padding:20px 12px 26px}
+ .il-workspace{grid-template-columns:minmax(0,1fr);gap:11px}
+ .il-tools,.il-presets{padding:15px}
+ .il-canvas-area{min-height:340px}
+}
+@media(prefers-reduced-motion:reduce){.vs-preset,.il-header-actions button,.il-bottom button,.il-transform button,.il-preset-list button{transition:none}}

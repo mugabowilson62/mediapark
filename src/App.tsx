@@ -19,6 +19,7 @@ import "./phase3-discovery.css";
 import "./phase4-community.css";
 import "./phase5-assistant.css";
 import "./phase1-professional.css";
+import "./phase2-workspaces.css";
 const ImageLab = lazy(() => import("./ImageLab"));
 const MediaParkGuide = lazy(() => import("./MediaParkGuide"));
 
