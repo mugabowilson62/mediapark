@@ -3,7 +3,7 @@ import {
   AudioLines, Bell, ChevronDown, ChevronRight, Compass, Gamepad2, UserCircle,
   Headphones, Image, Menu, MessageCircle, Mic2, MonitorPlay, Music2,
   Newspaper, Plus, Search, Settings2, Sparkles, TrendingUp,
-  Video, WandSparkles, X, Play, Radio, Heart, Bookmark, Send, LogOut, Download,
+  Video, X, Play, Radio, Heart, Bookmark, Send, LogOut, Download,
 } from "lucide-react";
 const VideoStudio = lazy(() => import("./VideoStudio"));
 const AudioStudio = lazy(() => import("./AudioStudio"));
@@ -12,6 +12,7 @@ import AuthScreen from "./AuthScreen";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
 import "./home-hero.css";
+import "./creative-universe.css";
 const ImageLab = lazy(() => import("./ImageLab"));
 
 type Feature = {
