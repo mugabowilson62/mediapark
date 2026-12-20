@@ -575,11 +575,14 @@ export default function AudioStudio() {
   const stopRecording = () => {
     const r = recorderRef.current;
     if (!r) return;
-    // Stop the microphone immediately; onstop will finalize the captured chunks.
-    r.stream.getTracks().forEach((track) => track.stop());
+    // Ask MediaRecorder to flush its final data before releasing the microphone.
     if (r.recorder.state !== "inactive") {
-      try { r.recorder.stop(); } catch { recorderRef.current = null; }
+      try { r.recorder.stop(); } catch {
+        r.stream.getTracks().forEach((track) => track.stop());
+        recorderRef.current = null;
+      }
     } else {
+      r.stream.getTracks().forEach((track) => track.stop());
       recorderRef.current = null;
     }
     setRecording(false);
