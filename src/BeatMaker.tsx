@@ -90,7 +90,7 @@ export default function BeatMaker() {
   const download=()=>{
     const data={name:"MediaPark beat",bpm,steps:16,lanes:lanes.map((lane,i)=>({name:lane.name,steps:pattern[i]}))};
     const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-    const a=document.createElement("a");a.href=url;a.download="mediapark-beat-pattern.json";a.click();URL.revokeObjectURL(url);
+    const a=document.createElement("a");a.href=url;a.download="mediapark-beat-pattern.json";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   return <section className="bm-panel">
     <div className="bm-head"><div><span className="bm-kicker"><Music2 size={14}/> RHYTHM LAB</span><h2>Beat maker & piano pads</h2><p>Tap steps to build a groove. Play the piano pads to find a melody.</p></div><span className="bm-icon"><Volume2 size={19}/></span></div>
@@ -98,7 +98,7 @@ export default function BeatMaker() {
       <button className="bm-play" onClick={()=>playing?stop():start()}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?"Stop loop":"Play beat"}</button>
       <label className="bm-bpm">TEMPO <b>{bpm} BPM</b><input type="range" min="60" max="180" value={bpm} onChange={e=>setBpm(Number(e.target.value))}/></label>
       <button className="bm-quiet" onClick={()=>{stop();setPattern(initial.map(r=>[...r]));}}><RotateCcw size={14}/> Reset</button>
-      <button className="bm-quiet" onClick={download}><Download size={14}/> Save pattern</button>
+      <button className="bm-quiet" onClick={download} aria-label="Download beat pattern"><Download size={14}/> Download pattern</button>
     </div>
     <div className="bm-grid-wrap"><div className="bm-grid">
       <div className="bm-grid-label">TRACK</div>{Array.from({length:16},(_,i)=><div className={"bm-step-number "+(i%4===0?"bm-bar":"")} key={i}>{i+1}</div>)}
