@@ -2,18 +2,20 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import {
   AudioLines, Bell, ChevronDown, ChevronRight, Compass, Gamepad2, UserCircle,
   Headphones, Image, Menu, MessageCircle, Mic2, MonitorPlay, Music2,
-  Newspaper, Plus, Search, Settings2, Sparkles, TrendingUp,
+  Newspaper, Plus, Search, Settings2, Sparkles, TrendingUp, Users,
   Video, X, Play, Radio, Heart, Bookmark, Send, LogOut, Download,
 } from "lucide-react";
 const VideoStudio = lazy(() => import("./VideoStudio"));
 const AudioStudio = lazy(() => import("./AudioStudio"));
 const ProfilePage = lazy(() => import("./ProfilePage"));
+const CreatorCommunity = lazy(() => import("./CreatorCommunity"));
 import AuthScreen from "./AuthScreen";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
 import "./home-hero.css";
 import "./creative-universe.css";
 import "./phase3-discovery.css";
+import "./phase4-community.css";
 const ImageLab = lazy(() => import("./ImageLab"));
 
 type Feature = {
@@ -193,7 +195,7 @@ function App() {
   };
 
   const handleNavigation = (name: string) => {
-    const protectedFeatures = ["Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Saved", "Settings", "Discover", "Profile"];
+    const protectedFeatures = ["Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Community", "Saved", "Settings", "Discover", "Profile"];
     if (protectedFeatures.includes(name)) {
       requestFeature(name);
       setMobileOpen(false);
@@ -217,7 +219,7 @@ function App() {
       { name: "AI music", icon: Sparkles }, { name: "Audio studio", icon: Mic2 }, { name: "Video studio", icon: Video }, { name: "Image lab", icon: Image },
     ]},
     { label: "YOUR SPACE", items: [
-      { name: "Profile", icon: UserCircle }, { name: "Messages", icon: MessageCircle }, { name: "Saved", icon: Bookmark }, { name: "Games", icon: Gamepad2 }, { name: "Settings", icon: Settings2 },
+      { name: "Profile", icon: UserCircle }, { name: "Community", icon: Users }, { name: "Messages", icon: MessageCircle }, { name: "Saved", icon: Bookmark }, { name: "Games", icon: Gamepad2 }, { name: "Settings", icon: Settings2 },
     ]},
   ];
 
@@ -331,6 +333,8 @@ function App() {
 
           {activeNav === "Profile" ? (
             <Suspense fallback={<div className="auth-loading">Opening your profile…</div>}><ProfilePage /></Suspense>
+          ) : activeNav === "Community" ? (
+            <Suspense fallback={<div className="auth-loading">Opening the creator community…</div>}><CreatorCommunity /></Suspense>
           ) : activeNav === "Video studio" ? (
             <Suspense fallback={<div className="auth-loading">Opening Video Studio…</div>}><VideoStudio /></Suspense>
           ) : activeNav === "Audio studio" ? (
