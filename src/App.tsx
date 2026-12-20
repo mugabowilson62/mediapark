@@ -13,6 +13,7 @@ import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
 import "./home-hero.css";
 import "./creative-universe.css";
+import "./phase3-discovery.css";
 const ImageLab = lazy(() => import("./ImageLab"));
 
 type Feature = {
