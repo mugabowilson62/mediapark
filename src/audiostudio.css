@@ -88,3 +88,33 @@
 .as-slider{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:6px}
 .as-slider output{float:none;grid-column:2;grid-row:1}
 .as-slider input[type=range]{grid-column:1/-1}
+
+
+/* Compact-phone layout: keep the mixer usable without shrinking the timeline controls. */
+@media(max-width:520px){
+  .vs.as{width:100%;min-width:0;max-width:100%;height:auto;min-height:0;overflow:hidden;gap:8px}
+  .vs.as .vs-head{gap:8px;padding:9px 10px;flex-wrap:wrap}
+  .vs.as .vs-head-title{flex:1 1 100%;min-width:0}
+  .vs.as .vs-head-title h2{font-size:16px}
+  .vs.as .vs-head-actions{width:100%;display:flex;gap:7px;flex-wrap:wrap}
+  .vs.as .vs-head-actions>*{min-height:40px}
+  .as-main{width:100%;min-width:0;grid-template-columns:minmax(0,1fr);gap:8px}
+  .as-workspace{width:100%;min-width:0;min-height:350px;overflow:hidden}
+  .as-scroll{width:100%;min-width:0;overflow:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .as-side{width:100%;max-height:330px;min-width:0;overflow:hidden}
+  .as-side>.vs-fields{min-width:0;overflow:auto;overscroll-behavior:contain}
+  .as-toolbar{width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;gap:4px;padding:6px}
+  .as-toolbar .vs-tool{flex:0 0 auto;min-width:54px;min-height:48px;padding:7px 6px}
+  .as-rec{min-height:42px;margin-left:0}
+  .as-meter{display:none}
+  .as-dialog{width:100%;max-width:100%;max-height:calc(100dvh - 24px);border-radius:14px}
+  .as-two{grid-template-columns:minmax(0,1fr)}
+  .as-group{padding:10px}
+}
+@media(max-width:360px){
+  .vs.as .vs-head{padding:8px}
+  .vs.as .vs-head-title h2{font-size:15px}
+  .as-workspace{min-height:310px}
+  .as-side{max-height:300px}
+  .as-toolbar .vs-tool{min-width:50px;font-size:9px}
+}
