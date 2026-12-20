@@ -204,13 +204,6 @@ function App() {
 
   const studioMode = activeNav === "Video studio" || activeNav === "Audio studio";
 
-  const openStudio = (name: "Video studio" | "Audio studio") => {
-    setActiveNav(name);
-    setExpandedGroups((current) => (current.includes("CREATE") ? current : [...current, "CREATE"]));
-    setMobileOpen(false);
-    window.scrollTo({ top: 0 });
-  };
-
   const navGroups = [
     { label: "EXPLORE", items: [
       { name: "Home", icon: Compass }, { name: "Discover", icon: TrendingUp }, { name: "Videos", icon: MonitorPlay }, { name: "Music", icon: Headphones }, { name: "Live news", icon: Newspaper },
