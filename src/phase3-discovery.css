@@ -1,0 +1,8 @@
+.discover-filter-bar{display:flex;gap:9px;overflow-x:auto;padding:4px 0 16px;scrollbar-width:thin}
+.discover-filter{border:1px solid var(--border-color,rgba(120,150,130,.22));background:var(--surface,rgba(255,255,255,.04));color:inherit;border-radius:999px;padding:9px 15px;font:inherit;font-size:.82rem;font-weight:650;white-space:nowrap;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.discover-filter:hover{transform:translateY(-1px);border-color:var(--accent,#16834a)}
+.discover-filter.active{background:var(--accent,#16834a);border-color:var(--accent,#16834a);color:white;box-shadow:0 5px 18px rgba(22,131,74,.2)}
+.feed-art-four{background:radial-gradient(circle at 70% 25%,#f5d28d 0 8%,transparent 28%),linear-gradient(135deg,#234d3c,#9b8057 58%,#e0b77b)}
+.feed-art-five{background:radial-gradient(circle at 28% 24%,#e4b8a2 0 10%,transparent 26%),linear-gradient(135deg,#493b65,#9b7890 58%,#d4a88c)}
+.feed-art-six{background:radial-gradient(circle at 72% 28%,#d5d7a0 0 8%,transparent 24%),linear-gradient(135deg,#173f3b,#397a69 55%,#b5a36a)}
+@media(max-width:640px){.discover-filter-bar{margin-right:-4px;padding-bottom:13px}.discover-filter{padding:8px 13px;font-size:.78rem}}
