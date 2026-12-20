@@ -43,7 +43,7 @@ async function generateTrack(bpm:number, keyName:string, genre:string, mood:stri
   const noise=(t:number,len:number,level:number,cutoff:number,stereo=0)=>{const frames=Math.max(1,Math.ceil(sampleRate*len)),b=ctx.createBuffer(1,frames,sampleRate),a=b.getChannelData(0);for(let i=0;i<frames;i++)a[i]=random()*2-1;const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=b;f.type="highpass";f.frequency.value=cutoff;g.gain.setValueAtTime(level,t);g.gain.exponentialRampToValueAtTime(0.001,t+len);src.connect(f).connect(g);pan(g,stereo);src.start(t);};
   const clap=(t:number)=>{noise(t,0.13,0.2,900,-0.12);noise(t+0.012,0.09,0.1,1800,0.12);};
   const isAmapiano=genre==="Amapiano", isAfro=genre==="Afrobeats", isHip=genre==="Hip-hop", isElectronic=genre==="Electronic";
-  const step=beat/4, swingOffset=step*swing/100, upbeat=["Upbeat","Energetic"].includes(mood);
+  const step=beat/4, swingOffset=step*swing/100;
   for(let bar=0;bar<bars;bar++){
     const base=bar*4*beat, section=bar%4, chordDegree=progression[section];
     const chordRoot=root+scale[chordDegree], chord=[chordRoot,chordRoot+scale[2],chordRoot+scale[4]];
@@ -64,7 +64,7 @@ async function generateTrack(bpm:number, keyName:string, genre:string, mood:stri
       if(hit)tone(base+s*beat,bassRoot+(s===3?scale[4]:0),beat*(s===3?0.42:0.72),0.13,"sawtooth",-0.18);
     }
     // Chord voicings and rhythmic comping vary by style.
-    if(isElectronic){chord.forEach((n,i)=>tone(base,n+12,beat*3.7,0.035,"sawtooth",i===0?-0.2:0.2));}
+    if(isElectronic){chord.forEach((n)=>tone(base,n+12,beat*3.7,0.035,"sawtooth",n===chord[0]?-0.2:0.2));}
     else if(isAmapiano){[0,2,3].forEach((s,i)=>chord.forEach((n,j)=>tone(base+s*beat,n+12,beat*0.62,0.045,"triangle",(j-1)*0.25)));}
     else if(isHip){[0,2].forEach(s=>chord.forEach((n,j)=>tone(base+s*beat,n+12,beat*0.42,0.04,"sine",(j-1)*0.22)));}
     else {[0,1,2,3].forEach(s=>{if(s!==1||complexity>1)chord.forEach((n,j)=>tone(base+s*beat,n+12,beat*0.32,0.032,"triangle",(j-1)*0.2));});}
