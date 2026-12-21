@@ -290,7 +290,7 @@ function App() {
       {!studioMode && sidebar}
       <main className={"main-area" + (studioMode ? " studio-mode" : "")}>
         <header className="topbar">
-          <button className="icon-button mobile-menu" aria-label="Open menu" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X size={20} /> : <Menu size={20} />}</button>
+          <button className="icon-button mobile-menu" aria-label={studioMode ? "Return to home" : mobileOpen ? "Close menu" : "Open menu"} onClick={() => studioMode ? setActiveNav("Home") : setMobileOpen(!mobileOpen)}>{studioMode ? <ChevronRight size={20} /> : mobileOpen ? <X size={20} /> : <Menu size={20} />}</button>
           <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={14} /><b>{activeNav}</b></div>
           <div className="top-actions">
             <button className="secondary-button install-button" onClick={() => { void handleInstallClick(); }} title="Install MediaPark on this device"><Download size={15} /><span>Install app</span></button>
@@ -455,6 +455,7 @@ function App() {
           </section>
           <footer className="page-footer"><span className="footer-wildlife" aria-label="Wildlife">🦋 🐢 🐦</span><span>© 2026 Mediapark</span><span>Built for your creative universe <Sparkles size={13} /></span><button onClick={() => showNotice("Feedback")}>Send feedback</button></footer>
           </>)}
+          {studioMode && <nav className="studio-mobile-nav" aria-label="Studio navigation"><button onClick={() => setActiveNav("Home")}><Compass size={17}/><span>Home</span></button><button className={activeNav === "AI music" ? "active" : ""} onClick={() => setActiveNav("AI music")}><Sparkles size={17}/><span>AI Music</span></button><button className={activeNav === "Audio studio" ? "active" : ""} onClick={() => setActiveNav("Audio studio")}><AudioLines size={17}/><span>Audio</span></button><button className={activeNav === "Video studio" ? "active" : ""} onClick={() => setActiveNav("Video studio")}><Video size={17}/><span>Video</span></button><button className={activeNav === "Image lab" ? "active" : ""} onClick={() => setActiveNav("Image lab")}><Image size={17}/><span>Image</span></button></nav>}
           {installHelpOpen && <div className="install-help-backdrop" role="presentation" onClick={() => setInstallHelpOpen(false)}>
             <section className="install-help-card" role="dialog" aria-modal="true" aria-labelledby="install-help-title" onClick={(event) => event.stopPropagation()}>
               <button className="install-help-close" onClick={() => setInstallHelpOpen(false)} aria-label="Close install instructions"><X size={18} /></button>
