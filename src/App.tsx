@@ -72,6 +72,7 @@ type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Pro
 
 function App() {
   const { session, loading: authLoading, signOut } = useAuth();
+  const [startupComplete, setStartupComplete] = useState(false);
   const [activeNav, setActiveNav] = useState("Home");
   const [expandedGroups, setExpandedGroups] = useState<string[]>(["EXPLORE"]);
   const [search, setSearch] = useState("");
@@ -90,6 +91,11 @@ function App() {
   const [selectedTheme, setSelectedTheme] = useState(() => window.localStorage.getItem("mediapark:theme") || "auto");
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [installHelpOpen, setInstallHelpOpen] = useState(false);
+
+  useEffect(() => {
+    const startupTimer = window.setTimeout(() => setStartupComplete(true), 2400);
+    return () => window.clearTimeout(startupTimer);
+  }, []);
 
   useEffect(() => {
     const dayThemes = ["sunday-spectrum", "monday-green", "tuesday-pink", "wednesday-blue", "thursday-yellow", "friday-violet", "saturday-brown"];
@@ -193,6 +199,22 @@ function App() {
     window.addEventListener("hashchange", openAdminRoute);
     return () => window.removeEventListener("hashchange", openAdminRoute);
   }, [session, activeNav]);
+
+  if (!startupComplete) return (
+    <main className="mediapark-startup" aria-label="MediaPark starting" style={{ position: "fixed", inset: 0, zIndex: 9999, display: "grid", placeItems: "center", overflow: "hidden", background: "#071b13", color: "#fff", fontFamily: "inherit" }}>
+      <img src="https://i.ytimg.com/vi/FPMZTJ8KJwk/maxresdefault.jpg" alt="" onError={(event) => { event.currentTarget.src = "https://i.ytimg.com/vi/FPMZTJ8KJwk/hqdefault.jpg"; }} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", opacity: 0.62 }} />
+      <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(115deg, rgba(2,18,12,.88), rgba(3,32,20,.55) 55%, rgba(1,12,9,.86))" }} />
+      <section style={{ position: "relative", zIndex: 1, width: "min(88vw, 620px)", textAlign: "center", padding: "28px 18px" }}>
+        <div style={{ margin: "0 auto 20px", width: 76, height: 76, display: "grid", placeItems: "center", borderRadius: 24, border: "1px solid rgba(255,255,255,.38)", background: "rgba(255,255,255,.13)", boxShadow: "0 14px 50px rgba(0,0,0,.25)", fontSize: 34 }}>♫</div>
+        <div style={{ letterSpacing: ".32em", fontSize: "clamp(11px, 2vw, 14px)", fontWeight: 800, color: "#c5f4d3" }}>GAHI FAMILY MUSIC PRESENTS</div>
+        <h1 style={{ margin: "12px 0 8px", fontSize: "clamp(42px, 10vw, 76px)", lineHeight: .98, letterSpacing: "-.06em", fontWeight: 900 }}>MEDIA<span style={{ color: "#8ee6a7" }}>PARK</span></h1>
+        <p style={{ margin: "0", fontSize: "clamp(13px, 3vw, 17px)", letterSpacing: ".16em", fontWeight: 700 }}>YOUR CREATIVE UNIVERSE</p>
+        <div style={{ margin: "30px auto 0", width: 116, height: 3, borderRadius: 8, background: "rgba(255,255,255,.22)", overflow: "hidden" }}><div style={{ height: "100%", width: "55%", background: "#8ee6a7", borderRadius: 8, animation: "mediapark-startup-progress 1.3s ease-in-out infinite alternate" }} /></div>
+        <p style={{ marginTop: 13, fontSize: 11, letterSpacing: ".18em", color: "rgba(255,255,255,.78)" }}>GETTING YOUR WORKSPACE READY</p>
+      </section>
+      <style>{`@keyframes mediapark-startup-progress { from { transform: translateX(-65%); } to { transform: translateX(145%); } } @media (prefers-reduced-motion: reduce) { .mediapark-startup * { animation: none !important; } }`}</style>
+    </main>
+  );
 
   if (authLoading) return <div className="auth-loading">Preparing your MediaPark workspace…</div>;
 

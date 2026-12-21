@@ -97,13 +97,14 @@ function seekTo(video: HTMLVideoElement, time: number, timeoutMs = 2000): Promis
   });
 }
 
-function loadMetadata(element: HTMLMediaElement, url: string): Promise<boolean> {
+function loadMetadata(element: HTMLMediaElement, url: string, waitForData = false): Promise<boolean> {
   return new Promise((resolve) => {
     const timer = window.setTimeout(() => resolve(false), 15000);
-    element.preload = "auto";
+    element.preload = waitForData ? "auto" : "metadata";
     element.muted = true;
     element.onerror = () => { window.clearTimeout(timer); resolve(false); };
-    element.onloadeddata = () => { window.clearTimeout(timer); resolve(true); };
+    if (waitForData) element.onloadeddata = () => { window.clearTimeout(timer); resolve(true); };
+    else element.onloadedmetadata = () => { window.clearTimeout(timer); resolve(true); };
     element.src = url;
   });
 }
@@ -151,7 +152,11 @@ export async function readMedia(file: File): Promise<Media | null> {
   if (element instanceof HTMLVideoElement) {
     const width = element.videoWidth || 1280;
     const height = element.videoHeight || 720;
-    const tw = Math.round(64 * (width / height));
+    // On phones, metadata is enough to create the timeline clip. Avoid decoding a
+    // frame during import because that can exhaust memory on lower-end devices.
+    const isConstrained = window.matchMedia("(max-width: 720px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
+    if (isConstrained) return { ...base, duration, width, height };
+    const tw = Math.min(256, Math.round(64 * (width / height)));
     await seekTo(element, Math.min(0.1, duration / 2));
     const strip = frameDataUrl(element, tw, 64);
     return { ...base, duration, width, height, strip, frames: strip ? 1 : undefined };
@@ -162,8 +167,9 @@ export async function readMedia(file: File): Promise<Media | null> {
 /** Builds a sprite of evenly spaced frames across a video so the timeline can show real thumbnails. */
 export async function buildStrip(media: Media): Promise<{ strip: string; frames: number } | null> {
   if (media.kind !== "video") return null;
+  if (window.matchMedia("(max-width: 720px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2) return null;
   const video = document.createElement("video");
-  if (!(await loadMetadata(video, media.url))) return null;
+  if (!(await loadMetadata(video, media.url, true))) return null;
   const frames = Math.round(clamp(media.duration / 1.5, 6, 30));
   const th = 64;
   const tw = Math.round(th * ((media.width ?? 16) / (media.height ?? 9)));
@@ -185,7 +191,7 @@ export async function buildStrip(media: Media): Promise<{ strip: string; frames:
 
 /** Decodes audio to a coarse loudness profile. Skipped for very large files. */
 export async function computePeaks(blob: Blob, buckets = 480): Promise<number[] | null> {
-  if (blob.size > 80 * 1024 * 1024) return null;
+  if (blob.size > 24 * 1024 * 1024 || window.matchMedia("(max-width: 720px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2) return null;
   try {
     const context = new OfflineAudioContext(1, 1, 44100);
     const decoded = await context.decodeAudioData(await blob.arrayBuffer());

@@ -151,10 +151,10 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
     }
   }, [local, playing, muted, volume, clip.speed]);
 
-  if (asAudio || media.kind === "audio") return <audio ref={setElement} src={media.url} preload="auto" />;
+  if (asAudio || media.kind === "audio") return <audio ref={setElement} src={media.url} preload="metadata" />;
   const style: CSSProperties = { opacity: clip.opacity * fade, objectFit: clip.fit, transform: clip.zoom !== 1 ? "scale(" + clip.zoom + ")" : undefined, filter: colorFilter(clip) };
   if (media.kind === "image") return <img className="vs-layer" style={style} src={media.url} alt="" />;
-  return <video ref={setElement} className="vs-layer" style={style} src={media.url} playsInline preload="auto" />;
+  return <video ref={setElement} className="vs-layer" style={style} src={media.url} playsInline preload="metadata" />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -377,6 +377,8 @@ export default function VideoStudio() {
 
   const enrich = async (item: Media) => {
     const patch: Partial<Media> = {};
+    const constrainedDevice = window.matchMedia("(max-width: 720px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
+    if (constrainedDevice) return;
     if (item.kind === "video") {
       const built = await buildStrip(item);
       if (built) { patch.strip = built.strip; patch.frames = built.frames; }
