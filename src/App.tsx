@@ -11,6 +11,7 @@ const AIMusicStudio = lazy(() => import("./AIMusicStudio"));
 const ProfilePage = lazy(() => import("./ProfilePage"));
 const CreatorCommunity = lazy(() => import("./CreatorCommunity"));
 import AuthScreen from "./AuthScreen";
+import AdminGate from "./AdminGate";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
 import "./home-hero.css";
@@ -73,6 +74,7 @@ type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Pro
 function App() {
   const { session, loading: authLoading, signOut } = useAuth();
   const [startupComplete, setStartupComplete] = useState(false);
+  const [adminRoute, setAdminRoute] = useState(() => window.location.hash === "#admin");
   const [activeNav, setActiveNav] = useState("Home");
   const [expandedGroups, setExpandedGroups] = useState<string[]>(["EXPLORE"]);
   const [search, setSearch] = useState("");
@@ -216,7 +218,7 @@ function App() {
     </main>
   );
 
-  if (authLoading) return <div className="auth-loading">Preparing your MediaPark workspace…</div>;
+  if (authLoading) return <div className="auth-loading">Preparing your MediaPark workspace…</div>;\n\n  // A direct #admin visit is a separate application surface: no public home,\n  // creator navigation, or ordinary workspace is mounted behind the admin gate.\n  if (adminRoute) return <AdminGate />;
 
   if (!session && pendingFeature) return <AuthScreen onCancel={() => setPendingFeature(null)} />;
 
