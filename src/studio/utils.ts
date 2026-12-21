@@ -109,20 +109,6 @@ function loadMetadata(element: HTMLMediaElement, url: string, waitForData = fals
   });
 }
 
-function frameDataUrl(video: HTMLVideoElement, width: number, height: number): string | undefined {
-  try {
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext("2d");
-    if (!context) return undefined;
-    context.drawImage(video, 0, 0, width, height);
-    return canvas.toDataURL("image/jpeg", 0.7);
-  } catch {
-    return undefined;
-  }
-}
-
 /** Reads a file into a media item quickly. Frames and waveform are added later by enrichMedia. */
 export async function readMedia(file: File): Promise<Media | null> {
   const kind = detectKind(file);
@@ -164,7 +150,7 @@ export async function readMedia(file: File): Promise<Media | null> {
 /** Builds a sprite of evenly spaced frames across a video so the timeline can show real thumbnails. */
 export async function buildStrip(media: Media): Promise<{ strip: string; frames: number } | null> {
   if (media.kind !== "video") return null;
-  if (window.matchMedia("(max-width: 720px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2) return null;
+  if (window.matchMedia("(max-width: 720px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 2) <= 2) return null;
   const video = document.createElement("video");
   if (!(await loadMetadata(video, media.url, true))) return null;
   const frames = Math.round(clamp(media.duration / 1.5, 6, 30));
@@ -188,7 +174,7 @@ export async function buildStrip(media: Media): Promise<{ strip: string; frames:
 
 /** Decodes audio to a coarse loudness profile. Skipped for very large files. */
 export async function computePeaks(blob: Blob, buckets = 480): Promise<number[] | null> {
-  if (blob.size > 24 * 1024 * 1024 || window.matchMedia("(max-width: 720px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2) return null;
+  if (blob.size > 24 * 1024 * 1024 || window.matchMedia("(max-width: 720px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 2) <= 2) return null;
   try {
     const context = new OfflineAudioContext(1, 1, 44100);
     const decoded = await context.decodeAudioData(await blob.arrayBuffer());
