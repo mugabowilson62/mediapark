@@ -502,3 +502,18 @@
   .vs-tl-scroll { height: calc(100% - 23px) !important; }
   .vs-toolbar { height: 23px !important; min-height: 23px !important; }
 }
+
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1100px) {
+  .studio-page > .vs:not(:has(.vs-bottom)) {
+    grid-template-rows: 34px minmax(0, 1fr) !important;
+  }
+  .vs-labels { width: 78px !important; }
+  .vs-label { height: 31px !important; min-height: 31px !important; }
+  .vs-label-name { max-width: 46px !important; font-size: 8px !important; }
+  .vs-ruler-row { height: 20px !important; }
+  .vs-ruler-spacer { width: 78px !important; }
+  .vs-transport { min-height: 25px !important; padding: 2px 6px !important; gap: 5px !important; }
+  .vs-timecode b { font-size: 11px !important; }
+  .vs-play { width: 25px !important; height: 25px !important; }
+  .vs-controls .vs-icon-btn { width: 23px !important; height: 23px !important; }
+}
