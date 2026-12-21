@@ -23,6 +23,7 @@ import "./phase2-workspaces.css";
 import "./mobile-compact.css";
 const ImageLab = lazy(() => import("./ImageLab"));
 const MediaParkGuide = lazy(() => import("./MediaParkGuide"));
+const AdminDashboard = lazy(() => import("./AdminDashboard"));
 
 type Feature = {
   title: string;
@@ -176,6 +177,22 @@ function App() {
       setPendingFeature(null);
     }
   }, [session, pendingFeature]);
+
+  // The admin entry point is deliberately absent from navigation. The server still
+  // verifies the app_metadata role before returning any privileged data or actions.
+  useEffect(() => {
+    const openAdminRoute = () => {
+      if (window.location.hash === "#admin") {
+        if (!session) setActiveNav("Home");
+        else setActiveNav(session.user.app_metadata?.role === "admin" ? "Admin" : "Home");
+      } else if (activeNav === "Admin") {
+        setActiveNav("Home");
+      }
+    };
+    openAdminRoute();
+    window.addEventListener("hashchange", openAdminRoute);
+    return () => window.removeEventListener("hashchange", openAdminRoute);
+  }, [session, activeNav]);
 
   if (authLoading) return <div className="auth-loading">Preparing your MediaPark workspace…</div>;
 
@@ -337,7 +354,9 @@ function App() {
 
 
 
-          {activeNav === "Profile" ? (
+          {activeNav === "Admin" ? (
+            session?.user.app_metadata?.role === "admin" ? <Suspense fallback={<div className="auth-loading">Opening private admin dashboard…</div>}><AdminDashboard /></Suspense> : <div className="auth-loading">Admin access required.</div>
+          ) : activeNav === "Profile" ? (
             <Suspense fallback={<div className="auth-loading">Opening your profile…</div>}><ProfilePage /></Suspense>
           ) : activeNav === "Community" ? (
             <Suspense fallback={<div className="auth-loading">Opening the creator community…</div>}><CreatorCommunity /></Suspense>
