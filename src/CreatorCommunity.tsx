@@ -45,6 +45,7 @@ export default function CreatorCommunity() {
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [commentBusy, setCommentBusy] = useState<string | null>(null);
   const [reportBusy, setReportBusy] = useState<string | null>(null);
+  const [selectedCreatorId, setSelectedCreatorId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -214,6 +215,33 @@ export default function CreatorCommunity() {
     setCommentBusy(null);
   };
 
+  const selectedCreator = creators.find((creator) => creator.id === selectedCreatorId) ?? null;
+  if (selectedCreator) {
+    const creatorPosts = posts.filter((post) => post.author_id === selectedCreator.id);
+    const isFollowingCreator = following.includes(selectedCreator.id);
+    const creatorName = selectedCreator.full_name?.trim() || selectedCreator.username || "MediaPark creator";
+    return (
+      <section className="community-page">
+        <button className="community-refresh" onClick={() => setSelectedCreatorId(null)}>← Back to community</button>
+        <div className="community-hero creator-profile-hero">
+          <div className="community-hero-copy">
+            <div className="overline">CREATOR PROFILE</div>
+            <div className="creator-profile-avatar">{selectedCreator.avatar_url ? <img src={selectedCreator.avatar_url} alt="" /> : <UserRound size={34} />}</div>
+            <h1>{creatorName}</h1>
+            <p>{selectedCreator.username ? "@" + selectedCreator.username : "MediaPark creator"}</p>
+            <p>{selectedCreator.bio?.trim() || "Exploring ideas and creating in MediaPark."}</p>
+            <div className="community-stats"><span>{creatorPosts.length} recent posts</span></div>
+            {selectedCreator.id !== userId && <button className={"creator-follow " + (isFollowingCreator ? "is-following" : "")} onClick={() => { void toggleFollow(selectedCreator.id); }} disabled={followBusy === selectedCreator.id}>{isFollowingCreator ? "Following" : "Follow creator"}</button>}
+          </div>
+        </div>
+        <section className="community-feed-section">
+          <div className="community-section-heading"><div><div className="overline">CREATOR ACTIVITY</div><h2>Recent posts</h2></div></div>
+          {creatorPosts.length ? <div className="community-post-list">{creatorPosts.map((post) => <article className="community-post" key={post.id}><p className="community-post-body">{post.body}</p><span>{new Date(post.created_at).toLocaleString()}</span></article>)}</div> : <div className="community-empty">No recent posts from this creator yet.</div>}
+        </section>
+      </section>
+    );
+  }
+
   return (
     <section className="community-page">
       <div className="community-hero" id="community">
@@ -264,7 +292,7 @@ export default function CreatorCommunity() {
           return <article className="creator-card" key={creator.id}>
             <div className="creator-card-cover"><span>🌱</span><span>✦</span></div>
             <div className="creator-card-avatar">{creator.avatar_url ? <img src={creator.avatar_url} alt="" loading="lazy" /> : <UserRound size={27} />}</div>
-            <div className="creator-card-body"><h3>{name}</h3><p className="creator-username">{creator.username ? "@" + creator.username : "MediaPark member"}</p><p className="creator-bio">{creator.bio?.trim() || "Exploring ideas and creating in MediaPark."}</p>
+            <div className="creator-card-body"><button className="creator-profile-link" onClick={() => setSelectedCreatorId(creator.id)}>{name} <span>View profile →</span></button><p className="creator-username">{creator.username ? "@" + creator.username : "MediaPark member"}</p><p className="creator-bio">{creator.bio?.trim() || "Exploring ideas and creating in MediaPark."}</p>
               <button className={"creator-follow " + (isFollowing ? "is-following" : "")} onClick={() => { void toggleFollow(creator.id); }} disabled={followBusy === creator.id} aria-pressed={isFollowing}>{isFollowing ? <UserCheck size={16} /> : <UserPlus size={16} />}{isFollowing ? "Following" : "Follow creator"}</button>
             </div>
           </article>;
