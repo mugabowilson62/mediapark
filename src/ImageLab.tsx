@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Download, ImagePlus, RotateCcw, RotateCw, FlipHorizontal, SlidersHorizontal, Sparkles, X, Crop, Eraser } from "lucide-react";
 import "./imagelab.css";
 import ExportPaywall from "./ExportPaywall";
-import { checkExportAccess, recordSuccessfulExport } from "./lib/exportAccess";
+import { recordSuccessfulExport } from "./lib/exportAccess";
 
 type Adjustments = { brightness:number; contrast:number; saturation:number; warmth:number; blur:number };
 type Ratio = "original" | "free" | "square" | "portrait" | "landscape";
