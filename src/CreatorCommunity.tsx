@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Search, UserRound, Users, UserPlus, UserCheck, Sparkles, Heart, MessageCircle, Send } from "lucide-react";
+import { Search, UserRound, Users, UserPlus, UserCheck, Sparkles, Heart, MessageCircle, Send, Share2, Flag } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import { useAuth } from "./AuthContext";
 import "./phase4-community.css";
@@ -44,6 +44,7 @@ export default function CreatorCommunity() {
   const [postError, setPostError] = useState("");
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
   const [commentBusy, setCommentBusy] = useState<string | null>(null);
+  const [reportBusy, setReportBusy] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -158,6 +159,37 @@ export default function CreatorCommunity() {
     setPosting(false);
   };
 
+  const sharePost = async (post: CommunityPost) => {
+    const url = window.location.origin + window.location.pathname + "#community";
+    const shareData = { title: "MediaPark creator post", text: post.body.slice(0, 180), url };
+    try {
+      if (navigator.share) await navigator.share(shareData);
+      else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+        setPostError("Community link copied. You can share it with others.");
+      } else setPostError("Sharing is not available in this browser.");
+    } catch (shareError) {
+      if (shareError instanceof Error && shareError.name !== "AbortError") setPostError("This post could not be shared right now.");
+    }
+  };
+
+  const reportPost = async (postId: string) => {
+    if (!userId || reportBusy) return;
+    const reason = window.prompt("Why are you reporting this post? Enter spam, harassment, inappropriate, privacy, or other.");
+    if (!reason) return;
+    const normalized = reason.trim().toLowerCase();
+    if (!["spam", "harassment", "inappropriate", "privacy", "other"].includes(normalized)) {
+      setPostError("Please choose spam, harassment, inappropriate, privacy, or other.");
+      return;
+    }
+    setReportBusy(postId);
+    const { error: reportError } = await supabase.from("community_reports").insert({
+      reporter_id: userId, post_id: postId, reason: normalized,
+    });
+    setPostError(reportError ? "Your report could not be sent. Please try again." : "Thank you. Your report has been submitted for review.");
+    setReportBusy(null);
+  };
+
   const toggleLike = async (post: CommunityPost) => {
     if (!userId) return;
     const result = post.likedByMe
@@ -184,7 +216,7 @@ export default function CreatorCommunity() {
 
   return (
     <section className="community-page">
-      <div className="community-hero">
+      <div className="community-hero" id="community">
         <div className="community-hero-copy">
           <div className="overline">PHASE 4 · CREATOR COMMUNITY</div>
           <h1>Find your creative people.</h1>
@@ -212,7 +244,7 @@ export default function CreatorCommunity() {
               <div><strong>{displayName(post.author)}</strong><span>{post.author?.username ? "@" + post.author.username + " · " : ""}{new Date(post.created_at).toLocaleString()}</span></div>
             </div>
             <p className="community-post-body">{post.body}</p>
-            <div className="community-post-actions"><button className={post.likedByMe ? "liked" : ""} onClick={() => { void toggleLike(post); }} aria-pressed={post.likedByMe}><Heart size={17} /> {post.likeCount} {post.likeCount === 1 ? "like" : "likes"}</button><span><MessageCircle size={17} /> {post.comments.length} comments</span></div>
+            <div className="community-post-actions"><button className={post.likedByMe ? "liked" : ""} onClick={() => { void toggleLike(post); }} aria-pressed={post.likedByMe}><Heart size={17} /> {post.likeCount} {post.likeCount === 1 ? "like" : "likes"}</button><span><MessageCircle size={17} /> {post.comments.length} comments</span><button onClick={() => { void sharePost(post); }}><Share2 size={16} /> Share</button><button onClick={() => { void reportPost(post.id); }} disabled={reportBusy === post.id}><Flag size={16} /> {reportBusy === post.id ? "Reporting…" : "Report"}</button></div>
             {post.comments.length > 0 && <div className="community-comments">{post.comments.map((comment) => <div className="community-comment" key={comment.id}><strong>{displayName(comment.author)}</strong><span>{comment.body}</span></div>)}</div>}
             <div className="community-comment-form"><input value={commentDrafts[post.id] ?? ""} maxLength={500} onChange={(event) => setCommentDrafts((current) => ({ ...current, [post.id]: event.target.value }))} placeholder="Write a thoughtful comment…" aria-label="Write a comment" /><button onClick={() => { void addComment(post.id); }} disabled={!(commentDrafts[post.id] ?? "").trim() || commentBusy === post.id}>{commentBusy === post.id ? "Sending…" : "Comment"}</button></div>
           </article>)}
