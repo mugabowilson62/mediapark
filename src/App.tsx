@@ -349,6 +349,26 @@ function App() {
           ) : activeNav === "Image lab" ? (
             <Suspense fallback={<div className="auth-loading">Opening Image Lab…</div>}><ImageLab /></Suspense>
           ) : (<>
+          <section className="mobile-dashboard" aria-label="Mediapark mobile home">
+            <div className="mobile-welcome"><div><span className="mobile-eyebrow">YOUR CREATIVE UNIVERSE</span><h1>Welcome to <span>MPARK</span></h1><p>Create. Listen. Share.</p></div><span className="mobile-mark"><AudioLines size={25}/></span></div>
+            <button className="mobile-featured" onClick={() => requestFeature("AI music")}><span className="mobile-featured-icon"><Sparkles size={25}/></span><span><small>CREATE SOMETHING NEW</small><b>AI Music Studio</b><em>Make your next beat</em></span><ChevronRight size={20}/></button>
+            <div className="mobile-section-title"><h2>Quick access</h2><span>YOUR TOOLS</span></div>
+            <div className="mobile-tool-grid">
+              <button onClick={() => requestFeature("Audio studio")}><span className="mobile-tool-icon violet"><AudioLines size={21}/></span><b>Audio studio</b><small>Record & mix</small></button>
+              <button onClick={() => requestFeature("Video studio")}><span className="mobile-tool-icon blue"><Video size={21}/></span><b>Video studio</b><small>Edit videos</small></button>
+              <button onClick={() => requestFeature("Image lab")}><span className="mobile-tool-icon pink"><Image size={21}/></span><b>Image lab</b><small>Create visuals</small></button>
+              <button onClick={() => handleNavigation("Music")}><span className="mobile-tool-icon green"><Music2 size={21}/></span><b>Music</b><small>Listen & explore</small></button>
+            </div>
+            <div className="mobile-section-title mobile-recent-title"><h2>Your space</h2><span>PERSONAL</span></div>
+            <div className="mobile-space-row"><button onClick={() => handleNavigation("Saved")}><Bookmark size={17}/> Saved items <ChevronRight size={16}/></button><button onClick={() => handleNavigation("Profile")}><UserCircle size={17}/> My profile <ChevronRight size={16}/></button></div>
+            <div className="mobile-bottom-nav" role="navigation" aria-label="Main navigation">
+              <button className="active" onClick={() => handleNavigation("Home")}><Compass size={19}/><span>Home</span></button>
+              <button onClick={() => handleNavigation("Discover")}><TrendingUp size={19}/><span>Discover</span></button>
+              <button onClick={() => requestFeature("AI music")}><Sparkles size={20}/><span>Create</span></button>
+              <button onClick={() => handleNavigation("Music")}><Headphones size={19}/><span>Music</span></button>
+              <button onClick={() => handleNavigation("Profile")}><UserCircle size={19}/><span>Profile</span></button>
+            </div>
+          </section>
           <section className="gahi-promo" aria-labelledby="gahi-promo-title">
             <div className="gahi-promo-copy">
               <div className="gahi-kicker"><span className="gahi-sound-dot" /> THE SOUND OF A NEW GENERATION</div>
