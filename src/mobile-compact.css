@@ -1,0 +1,51 @@
+/* MediaPark compact mobile layout — shared by every workspace page. */
+:root { --mp-mobile-nav-height: 58px; }
+@media (max-width: 720px) {
+  html, body, #root { width:100%; min-width:0; min-height:100%; }
+  body { overflow-x:hidden; }
+  .app-shell { min-height:100dvh; width:100%; overflow-x:clip; }
+  .main-area { min-width:0; width:100%; }
+  .topbar { min-height:54px; height:auto; padding:7px 10px; gap:8px; }
+  .breadcrumbs { min-width:0; font-size:12px; white-space:nowrap; }
+  .top-actions { min-width:0; gap:6px; }
+  .top-actions .search-box { flex:1 1 100px; min-width:0; max-width:190px; }
+  .top-actions .search-box kbd, .top-actions .install-button span,
+  .top-actions .signout-button span, .theme-picker { display:none; }
+  .top-actions .install-button, .top-actions .signout-button { padding:8px; }
+  .page-content { width:100%; min-width:0; padding:12px 10px calc(var(--mp-mobile-nav-height) + 14px); }
+  .page-content > *, .page-content section, .page-content main { min-width:0; max-width:100%; }
+  .sidebar { position:fixed; z-index:80; inset:0 auto 0 0; width:min(82vw,290px); max-width:290px; transform:translateX(-105%); transition:transform .22s ease; overflow-y:auto; overscroll-behavior:contain; }
+  .mobile-scrim { position:fixed; z-index:70; inset:0; background:rgba(4,8,18,.62); }
+  .app-shell:has(.mobile-scrim) .sidebar { transform:translateX(0); }
+  .mobile-menu { display:grid !important; flex:0 0 auto; }
+  .studio-active .main-area { width:100%; }
+  .studio-page { padding:8px 8px calc(var(--mp-mobile-nav-height) + 12px); }
+  .page-content h1 { font-size:clamp(22px,6vw,30px); line-height:1.12; }
+  .page-content h2 { font-size:clamp(18px,5vw,23px); line-height:1.2; }
+  .page-content p { overflow-wrap:anywhere; }
+  .page-content button, .page-content input, .page-content select, .page-content textarea { max-width:100%; }
+  .page-content button { min-height:36px; }
+  .page-content img, .page-content video, .page-content canvas { max-width:100%; }
+  .profile-layout, .il-workspace { grid-template-columns:minmax(0,1fr) !important; }
+  .il-tools, .il-presets { width:100%; }
+  .il-canvas-area { min-height:220px; }
+  .bm-grid-wrap { max-width:100%; overflow-x:auto; }
+  .bm-grid { min-width:520px; }
+  .bm-controls { flex-wrap:wrap; gap:8px; }
+  .bm-keys { overflow-x:auto; }
+  .audio-studio, .video-studio, .ai-music-studio, .profile-page,
+  .image-lab { width:100%; max-width:100%; }
+  .audio-studio *, .video-studio *, .ai-music-studio *, .profile-page *,
+  .image-lab * { box-sizing:border-box; }
+  .mobile-bottom-nav { position:fixed; z-index:65; inset:auto 0 0; display:flex; min-height:var(--mp-mobile-nav-height); padding:5px 4px max(5px, env(safe-area-inset-bottom)); background:rgba(10,14,25,.96); border-top:1px solid rgba(255,255,255,.12); backdrop-filter:blur(16px); }
+}
+@media (max-width:390px) {
+  .topbar { padding-inline:7px; gap:5px; }
+  .breadcrumbs span, .breadcrumbs svg { display:none; }
+  .top-actions .search-box { max-width:132px; }
+  .page-content { padding-inline:8px; }
+  .page-content .profile-layout { gap:10px; }
+}
+@media (min-width:721px) {
+  .mobile-bottom-nav { display:none !important; }
+}
