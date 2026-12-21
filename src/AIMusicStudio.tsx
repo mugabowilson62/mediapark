@@ -84,6 +84,7 @@ async function generateTrack(bpm:number, keyName:string, genre:string, mood:stri
 }
 
 export default function AIMusicStudio() {
+  const [workspace,setWorkspace]=useState<"create"|"beats"|"lyrics"|"studio">("create");
   const [title,setTitle]=useState("New music idea");
   const [brief,setBrief]=useState("");
   const [genre,setGenre]=useState("Afrobeats");
@@ -106,6 +107,13 @@ export default function AIMusicStudio() {
       <div className="aim-project-name"><label htmlFor="aim-title">PROJECT</label><input id="aim-title" value={title} onChange={e=>setTitle(e.target.value)} aria-label="Project title"/></div>
       <div className="aim-header-meta"><span className="aim-live-dot"/> Local engine ready <span className="aim-header-divider"/> <span>Runs in your browser</span></div>
     </header>
+    <nav className="aim-workspace-nav" aria-label="Music workspace">
+      <button type="button" className={workspace==="create"?"active":""} aria-current={workspace==="create"?"page":undefined} onClick={()=>setWorkspace("create")}><Sparkles size={15}/> Create</button>
+      <button type="button" className={workspace==="beats"?"active":""} aria-current={workspace==="beats"?"page":undefined} onClick={()=>setWorkspace("beats")}><Drum size={15}/> Beat maker</button>
+      <button type="button" className={workspace==="lyrics"?"active":""} aria-current={workspace==="lyrics"?"page":undefined} onClick={()=>setWorkspace("lyrics")}><Mic2 size={15}/> Lyrics</button>
+      <button type="button" className={workspace==="studio"?"active":""} aria-current={workspace==="studio"?"page":undefined} onClick={()=>setWorkspace("studio")}><AudioLines size={15}/> Multitrack studio</button>
+    </nav>
+    {workspace==="create" && <>
     <section className="aim-idea-panel">
       <div className="aim-idea-intro"><div className="aim-kicker"><Sparkles size={14}/> CREATIVE STARTER</div><h1>Shape your next sound.</h1><p>Build an original instrumental sketch locally, then continue arranging and mixing it below.</p></div>
       <div className="aim-brief">
@@ -131,19 +139,13 @@ export default function AIMusicStudio() {
       </div>
       <p className="aim-hint" style={{marginTop:8}}>The local engine creates 8, 16 or 32-bar instrumental arrangements with genre-aware grooves, chord progressions, bass, melodic phrases, swing and variation. It does not use a cloud AI model or generate vocals.</p>
     </section>
-    <section className="aim-idea-panel" aria-label="External AI song generator" style={{marginTop:18}}>
-      <div className="aim-kicker"><Sparkles size={14}/> FULL AI SONGS & VOCALS</div>
-      <h2 style={{margin:"8px 0"}}>Create a complete song with AI</h2>
-      <p>Want singing and full-length songs? Open MusicGPT, describe your song or add lyrics, generate it there, then download the audio and import it into the multitrack workspace below.</p>
-      <a className="aim-generate-button" href="https://musicgpt.com/" target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:8,textDecoration:"none",marginTop:10}}>
-        <Sparkles size={16}/> Open MusicGPT
-      </a>
-      <p className="aim-hint" style={{marginTop:10}}>MusicGPT is an external service. Its free testing allowance and paid usage limits are set by MusicGPT; MediaPark does not send your data or API key to it.</p>
-    </section>
-    <BeatMaker />
-    <LyricGenerator />
+    </>}
+    {workspace==="beats" && <BeatMaker />}
+    {workspace==="lyrics" && <LyricGenerator />}
+    {workspace==="studio" && <>
     <div className="aim-workspace-heading"><div><span className="aim-kicker"><Music2 size={14}/> MULTITRACK WORKSPACE</span><h2>Arrange and mix</h2></div><span className="aim-workspace-note"><span className="aim-live-dot"/> Audio engine ready</span></div>
     <div className="aim-daw"><AudioStudio/></div>
+    </>}
     <footer className="aim-footer"><span><Sparkles size={14}/> Built-in music sketch generator</span><span>Preview your instrumental, download the WAV, then import it into the multitrack workspace.</span></footer>
   </div>;
 }
