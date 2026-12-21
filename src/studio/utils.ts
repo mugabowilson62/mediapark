@@ -97,13 +97,14 @@ function seekTo(video: HTMLVideoElement, time: number, timeoutMs = 2000): Promis
   });
 }
 
-function loadMetadata(element: HTMLMediaElement, url: string): Promise<boolean> {
+function loadMetadata(element: HTMLMediaElement, url: string, waitForData = false): Promise<boolean> {
   return new Promise((resolve) => {
     const timer = window.setTimeout(() => resolve(false), 15000);
-    element.preload = "metadata";
+    element.preload = waitForData ? "auto" : "metadata";
     element.muted = true;
     element.onerror = () => { window.clearTimeout(timer); resolve(false); };
-    element.onloadedmetadata = () => { window.clearTimeout(timer); resolve(true); };
+    if (waitForData) element.onloadeddata = () => { window.clearTimeout(timer); resolve(true); };
+    else element.onloadedmetadata = () => { window.clearTimeout(timer); resolve(true); };
     element.src = url;
   });
 }
@@ -168,7 +169,7 @@ export async function buildStrip(media: Media): Promise<{ strip: string; frames:
   if (media.kind !== "video") return null;
   if (window.matchMedia("(max-width: 720px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory > 0 && (navigator as Navigator & { deviceMemory?: number }).deviceMemory <= 2)) return null;
   const video = document.createElement("video");
-  if (!(await loadMetadata(video, media.url))) return null;
+  if (!(await loadMetadata(video, media.url, true))) return null;
   const frames = Math.round(clamp(media.duration / 1.5, 6, 30));
   const th = 64;
   const tw = Math.round(th * ((media.width ?? 16) / (media.height ?? 9)));
