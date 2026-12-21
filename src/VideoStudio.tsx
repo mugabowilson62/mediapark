@@ -377,7 +377,7 @@ export default function VideoStudio() {
 
   const enrich = async (item: Media) => {
     const patch: Partial<Media> = {};
-    const constrainedDevice = window.matchMedia("(max-width: 720px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory > 0 && (navigator as Navigator & { deviceMemory?: number }).deviceMemory <= 2);
+    const constrainedDevice = window.matchMedia("(max-width: 720px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
     if (constrainedDevice) return;
     if (item.kind === "video") {
       const built = await buildStrip(item);
