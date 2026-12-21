@@ -215,7 +215,7 @@ function App() {
     setNotice(name + " is part of the Mediapark plan. This is the first frontend preview; its service will be connected in a later step.");
   };
 
-  const studioMode = activeNav === "Video studio" || activeNav === "Audio studio" || activeNav === "AI music";
+  const studioMode = activeNav === "Video studio" || activeNav === "Audio studio" || activeNav === "AI music" || activeNav === "Image lab";
 
   const navGroups = [
     { label: "EXPLORE", items: [
