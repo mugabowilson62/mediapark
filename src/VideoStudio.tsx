@@ -10,6 +10,8 @@ import {
   Undo2, Unlink, Unlock, Upload, Volume2, VolumeX, X, ZoomIn, ZoomOut, type LucideIcon,
 } from "lucide-react";
 import "./videostudio.css";
+import ExportPaywall from "./ExportPaywall";
+import { checkExportAccess, recordSuccessfulExport } from "./lib/exportAccess";
 import {
   ASPECTS, type Aspect, type Clip, type Media, type Project, type Track, type TrackKind, type TitleStyle,
 } from "./studio/types";
@@ -167,7 +169,7 @@ function ExportDialog({ project, media, aspect, name, onClose }: {
   const [resolution, setResolution] = useState(720);
   const formats = useMemo(() => availableFormats(), []);
   const [format, setFormat] = useState<"mp4" | "webm">(formats[0] ?? "webm");
-  const [phase, setPhase] = useState<"idle" | "rendering" | "done" | "error">("idle");
+  const [phase, setPhase] = useState<"idle" | "rendering" | "done" | "error" | "paywall">("idle");
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState("");
   const [result, setResult] = useState<{ url: string; size: number; extension: string } | null>(null);
@@ -197,13 +199,17 @@ function ExportDialog({ project, media, aspect, name, onClose }: {
   }, []);
 
   const start = async () => {
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setPhase("rendering");
-    setProgress(0);
     try {
+      const access = await checkExportAccess();
+      if (!access.allowed) { setPhase("paywall"); return; }
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setPhase("rendering");
+      setProgress(0);
       const output = await exportVideo({ project, media, aspect, resolution, fps: 30, format, signal: controller.signal, onProgress: setProgress });
       if (output.blob.size === 0) throw new Error("The recording came out empty. Try again.");
+      const recorded = await recordSuccessfulExport("video");
+      if (!recorded.allowed) { setPhase("paywall"); return; }
       const url = URL.createObjectURL(output.blob);
       urlRef.current = url;
       setResult({ url, size: output.blob.size, extension: output.extension });
@@ -264,6 +270,8 @@ function ExportDialog({ project, media, aspect, name, onClose }: {
             <a className="vs-cta" href={result.url} download={fileName + "." + result.extension}><Download size={16} /> Download video</a>
           </div>
         )}
+
+        {phase === "paywall" && <div className="vs-dialog-body"><ExportPaywall /></div>}
 
         {phase === "error" && (
           <div className="vs-dialog-body">
