@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
-import { Search, UserRound, Users, UserPlus, UserCheck, Sparkles } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Search, UserRound, Users, UserPlus, UserCheck, Sparkles, Heart, MessageCircle, Send } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import { useAuth } from "./AuthContext";
 import "./phase4-community.css";
@@ -11,6 +11,22 @@ type Creator = {
   bio: string | null;
   avatar_url: string | null;
 };
+type MiniProfile = { id: string; username: string | null; full_name: string | null; avatar_url: string | null };
+type CommunityComment = { id: string; post_id: string; author_id: string; body: string; created_at: string; author: MiniProfile | null };
+type CommunityPost = {
+  id: string;
+  author_id: string;
+  body: string;
+  created_at: string;
+  author: MiniProfile | null;
+  likeCount: number;
+  likedByMe: boolean;
+  comments: CommunityComment[];
+};
+
+function displayName(profile: MiniProfile | null) {
+  return profile?.full_name?.trim() || profile?.username || "MediaPark creator";
+}
 
 export default function CreatorCommunity() {
   const { session } = useAuth();
@@ -21,22 +37,23 @@ export default function CreatorCommunity() {
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [posts, setPosts] = useState<CommunityPost[]>([]);
+  const [postsLoading, setPostsLoading] = useState(true);
+  const [postDraft, setPostDraft] = useState("");
+  const [posting, setPosting] = useState(false);
+  const [postError, setPostError] = useState("");
+  const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
+  const [commentBusy, setCommentBusy] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     async function loadFollowing() {
       if (!userId) { setFollowing([]); return; }
       const { data, error: followError } = await supabase
-        .from("creator_follows")
-        .select("followed_id")
-        .eq("follower_id", userId);
+        .from("creator_follows").select("followed_id").eq("follower_id", userId);
       if (!active) return;
-      if (followError) {
-        setError("Your following list could not be loaded. Please refresh and try again.");
-        setFollowing([]);
-      } else {
-        setFollowing((data ?? []).map((row) => row.followed_id as string));
-      }
+      if (followError) setError("Your following list could not be loaded. Please refresh and try again.");
+      else setFollowing((data ?? []).map((row) => row.followed_id as string));
     }
     void loadFollowing();
     return () => { active = false; };
@@ -46,21 +63,65 @@ export default function CreatorCommunity() {
     let active = true;
     async function loadCreators() {
       setLoading(true);
-      setError("");
       const { data, error: queryError } = await supabase
-        .from("profiles")
-        .select("id, username, full_name, bio, avatar_url")
-        .neq("id", userId)
-        .order("updated_at", { ascending: false })
-        .limit(48);
+        .from("profiles").select("id, username, full_name, bio, avatar_url")
+        .neq("id", userId).order("updated_at", { ascending: false }).limit(48);
       if (!active) return;
-      if (queryError) setError("Creator profiles could not be loaded. Check that profile reading is enabled in Supabase.");
+      if (queryError) setError("Creator profiles could not be loaded. Please try again.");
       else setCreators((data ?? []) as Creator[]);
       setLoading(false);
     }
     if (userId) void loadCreators();
+    else setLoading(false);
     return () => { active = false; };
   }, [userId]);
+
+  const loadPosts = useCallback(async () => {
+    if (!userId) { setPosts([]); setPostsLoading(false); return; }
+    setPostsLoading(true);
+    const { data: postRows, error: postsQueryError } = await supabase
+      .from("community_posts").select("id, author_id, body, created_at")
+      .order("created_at", { ascending: false }).limit(30);
+    if (postsQueryError) {
+      setPostError("The community feed could not be loaded. Please refresh.");
+      setPostsLoading(false);
+      return;
+    }
+    const basePosts = (postRows ?? []) as Array<{ id: string; author_id: string; body: string; created_at: string }>;
+    if (!basePosts.length) { setPosts([]); setPostsLoading(false); return; }
+    const ids = basePosts.map((post) => post.id);
+    const [likesResult, commentsResult] = await Promise.all([
+      supabase.from("community_post_likes").select("post_id, user_id").in("post_id", ids),
+      supabase.from("community_comments").select("id, post_id, author_id, body, created_at").in("post_id", ids).order("created_at", { ascending: true }),
+    ]);
+    if (likesResult.error || commentsResult.error) {
+      setPostError("Some community activity could not be loaded. Please refresh.");
+      setPostsLoading(false);
+      return;
+    }
+    const likeRows = (likesResult.data ?? []) as Array<{ post_id: string; user_id: string }>;
+    const commentRows = (commentsResult.data ?? []) as Array<{ id: string; post_id: string; author_id: string; body: string; created_at: string }>;
+    const profileIds = [...new Set([...basePosts.map((post) => post.author_id), ...commentRows.map((comment) => comment.author_id)])];
+    const { data: profileRows } = await supabase.from("profiles")
+      .select("id, username, full_name, avatar_url").in("id", profileIds);
+    const profileMap = new Map<string, MiniProfile>(((profileRows ?? []) as MiniProfile[]).map((profile) => [profile.id, profile]));
+    const nextPosts = basePosts.map((post) => {
+      const postLikes = likeRows.filter((like) => like.post_id === post.id);
+      const postComments = commentRows.filter((comment) => comment.post_id === post.id).map((comment) => ({
+        ...comment, author: profileMap.get(comment.author_id) ?? null,
+      }));
+      return {
+        ...post, author: profileMap.get(post.author_id) ?? null,
+        likeCount: postLikes.length, likedByMe: postLikes.some((like) => like.user_id === userId),
+        comments: postComments,
+      };
+    });
+    setPosts(nextPosts);
+    setPostError("");
+    setPostsLoading(false);
+  }, [userId]);
+
+  useEffect(() => { void loadPosts(); }, [loadPosts]);
 
   const visibleCreators = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -75,17 +136,50 @@ export default function CreatorCommunity() {
     const isFollowing = following.includes(creatorId);
     setFollowBusy(creatorId);
     setError("");
-    const result = isFollowing
-      ? await supabase.from("creator_follows").delete().eq("follower_id", userId).eq("followed_id", creatorId)
-      : await supabase.from("creator_follows").insert({ follower_id: userId, followed_id: creatorId });
-    setFollowBusy(null);
-    if (result.error) {
+    try {
+      const result = isFollowing
+        ? await supabase.from("creator_follows").delete().eq("follower_id", userId).eq("followed_id", creatorId)
+        : await supabase.from("creator_follows").insert({ follower_id: userId, followed_id: creatorId });
+      if (result.error) setError("That follow change could not be saved. Please try again.");
+      else setFollowing((current) => isFollowing ? current.filter((id) => id !== creatorId) : [...current, creatorId]);
+    } catch {
       setError("That follow change could not be saved. Please try again.");
-      return;
+    } finally { setFollowBusy(null); }
+  };
+
+  const publishPost = async () => {
+    const body = postDraft.trim();
+    if (!userId || !body || body.length > 1200 || posting) return;
+    setPosting(true);
+    setPostError("");
+    const { error: insertError } = await supabase.from("community_posts").insert({ author_id: userId, body });
+    if (insertError) setPostError("Your post could not be published. Please try again.");
+    else { setPostDraft(""); await loadPosts(); }
+    setPosting(false);
+  };
+
+  const toggleLike = async (post: CommunityPost) => {
+    if (!userId) return;
+    const result = post.likedByMe
+      ? await supabase.from("community_post_likes").delete().eq("post_id", post.id).eq("user_id", userId)
+      : await supabase.from("community_post_likes").insert({ post_id: post.id, user_id: userId });
+    if (result.error) { setPostError("Your like could not be saved. Please try again."); return; }
+    setPosts((current) => current.map((item) => item.id !== post.id ? item : {
+      ...item, likedByMe: !post.likedByMe, likeCount: Math.max(0, item.likeCount + (post.likedByMe ? -1 : 1)),
+    }));
+  };
+
+  const addComment = async (postId: string) => {
+    const body = (commentDrafts[postId] ?? "").trim();
+    if (!userId || !body || body.length > 500 || commentBusy) return;
+    setCommentBusy(postId);
+    const { error: insertError } = await supabase.from("community_comments").insert({ post_id: postId, author_id: userId, body });
+    if (insertError) setPostError("Your comment could not be added. Please try again.");
+    else {
+      setCommentDrafts((current) => ({ ...current, [postId]: "" }));
+      await loadPosts();
     }
-    setFollowing((current) => isFollowing
-      ? current.filter((id) => id !== creatorId)
-      : [...current, creatorId]);
+    setCommentBusy(null);
   };
 
   return (
@@ -94,35 +188,57 @@ export default function CreatorCommunity() {
         <div className="community-hero-copy">
           <div className="overline">PHASE 4 · CREATOR COMMUNITY</div>
           <h1>Find your creative people.</h1>
-          <p>Meet MediaPark creators, explore what they make and build a circle around the things you enjoy.</p>
+          <p>Share what you are making, meet creators and build a circle around the things you enjoy.</p>
           <div className="community-stats"><span><Users size={16} /> {creators.length} creator profiles found</span><span><UserCheck size={16} /> {following.length} following</span></div>
         </div>
         <div className="community-hero-art" aria-hidden="true"><span>🌿</span><b>✦</b><span>🦋</span></div>
       </div>
 
+      <section className="community-composer">
+        <div className="community-section-heading"><div><div className="overline">YOUR CREATIVE SPACE</div><h2>Share an update</h2></div><span>{postDraft.length}/1200</span></div>
+        <textarea value={postDraft} maxLength={1200} onChange={(event) => setPostDraft(event.target.value)} placeholder="What are you creating today?" aria-label="Write a community post" />
+        <div className="community-composer-footer"><span>Text posts are visible to signed-in MediaPark members.</span><button onClick={() => { void publishPost(); }} disabled={!postDraft.trim() || posting}>{posting ? "Publishing…" : <><Send size={15} /> Publish post</>}</button></div>
+        {postError && <p className="community-inline-error" role="alert">{postError}</p>}
+      </section>
+
+      <section className="community-feed-section">
+        <div className="community-section-heading"><div><div className="overline">COMMUNITY FEED</div><h2>Latest from creators</h2></div><button className="community-refresh" onClick={() => { void loadPosts(); }}>Refresh</button></div>
+        {postsLoading ? <div className="community-empty">Loading community posts…</div> : posts.length === 0 ? (
+          <div className="community-empty"><Sparkles size={25} /><b>The community feed is ready for its first post.</b><span>Share a project update to start the conversation.</span></div>
+        ) : <div className="community-post-list">
+          {posts.map((post) => <article className="community-post" key={post.id}>
+            <div className="community-post-author">
+              <div className="community-post-avatar">{post.author?.avatar_url ? <img src={post.author.avatar_url} alt="" /> : <UserRound size={20} />}</div>
+              <div><strong>{displayName(post.author)}</strong><span>{post.author?.username ? "@" + post.author.username + " · " : ""}{new Date(post.created_at).toLocaleString()}</span></div>
+            </div>
+            <p className="community-post-body">{post.body}</p>
+            <div className="community-post-actions"><button className={post.likedByMe ? "liked" : ""} onClick={() => { void toggleLike(post); }} aria-pressed={post.likedByMe}><Heart size={17} /> {post.likeCount} {post.likeCount === 1 ? "like" : "likes"}</button><span><MessageCircle size={17} /> {post.comments.length} comments</span></div>
+            {post.comments.length > 0 && <div className="community-comments">{post.comments.map((comment) => <div className="community-comment" key={comment.id}><strong>{displayName(comment.author)}</strong><span>{comment.body}</span></div>)}</div>}
+            <div className="community-comment-form"><input value={commentDrafts[post.id] ?? ""} maxLength={500} onChange={(event) => setCommentDrafts((current) => ({ ...current, [post.id]: event.target.value }))} placeholder="Write a thoughtful comment…" aria-label="Write a comment" /><button onClick={() => { void addComment(post.id); }} disabled={!(commentDrafts[post.id] ?? "").trim() || commentBusy === post.id}>{commentBusy === post.id ? "Sending…" : "Comment"}</button></div>
+          </article>)}
+        </div>}
+      </section>
+
       <div className="community-toolbar">
         <div><div className="overline">DISCOVER PEOPLE</div><h2>Creators to explore</h2></div>
         <label className="community-search"><Search size={17} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search creators" aria-label="Search creators" /></label>
       </div>
-
       {loading ? <div className="community-empty"><span className="community-loader" /> Finding creators…</div> : error ? <div className="community-empty community-error">{error}</div> : visibleCreators.length === 0 ? (
         <div className="community-empty"><Sparkles size={25} /><b>{creators.length ? "No creators match that search." : "The creator community is getting started."}</b><span>{creators.length ? "Try another name or keyword." : "When members complete their profiles, they can appear here."}</span></div>
-      ) : (
-        <div className="creator-grid">
-          {visibleCreators.map((creator) => {
-            const name = creator.full_name?.trim() || creator.username || "MediaPark creator";
-            const isFollowing = following.includes(creator.id);
-            return <article className="creator-card" key={creator.id}>
-              <div className="creator-card-cover"><span>🌱</span><span>✦</span></div>
-              <div className="creator-card-avatar">{creator.avatar_url ? <img src={creator.avatar_url} alt="" loading="lazy" /> : <UserRound size={27} />}</div>
-              <div className="creator-card-body"><h3>{name}</h3><p className="creator-username">{creator.username ? "@" + creator.username : "MediaPark member"}</p><p className="creator-bio">{creator.bio?.trim() || "Exploring ideas and creating in MediaPark."}</p>
-                <button className={"creator-follow " + (isFollowing ? "is-following" : "")} onClick={() => { void toggleFollow(creator.id); }} disabled={followBusy === creator.id} aria-pressed={isFollowing}>{isFollowing ? <UserCheck size={16} /> : <UserPlus size={16} />}{isFollowing ? "Following" : "Follow creator"}</button>
-              </div>
-            </article>;
-          })}
-        </div>
-      )}
-      <p className="community-footnote">Following is synced to your MediaPark account. Creator profiles are read from the profiles database; private account details are not displayed.</p>
+      ) : <div className="creator-grid">
+        {visibleCreators.map((creator) => {
+          const name = creator.full_name?.trim() || creator.username || "MediaPark creator";
+          const isFollowing = following.includes(creator.id);
+          return <article className="creator-card" key={creator.id}>
+            <div className="creator-card-cover"><span>🌱</span><span>✦</span></div>
+            <div className="creator-card-avatar">{creator.avatar_url ? <img src={creator.avatar_url} alt="" loading="lazy" /> : <UserRound size={27} />}</div>
+            <div className="creator-card-body"><h3>{name}</h3><p className="creator-username">{creator.username ? "@" + creator.username : "MediaPark member"}</p><p className="creator-bio">{creator.bio?.trim() || "Exploring ideas and creating in MediaPark."}</p>
+              <button className={"creator-follow " + (isFollowing ? "is-following" : "")} onClick={() => { void toggleFollow(creator.id); }} disabled={followBusy === creator.id} aria-pressed={isFollowing}>{isFollowing ? <UserCheck size={16} /> : <UserPlus size={16} />}{isFollowing ? "Following" : "Follow creator"}</button>
+            </div>
+          </article>;
+        })}
+      </div>}
+      <p className="community-footnote">Following, posts, likes and comments are synced to your MediaPark account. Creator profiles and community content are visible only to signed-in members.</p>
     </section>
   );
 }
