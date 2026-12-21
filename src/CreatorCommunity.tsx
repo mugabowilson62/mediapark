@@ -43,7 +43,8 @@ export default function CreatorCommunity() {
   const [posting, setPosting] = useState(false);
   const [postError, setPostError] = useState("");
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
-  const [commentBusy, setCommentBusy] = useState<string | null>(null);\n  const [reportBusy, setReportBusy] = useState<string | null>(null);
+  const [commentBusy, setCommentBusy] = useState<string | null>(null);
+  const [reportBusy, setReportBusy] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
