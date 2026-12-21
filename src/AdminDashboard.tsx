@@ -4,6 +4,7 @@ import { supabase } from "./lib/supabase";
 import "./admin-dashboard.css";
 
 type Member = { id:string; email?:string; created_at:string; email_confirmed:boolean; banned_until:string|null; pro_approved:boolean; suspended:boolean; suspension_reason:string|null; exports:{total:number;video:number;audio:number;image:number;other:number} };
+type PaymentRequest = { id: string; created_at: string; sender_name: string; email?: string | null };
 type Report = { id:string; reason:string; details:string|null; created_at:string; target:{type:"post"|"comment";body:string;author_id:string}|null };
 type Overview = { members:Member[]; reports:Report[]; payment_requests:PaymentRequest[] };
 

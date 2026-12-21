@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Download, ImagePlus, RotateCcw, RotateCw, FlipHorizontal, SlidersHorizontal, Sparkles, X, Crop, Eraser } from "lucide-react";
 import "./imagelab.css";
 import ExportPaywall from "./ExportPaywall";
-import { checkExportAccess, recordSuccessfulExport } from "./lib/exportAccess";
+import { recordSuccessfulExport } from "./lib/exportAccess";
 
 type Adjustments = { brightness:number; contrast:number; saturation:number; warmth:number; blur:number };
 type Ratio = "original" | "free" | "square" | "portrait" | "landscape";
@@ -31,7 +31,8 @@ export default function ImageLab(){
   if(adjust.warmth!==0){ctx.globalCompositeOperation="soft-light";ctx.fillStyle=adjust.warmth>0?`rgba(255,150,65,${adjust.warmth/180})`:`rgba(70,145,255,${-adjust.warmth/180})`;ctx.fillRect(-canvas.width,-canvas.height,canvas.width*2,canvas.height*2);ctx.globalCompositeOperation="source-over"}
   if(removeBg){const image=ctx.getImageData(0,0,canvas.width,canvas.height),d=image.data;const r=d[0],g=d[1],b=d[2],limit=tolerance*4.4;for(let i=0;i<d.length;i+=4){const dist=Math.sqrt((d[i]-r)**2+(d[i+1]-g)**2+(d[i+2]-b)**2);if(dist<limit)d[i+3]=0;else if(dist<limit+24)d[i+3]=Math.round(d[i+3]*(dist-limit)/24)}ctx.putImageData(image,0,0)}
   const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Export failed")),"image/png"));
-  const recorded=await recordSuccessfulExport("image");if(!recorded.allowed){setPaywallOpen(true);return;}\n  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(file.name.replace(/\.[^.]+$/,"")||"mediapark-image")+"-edited.png";a.click();URL.revokeObjectURL(a.href)
+  const recorded=await recordSuccessfulExport("image");if(!recorded.allowed){setPaywallOpen(true);return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(file.name.replace(/\.[^.]+$/,"")||"mediapark-image")+"-edited.png";a.click();URL.revokeObjectURL(a.href)
  }catch(e){alert(e instanceof Error?e.message:"Could not export image")}finally{setBusy(false)}};
  return <section className="image-lab">
   <header className="il-header"><div><div className="il-kicker"><Sparkles size={14}/> MEDIAPARK CREATIVE TOOLS</div><h1>Image <span>Lab</span></h1><p>Professional editing tools, right in your browser.</p></div><div className="il-header-actions"><button className="il-quiet" onClick={reset} disabled={!url}><RotateCcw size={16}/> Reset</button><button className="il-export" onClick={()=>void exportImage()} disabled={!url||busy}><Download size={16}/>{busy?"Preparing…":"Export PNG"}</button></div></header>
