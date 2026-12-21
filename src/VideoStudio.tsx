@@ -566,6 +566,18 @@ export default function VideoStudio() {
 
   const pickFiles = (addToTimeline: boolean) => {
     addAfterPick.current = addToTimeline;
+
+    // Android may suspend or recreate an installed PWA while the system
+    // document picker is open. Flush the current edit before handing control
+    // to the picker so the editor can restore the latest project on return.
+    if (ready) {
+      void saveProject({ project: projectRef.current, aspect, name: projectName })
+        .then(() => setSaveState("saved"))
+        .catch(() => setSaveState("error"));
+    }
+
+    // Keep this synchronous in the click gesture: Android Chrome can block
+    // file pickers opened after an awaited operation.
     fileRef.current?.click();
   };
   const onPicked = (event: ChangeEvent<HTMLInputElement>) => {
