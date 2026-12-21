@@ -84,6 +84,7 @@ async function generateTrack(bpm:number, keyName:string, genre:string, mood:stri
 }
 
 export default function AIMusicStudio() {
+  const [workspace,setWorkspace]=useState<"create"|"beats"|"lyrics"|"studio">("create");
   const [title,setTitle]=useState("New music idea");
   const [brief,setBrief]=useState("");
   const [genre,setGenre]=useState("Afrobeats");
@@ -99,13 +100,20 @@ export default function AIMusicStudio() {
   const [audioUrl,setAudioUrl]=useState("");
   const [error,setError]=useState("");
   const summary=useMemo(()=>[genre,mood,tempo+" BPM",key,bars+" bars"].join(" · "),[genre,mood,tempo,key,bars]);
-  const build=async()=>{setBusy(true);setError("");try{const blob=await generateTrack(tempo,key,genre,mood,bars,swing,complexity,seed);if(audioUrl)URL.revokeObjectURL(audioUrl);setAudioUrl(URL.createObjectURL(blob));}catch(e){setError(e instanceof Error?e.message:"The local generator could not render this track in this browser.");}finally{setBusy(false);}};
+  const build=async(nextSeed=seed)=>{setBusy(true);setError("");try{const briefSeed=[...brief].reduce((sum,char)=>((sum*31)+char.charCodeAt(0))>>>0,0);const blob=await generateTrack(tempo,key,genre,mood,bars,swing,complexity,nextSeed+briefSeed);if(audioUrl)URL.revokeObjectURL(audioUrl);setAudioUrl(URL.createObjectURL(blob));}catch(e){setError(e instanceof Error?e.message:"The local generator could not render this track in this browser.");}finally{setBusy(false);}};
   return <div className="aim-studio">
     <header className="aim-header">
       <div className="aim-brand"><span><AudioLines size={21}/></span><div><b>AI Music Studio</b><small>Songwriting · Recording · Mixing</small></div></div>
       <div className="aim-project-name"><label htmlFor="aim-title">PROJECT</label><input id="aim-title" value={title} onChange={e=>setTitle(e.target.value)} aria-label="Project title"/></div>
       <div className="aim-header-meta"><span className="aim-live-dot"/> Local engine ready <span className="aim-header-divider"/> <span>Runs in your browser</span></div>
     </header>
+    <nav className="aim-workspace-nav" aria-label="Music workspace">
+      <button type="button" className={workspace==="create"?"active":""} aria-current={workspace==="create"?"page":undefined} onClick={()=>setWorkspace("create")}><Sparkles size={15}/> Create</button>
+      <button type="button" className={workspace==="beats"?"active":""} aria-current={workspace==="beats"?"page":undefined} onClick={()=>setWorkspace("beats")}><Drum size={15}/> Beat maker</button>
+      <button type="button" className={workspace==="lyrics"?"active":""} aria-current={workspace==="lyrics"?"page":undefined} onClick={()=>setWorkspace("lyrics")}><Mic2 size={15}/> Lyrics</button>
+      <button type="button" className={workspace==="studio"?"active":""} aria-current={workspace==="studio"?"page":undefined} onClick={()=>setWorkspace("studio")}><AudioLines size={15}/> Multitrack studio</button>
+    </nav>
+    {workspace==="create" && <>
     <section className="aim-idea-panel">
       <div className="aim-idea-intro"><div className="aim-kicker"><Sparkles size={14}/> CREATIVE STARTER</div><h1>Shape your next sound.</h1><p>Build an original instrumental sketch locally, then continue arranging and mixing it below.</p></div>
       <div className="aim-brief">
@@ -125,25 +133,19 @@ export default function AIMusicStudio() {
       {prepared && <div className="aim-prepared" role="status"><Sparkles size={15}/><span><b>Creative brief ready</b> {summary}. Use this direction while building your track below.</span></div>}
       <div className="aim-instrument-row"><span>BUILD WITH</span>{instruments.map(({name,icon:Icon})=><span className="aim-instrument" key={name}><Icon size={14}/>{name}</span>)}<span className="aim-hint"><CircleHelp size={13}/> Generated instrumental can be imported into the multitrack editor</span></div>
       <div style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap",marginTop:16}}>
-        <button onClick={()=>{setSeed(v=>v+1);void build()}} disabled={busy} className="aim-generate-button"><Sparkles size={16}/>{busy?"Building track…":"Generate instrumental"}</button>
+        <button onClick={()=>{const nextSeed=seed+1;setSeed(nextSeed);void build(nextSeed)}} disabled={busy} className="aim-generate-button"><Sparkles size={16}/>{busy?"Building track…":"Generate instrumental"}</button>
         {audioUrl&&<><audio controls src={audioUrl} style={{maxWidth:"100%",height:38}}/><a href={audioUrl} download={(title.trim()||"mediapark-track")+".wav"} className="aim-generate-button"><Download size={15}/> Download WAV</a></>}
         {error&&<span role="alert">{error}</span>}
       </div>
       <p className="aim-hint" style={{marginTop:8}}>The local engine creates 8, 16 or 32-bar instrumental arrangements with genre-aware grooves, chord progressions, bass, melodic phrases, swing and variation. It does not use a cloud AI model or generate vocals.</p>
     </section>
-    <section className="aim-idea-panel" aria-label="External AI song generator" style={{marginTop:18}}>
-      <div className="aim-kicker"><Sparkles size={14}/> FULL AI SONGS & VOCALS</div>
-      <h2 style={{margin:"8px 0"}}>Create a complete song with AI</h2>
-      <p>Want singing and full-length songs? Open MusicGPT, describe your song or add lyrics, generate it there, then download the audio and import it into the multitrack workspace below.</p>
-      <a className="aim-generate-button" href="https://musicgpt.com/" target="_blank" rel="noreferrer" style={{display:"inline-flex",alignItems:"center",gap:8,textDecoration:"none",marginTop:10}}>
-        <Sparkles size={16}/> Open MusicGPT
-      </a>
-      <p className="aim-hint" style={{marginTop:10}}>MusicGPT is an external service. Its free testing allowance and paid usage limits are set by MusicGPT; MediaPark does not send your data or API key to it.</p>
-    </section>
-    <BeatMaker />
-    <LyricGenerator />
+    </>}
+    {workspace==="beats" && <BeatMaker />}
+    {workspace==="lyrics" && <LyricGenerator />}
+    {workspace==="studio" && <>
     <div className="aim-workspace-heading"><div><span className="aim-kicker"><Music2 size={14}/> MULTITRACK WORKSPACE</span><h2>Arrange and mix</h2></div><span className="aim-workspace-note"><span className="aim-live-dot"/> Audio engine ready</span></div>
     <div className="aim-daw"><AudioStudio/></div>
+    </>}
     <footer className="aim-footer"><span><Sparkles size={14}/> Built-in music sketch generator</span><span>Preview your instrumental, download the WAV, then import it into the multitrack workspace.</span></footer>
   </div>;
 }

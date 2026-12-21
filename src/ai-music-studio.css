@@ -159,3 +159,13 @@
   .aim-idea-panel{margin-left:6px;margin-right:6px;padding:11px}
   .aim-idea-intro h1{font-size:23px}
 }
+
+
+/* Phase 3: focused, BandLab-inspired workspace navigation. */
+.aim-workspace-nav{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:6px;padding:9px clamp(10px,2vw,22px);background:rgba(14,13,21,.96);border-bottom:1px solid rgba(205,195,255,.12);backdrop-filter:blur(16px);overflow-x:auto;scrollbar-width:thin}
+.aim-workspace-nav button{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;min-height:39px;padding:8px 14px;border:1px solid transparent;border-radius:10px;background:transparent;color:#aaa5ba;font:700 11px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.aim-workspace-nav button:hover{background:rgba(255,255,255,.055);color:#f7f5ff}
+.aim-workspace-nav button.active{border-color:rgba(177,148,255,.3);background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(91,53,181,.16));color:#e9e1ff;box-shadow:inset 0 0 0 1px rgba(177,148,255,.06)}
+.aim-workspace-nav button:focus-visible{outline:2px solid #b9a2ff;outline-offset:2px}
+.aim-studio>.bm-panel,.aim-studio>.lyric-panel{margin-top:16px}
+@media(max-width:520px){.aim-workspace-nav{gap:4px;padding:8px}.aim-workspace-nav button{min-height:42px;padding:9px 11px;font-size:10px}.aim-workspace-nav button svg{width:14px;height:14px}}
