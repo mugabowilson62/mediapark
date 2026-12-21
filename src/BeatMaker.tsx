@@ -87,7 +87,7 @@ export default function BeatMaker() {
     gain.gain.setValueAtTime(0.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.18,ctx.currentTime+0.015);gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.45);
     osc.connect(gain).connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+0.46);
   };
-  const download=()=>{
+  const download=async()=>{\n    try{const access=await checkExportAccess();if(!access.allowed){setPaywallOpen(true);return;}const recorded=await recordSuccessfulExport("audio");if(!recorded.allowed){setPaywallOpen(true);return;}
     const data={name:"MediaPark beat",bpm,steps:16,lanes:lanes.map((lane,i)=>({name:lane.name,steps:pattern[i]}))};
     const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
     const a=document.createElement("a");a.href=url;a.download="mediapark-beat-pattern.json";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
