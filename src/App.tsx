@@ -356,7 +356,7 @@ function App() {
 
           {activeNav === "Admin" ? (
             session?.user.app_metadata?.role === "admin" ? <Suspense fallback={<div className="auth-loading">Opening private admin dashboard…</div>}><AdminDashboard /></Suspense> : <div className="auth-loading">Admin access required.</div>
-          ) : {activeNav === "Profile" ? (
+          ) : activeNav === "Profile" ? (
             <Suspense fallback={<div className="auth-loading">Opening your profile…</div>}><ProfilePage /></Suspense>
           ) : activeNav === "Community" ? (
             <Suspense fallback={<div className="auth-loading">Opening the creator community…</div>}><CreatorCommunity /></Suspense>
