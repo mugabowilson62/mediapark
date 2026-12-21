@@ -377,3 +377,128 @@
 .vs-color-panel .vs-field { margin: 0; }
 
 .vs-color-subhead{padding-top:7px;border-top:1px solid rgba(113,220,145,.18);color:#a9dfb7;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+
+
+/* ------------------------------------------------------------------
+   MediaPark compact landscape workspace — small Android phones
+   Keeps the editor inside the viewport when the device is landscape.
+   ------------------------------------------------------------------ */
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1100px) {
+  html, body, #root { min-height: 100%; }
+  .app-shell.studio-active {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+  .main-area.studio-mode {
+    height: 100dvh !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .studio-mode .topbar {
+    flex: 0 0 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    padding: 0 8px !important;
+  }
+  .studio-mode .page-content.studio-page {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 5px 7px 7px !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .studio-page > .vs {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100% !important;
+    gap: 5px !important;
+    display: grid !important;
+    grid-template-rows: 34px minmax(0, 1fr) minmax(112px, 34%) !important;
+    overflow: hidden !important;
+    font-size: 10px !important;
+  }
+  .vs-head {
+    min-height: 0 !important;
+    height: 34px !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+  .vs-head-icon { width: 27px !important; height: 27px !important; border-radius: 7px !important; }
+  .vs-name { max-width: 180px !important; font-size: 12px !important; }
+  .vs-status, .vs-save { display: none !important; }
+  .vs-secondary, .vs-export { height: 28px !important; padding: 0 9px !important; font-size: 10px !important; }
+  .vs-main {
+    min-height: 0 !important;
+    height: auto !important;
+    display: grid !important;
+    grid-template-columns: minmax(135px, 23%) minmax(0, 1fr) minmax(145px, 25%) !important;
+    gap: 5px !important;
+    overflow: hidden !important;
+  }
+  .vs-panel {
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    border-radius: 9px !important;
+    overflow: hidden !important;
+  }
+  .vs-panel-head { min-height: 30px !important; height: 30px !important; padding: 3px 6px !important; }
+  .vs-tabs { gap: 2px !important; }
+  .vs-tabs button { padding: 4px 6px !important; font-size: 9px !important; }
+  .vs-bin { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 5px !important; padding: 6px !important; overflow-y: auto !important; }
+  .vs-tile-thumb { min-height: 42px !important; aspect-ratio: 16 / 9 !important; border-radius: 5px !important; }
+  .vs-tile-name { font-size: 9px !important; }
+  .vs-panel-foot { display: none !important; }
+  .vs-bin-empty { padding: 5px !important; }
+  .vs-dropzone { padding: 7px !important; gap: 4px !important; }
+  .vs-dropzone b { font-size: 10px !important; }
+  .vs-dropzone span { font-size: 8px !important; }
+  .vs-preview { padding: 5px !important; display: flex !important; flex-direction: column !important; }
+  .vs-stage { min-height: 0 !important; flex: 1 1 auto !important; }
+  .vs-frame { max-height: 100% !important; }
+  .vs-inspector { overflow-y: auto !important; }
+  .vs-inspector .vs-fields { padding: 7px !important; gap: 7px !important; }
+  .vs-inspector .vs-field { gap: 3px !important; font-size: 9px !important; }
+  .vs-inspector input[type="range"] { height: 13px !important; }
+  .vs-bottom {
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: hidden !important;
+    border-radius: 9px !important;
+  }
+  .vs-toolbar { min-height: 27px !important; height: 27px !important; padding: 2px 5px !important; gap: 2px !important; overflow-x: auto !important; }
+  .vs-tool { min-width: 34px !important; padding: 2px 4px !important; gap: 1px !important; }
+  .vs-tool svg { width: 13px !important; height: 13px !important; }
+  .vs-tool span { font-size: 7px !important; }
+  .vs-tl-scroll { min-height: 0 !important; max-height: none !important; height: calc(100% - 27px) !important; overflow: auto !important; }
+  .vs-track-label { min-width: 78px !important; width: 78px !important; }
+  .vs-track { height: 31px !important; min-height: 31px !important; }
+  .vs-ruler { height: 20px !important; min-height: 20px !important; }
+  .vs-clip { min-height: 25px !important; }
+  .vs-dialog-scrim { padding: 5px !important; }
+  .vs-dialog { max-height: calc(100dvh - 10px) !important; overflow: auto !important; }
+}
+
+/* Very short landscape screens: preserve the three-panel layout and give
+   the preview the most room while keeping the timeline reachable. */
+@media (orientation: landscape) and (max-height: 420px) and (max-width: 900px) {
+  .studio-mode .topbar { flex-basis: 28px !important; height: 28px !important; min-height: 28px !important; }
+  .studio-page > .vs { grid-template-rows: 29px minmax(0, 1fr) minmax(96px, 32%) !important; }
+  .vs-head { height: 29px !important; }
+  .vs-head-icon { width: 23px !important; height: 23px !important; }
+  .vs-secondary { display: none !important; }
+  .vs-main { grid-template-columns: minmax(112px, 21%) minmax(0, 1fr) minmax(118px, 23%) !important; }
+  .vs-panel-head { height: 25px !important; min-height: 25px !important; }
+  .vs-tile-thumb { min-height: 34px !important; }
+  .vs-tl-scroll { height: calc(100% - 23px) !important; }
+  .vs-toolbar { height: 23px !important; min-height: 23px !important; }
+}
