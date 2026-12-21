@@ -34,7 +34,8 @@ export default function LyricGenerator(){
  const [topic,setTopic]=useState("friendship, dreams and staying hopeful");
  const [style,setStyle]=useState("Afrobeats"),[mood,setMood]=useState("Hopeful"),[language,setLanguage]=useState("English");
  const [seed,setSeed]=useState(0),[lyrics,setLyrics]=useState("");
- const [status,setStatus]=useState("");\n const [paywallOpen,setPaywallOpen]=useState(false);
+ const [status,setStatus]=useState("");
+ const [paywallOpen,setPaywallOpen]=useState(false);
  const generate=()=>{setLyrics(compose(topic,style,mood,language,seed));setSeed(v=>v+1);setStatus("Fresh lyric draft created. Edit any line to make it your own.");};
  const copy=async()=>{try{await navigator.clipboard.writeText(lyrics);setStatus("Lyrics copied.");}catch{setStatus("Copy is unavailable in this browser. Select the lyrics and copy them.");}};
  const download=async()=>{try{const access=await checkExportAccess();if(!access.allowed){setPaywallOpen(true);return;}const recorded=await recordSuccessfulExport("other");if(!recorded.allowed){setPaywallOpen(true);return;}const url=URL.createObjectURL(new Blob([lyrics],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="mediapark-lyrics.txt";a.click();URL.revokeObjectURL(url);}catch(e){setStatus(e instanceof Error?e.message:"Export failed.");}};
