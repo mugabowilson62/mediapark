@@ -11,6 +11,7 @@ const AIMusicStudio = lazy(() => import("./AIMusicStudio"));
 const ProfilePage = lazy(() => import("./ProfilePage"));
 const CreatorCommunity = lazy(() => import("./CreatorCommunity"));
 import AuthScreen from "./AuthScreen";
+import AdminGate from "./AdminGate";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
 import "./home-hero.css";
@@ -73,6 +74,7 @@ type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Pro
 function App() {
   const { session, loading: authLoading, signOut } = useAuth();
   const [startupComplete, setStartupComplete] = useState(false);
+  const [adminRoute, setAdminRoute] = useState(() => window.location.hash === "#admin");
   const [activeNav, setActiveNav] = useState("Home");
   const [expandedGroups, setExpandedGroups] = useState<string[]>(["EXPLORE"]);
   const [search, setSearch] = useState("");
@@ -217,6 +219,9 @@ function App() {
   );
 
   if (authLoading) return <div className="auth-loading">Preparing your MediaPark workspace…</div>;
+
+  // Keep the admin route completely separate from the public workspace.
+  if (adminRoute) return <AdminGate />;
 
   if (!session && pendingFeature) return <AuthScreen onCancel={() => setPendingFeature(null)} />;
 
