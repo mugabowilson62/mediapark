@@ -169,3 +169,5 @@
 .aim-workspace-nav button:focus-visible{outline:2px solid #b9a2ff;outline-offset:2px}
 .aim-studio>.bm-panel,.aim-studio>.lyric-panel{margin-top:16px}
 @media(max-width:520px){.aim-workspace-nav{gap:4px;padding:8px}.aim-workspace-nav button{min-height:42px;padding:9px 11px;font-size:10px}.aim-workspace-nav button svg{width:14px;height:14px}}
+
+.aim-paywall-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:16px;background:rgba(2,12,8,.8);backdrop-filter:blur(12px)}.aim-paywall-card{position:relative;width:min(100%,560px);max-height:90vh;overflow:auto;border:1px solid rgba(142,230,167,.24);border-radius:20px;background:#10251a;box-shadow:0 24px 80px rgba(0,0,0,.45)}.aim-paywall-close{position:absolute;top:10px;right:12px;z-index:1;border:0;background:transparent;color:#d7e8dc;font-size:24px;cursor:pointer}
