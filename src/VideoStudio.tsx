@@ -385,7 +385,8 @@ export default function VideoStudio() {
 
   const enrich = async (item: Media) => {
     const patch: Partial<Media> = {};
-    const constrainedDevice = window.matchMedia("(max-width: 720px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
+    // Treat unknown device-memory reports as constrained: many Android browsers omit it.
+    const constrainedDevice = window.matchMedia("(max-width: 720px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 2) <= 2;
     if (constrainedDevice) return;
     if (item.kind === "video") {
       const built = await buildStrip(item);
@@ -534,23 +535,33 @@ export default function VideoStudio() {
     setImporting((n) => n + files.length);
     const added: Media[] = [];
     const rejected: string[] = [];
-    for (const file of files) {
-      const item = await readMedia(file);
-      if (item) added.push(item); else rejected.push(file.name);
-    }
-    setImporting((n) => n - files.length);
-    if (added.length > 0) {
-      setMedia((previous) => [...previous, ...added]);
-      mediaRef.current = [...mediaRef.current, ...added];
-      setPanelTab("media");
-      for (const item of added) {
-        saveMedia(item).catch(() => { setSaveState("error"); flash("Cloud backup failed. Check your connection and the 50 MB per-file limit."); });
-        void enrich(item);
+    try {
+      // Read one file at a time. This avoids concurrent metadata decoders competing
+      // for memory on phones when users select several gallery items.
+      for (const file of files) {
+        try {
+          const item = await readMedia(file);
+          if (item) added.push(item); else rejected.push(file.name);
+        } catch {
+          rejected.push(file.name);
+        }
       }
-      if (opts.add) placeMedia(added, { start: opts.start, trackId: opts.trackId });
-      else flash("Imported " + added.length + (added.length === 1 ? " file." : " files.") + " Click or drag them onto the timeline.");
+      if (added.length > 0) {
+        setMedia((previous) => [...previous, ...added]);
+        mediaRef.current = [...mediaRef.current, ...added];
+        setPanelTab("media");
+        for (const item of added) {
+          void saveMedia(item).catch(() => { setSaveState("error"); flash("Cloud backup failed. Check your connection and the 50 MB per-file limit."); });
+          // Thumbnail/waveform work is deferred and disabled on constrained devices.
+          void enrich(item).catch(() => undefined);
+        }
+        if (opts.add) placeMedia(added, { start: opts.start, trackId: opts.trackId });
+        else flash("Imported " + added.length + (added.length === 1 ? " file." : " files.") + " Click or drag them onto the timeline.");
+      }
+      if (rejected.length > 0) flash("Couldn't read " + rejected.slice(0, 2).join(", ") + (rejected.length > 2 ? " and more" : "") + ". Try MP4, WebM, MP3, WAV, JPG or PNG.");
+    } finally {
+      setImporting((n) => Math.max(0, n - files.length));
     }
-    if (rejected.length > 0) flash("Couldn't read " + rejected.slice(0, 2).join(", ") + (rejected.length > 2 ? " and more" : "") + ". Try MP4, WebM, MP3, WAV, JPG or PNG.");
   };
 
   const pickFiles = (addToTimeline: boolean) => {
