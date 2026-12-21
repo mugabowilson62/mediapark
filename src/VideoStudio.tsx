@@ -34,6 +34,7 @@ const SNAP_PX = 8;
 const MEDIA_MIME = "application/x-mediapark-media";
 const SPEEDS = [0.25, 0.5, 1, 1.5, 2, 4];
 const TEXT_COLORS = ["#ffffff", "#b8e99b", "#ffd27a", "#ff9a7a", "#8fd3ff", "#111111"];
+const VIDEO_RECOVERY_KEY = "mediapark-video-project-recovery-v1";
 
 type Drag = { mode: "move" | "left" | "right"; id: string; x0: number; y0: number; orig: Clip; moved: boolean };
 type DropHint = { trackId: string; start: number; duration: number };
@@ -407,15 +408,21 @@ export default function VideoStudio() {
     (async () => {
       const data = await loadAll();
       if (cancelled) return;
-      if (data) {
-        const items: Media[] = data.media.map((m) => ({ ...m, url: URL.createObjectURL(m.blob) }));
+      let recovery: { project: Project; aspect: Aspect; name: string } | null = null;
+      try {
+        const raw = window.localStorage.getItem(VIDEO_RECOVERY_KEY);
+        if (raw) recovery = JSON.parse(raw) as typeof recovery;
+      } catch { /* Ignore an incomplete recovery snapshot. */ }
+      if (data || recovery) {
+        const items: Media[] = (data?.media ?? []).map((m) => ({ ...m, url: URL.createObjectURL(m.blob) }));
         setMedia(items);
-        if (data.project) {
+        const saved = recovery ?? (data?.project ?? null);
+        if (saved) {
           const known = new Set(items.map((m) => m.id));
-          const clips = data.project.project.clips.filter((c) => !c.mediaId || known.has(c.mediaId));
-          setProject({ tracks: data.project.project.tracks, clips });
-          setAspect(data.project.aspect);
-          setProjectName(data.project.name);
+          const clips = saved.project.clips.filter((c) => !c.mediaId || known.has(c.mediaId));
+          setProject({ tracks: saved.project.tracks, clips });
+          setAspect(saved.aspect);
+          setProjectName(saved.name);
           if (clips.length > 0) setStatus("Welcome back. Your last project was restored.");
         }
         items.filter((m) => (m.kind === "video" && (m.frames ?? 1) < 2) || (m.kind !== "image" && !m.peaks)).forEach((m) => void enrich(m));
@@ -430,8 +437,10 @@ export default function VideoStudio() {
   useEffect(() => {
     if (!ready) return;
     setSaveState("saving");
+    const snapshot = { project, aspect, name: projectName };
+    try { window.localStorage.setItem(VIDEO_RECOVERY_KEY, JSON.stringify(snapshot)); } catch { /* IndexedDB remains the primary store. */ }
     const id = window.setTimeout(() => {
-      saveProject({ project, aspect, name: projectName }).then(() => setSaveState("saved")).catch(() => setSaveState("error"));
+      saveProject(snapshot).then(() => setSaveState("saved")).catch(() => setSaveState("error"));
     }, 700);
     return () => window.clearTimeout(id);
   }, [project, aspect, projectName, ready]);
@@ -566,6 +575,18 @@ export default function VideoStudio() {
 
   const pickFiles = (addToTimeline: boolean) => {
     addAfterPick.current = addToTimeline;
+
+    // Android may suspend or recreate an installed PWA while the system
+    // document picker is open. Flush the current edit before handing control
+    // to the picker so the editor can restore the latest project on return.
+    if (ready) {
+      const snapshot = { project: projectRef.current, aspect, name: projectName };
+      try { window.localStorage.setItem(VIDEO_RECOVERY_KEY, JSON.stringify(snapshot)); } catch { /* Best-effort synchronous recovery. */ }
+      void saveProject(snapshot).then(() => setSaveState("saved")).catch(() => setSaveState("error"));
+    }
+
+    // Keep this synchronous in the click gesture: Android Chrome can block
+    // file pickers opened after an awaited operation.
     fileRef.current?.click();
   };
   const onPicked = (event: ChangeEvent<HTMLInputElement>) => {

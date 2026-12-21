@@ -22,6 +22,8 @@ import {
 import { detectAac, encodeAac, encodeMp3, encodeWav, type AudioFormat } from "./audio/encoders";
 import { clearAudio, deleteFile, loadAudio, saveAudioProject, saveFile } from "./audio/storage";
 
+const AUDIO_RECOVERY_KEY = "mediapark-audio-project-recovery-v1";
+
 /* ------------------------------------------------------------------ */
 /* Constants and helpers                                               */
 /* ------------------------------------------------------------------ */
@@ -360,10 +362,16 @@ export default function AudioStudio() {
     (async () => {
       const data = await loadAudio();
       if (cancelled) return;
-      if (data?.project) {
-        const used = new Set(data.project.project.clips.map((c) => c.sourceId));
+      let recovery: { project: AProject; meta: Meta; name: string } | null = null;
+      try {
+        const raw = window.localStorage.getItem(AUDIO_RECOVERY_KEY);
+        if (raw) recovery = JSON.parse(raw) as typeof recovery;
+      } catch { /* Ignore an incomplete recovery snapshot. */ }
+      const saved = recovery ?? data?.project ?? null;
+      if (saved) {
+        const used = new Set(saved.project.clips.map((c) => c.sourceId));
         const loaded: Source[] = [];
-        for (const file of data.files) {
+        for (const file of data?.files ?? []) {
           if (!used.has(file.id)) { void deleteFile(file.id).catch(() => undefined); continue; }
           try {
             const buffer = await decodeBlob(file.blob);
@@ -373,10 +381,10 @@ export default function AudioStudio() {
         if (cancelled) return;
         const known = new Set(loaded.map((s) => s.id));
         setSources(loaded);
-        setProject({ tracks: data.project.project.tracks, clips: data.project.project.clips.filter((c) => known.has(c.sourceId)) });
-        setMeta(data.project.meta);
-        setName(data.project.name);
-        if (data.project.project.clips.length) setStatus("Welcome back. Your last session was restored.");
+        setProject({ tracks: saved.project.tracks, clips: saved.project.clips.filter((c) => known.has(c.sourceId)) });
+        setMeta(saved.meta);
+        setName(saved.name);
+        if (saved.project.clips.length) setStatus("Welcome back. Your last session was restored.");
       }
       setReady(true);
     })();
@@ -386,8 +394,10 @@ export default function AudioStudio() {
   useEffect(() => {
     if (!ready) return;
     setSaveState("saving");
+    const snapshot = { project, meta, name };
+    try { window.localStorage.setItem(AUDIO_RECOVERY_KEY, JSON.stringify(snapshot)); } catch { /* IndexedDB remains the primary store. */ }
     const id = window.setTimeout(() => {
-      saveAudioProject({ project, meta, name }).then(() => setSaveState("saved")).catch(() => setSaveState("error"));
+      saveAudioProject(snapshot).then(() => setSaveState("saved")).catch(() => setSaveState("error"));
     }, 700);
     return () => window.clearTimeout(id);
   }, [project, meta, name, ready]);
@@ -534,6 +544,16 @@ export default function AudioStudio() {
   }, []);
 
   /* ---- sources, import, recording ---- */
+
+  const pickFiles = () => {
+    if (ready) {
+      const snapshot = { project: projectRef.current, meta, name };
+      try { window.localStorage.setItem(AUDIO_RECOVERY_KEY, JSON.stringify(snapshot)); } catch { /* Best-effort synchronous recovery. */ }
+      void saveAudioProject(snapshot).then(() => setSaveState("saved")).catch(() => setSaveState("error"));
+    }
+    // Keep the picker click in the original tap gesture for Android Chrome.
+    fileRef.current?.click();
+  };
 
   const addSourceFromBlob = async (blob: Blob, label: string): Promise<Source | null> => {
     try {
@@ -1106,7 +1126,7 @@ export default function AudioStudio() {
                       <b>Start your mix</b>
                       <span>Import audio to the selected track, or record a voiceover. You can also drag audio files onto a track.</span>
                       <div className="as-welcome-actions">
-                        <button className="vs-cta" onClick={() => fileRef.current?.click()}><Upload size={16} /> Import audio</button>
+                        <button className="vs-cta" onClick={pickFiles}><Upload size={16} /> Import audio</button>
                         <button className="vs-secondary" onClick={() => void startRecording()}><Mic size={15} /> Record voiceover</button>
                       </div>
                     </div>
