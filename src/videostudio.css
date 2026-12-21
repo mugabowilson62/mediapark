@@ -519,7 +519,10 @@
 }
 
 /* Final viewport guardrails for short landscape Android displays. */
+/* Ensure the viewport row sizing is active: the base editor is flex-based. */
 @media (orientation: landscape) and (max-height: 600px) and (max-width: 1100px) {
+  .studio-page > .vs { display: grid !important; grid-template-rows: 34px minmax(0, 1fr) minmax(112px, 34%) !important; }
+
   .studio-mode .studio-mobile-nav { display: none !important; }
   .app-shell.studio-active,
   .main-area.studio-mode { height: 100dvh !important; max-height: 100dvh !important; }
