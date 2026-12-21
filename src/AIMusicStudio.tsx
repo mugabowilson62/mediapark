@@ -100,7 +100,7 @@ export default function AIMusicStudio() {
   const [audioUrl,setAudioUrl]=useState("");
   const [error,setError]=useState("");
   const summary=useMemo(()=>[genre,mood,tempo+" BPM",key,bars+" bars"].join(" · "),[genre,mood,tempo,key,bars]);
-  const build=async()=>{setBusy(true);setError("");try{const blob=await generateTrack(tempo,key,genre,mood,bars,swing,complexity,seed);if(audioUrl)URL.revokeObjectURL(audioUrl);setAudioUrl(URL.createObjectURL(blob));}catch(e){setError(e instanceof Error?e.message:"The local generator could not render this track in this browser.");}finally{setBusy(false);}};
+  const build=async(nextSeed=seed)=>{setBusy(true);setError("");try{const briefSeed=[...brief].reduce((sum,char)=>((sum*31)+char.charCodeAt(0))>>>0,0);const blob=await generateTrack(tempo,key,genre,mood,bars,swing,complexity,nextSeed+briefSeed);if(audioUrl)URL.revokeObjectURL(audioUrl);setAudioUrl(URL.createObjectURL(blob));}catch(e){setError(e instanceof Error?e.message:"The local generator could not render this track in this browser.");}finally{setBusy(false);}};
   return <div className="aim-studio">
     <header className="aim-header">
       <div className="aim-brand"><span><AudioLines size={21}/></span><div><b>AI Music Studio</b><small>Songwriting · Recording · Mixing</small></div></div>
@@ -133,7 +133,7 @@ export default function AIMusicStudio() {
       {prepared && <div className="aim-prepared" role="status"><Sparkles size={15}/><span><b>Creative brief ready</b> {summary}. Use this direction while building your track below.</span></div>}
       <div className="aim-instrument-row"><span>BUILD WITH</span>{instruments.map(({name,icon:Icon})=><span className="aim-instrument" key={name}><Icon size={14}/>{name}</span>)}<span className="aim-hint"><CircleHelp size={13}/> Generated instrumental can be imported into the multitrack editor</span></div>
       <div style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap",marginTop:16}}>
-        <button onClick={()=>{setSeed(v=>v+1);void build()}} disabled={busy} className="aim-generate-button"><Sparkles size={16}/>{busy?"Building track…":"Generate instrumental"}</button>
+        <button onClick={()=>{const nextSeed=seed+1;setSeed(nextSeed);void build(nextSeed)}} disabled={busy} className="aim-generate-button"><Sparkles size={16}/>{busy?"Building track…":"Generate instrumental"}</button>
         {audioUrl&&<><audio controls src={audioUrl} style={{maxWidth:"100%",height:38}}/><a href={audioUrl} download={(title.trim()||"mediapark-track")+".wav"} className="aim-generate-button"><Download size={15}/> Download WAV</a></>}
         {error&&<span role="alert">{error}</span>}
       </div>
