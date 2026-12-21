@@ -5,7 +5,7 @@ import "./admin-dashboard.css";
 
 type Member = { id:string; email?:string; created_at:string; email_confirmed:boolean; banned_until:string|null; pro_approved:boolean; suspended:boolean; suspension_reason:string|null; exports:{total:number;video:number;audio:number;image:number;other:number} };
 type Report = { id:string; reason:string; details:string|null; created_at:string; target:{type:"post"|"comment";body:string;author_id:string}|null };
-type Overview = { members:Member[]; reports:Report[] };
+type Overview = { members:Member[]; reports:Report[]; payment_requests:PaymentRequest[] };
 
 export default function AdminDashboard() {
  const [data,setData]=useState<Overview>({members:[],reports:[],payment_requests:[]});
