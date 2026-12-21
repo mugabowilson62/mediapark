@@ -9,6 +9,8 @@ import {
 } from "lucide-react";
 import "./videostudio.css";
 import "./audiostudio.css";
+import ExportPaywall from "./ExportPaywall";
+import { checkExportAccess, recordSuccessfulExport } from "./lib/exportAccess";
 import { clamp, uid } from "./studio/utils";
 import {
   TRACK_COLORS, defaultFx, defaultMeta, defaultTracks, type AClip, type AProject, type ATrack, type Fx, type Meta, type Source,
@@ -129,7 +131,7 @@ function AudioExportDialog({ project, sources, meta, setMeta, name, onClose }: {
   const [bitrate, setBitrate] = useState(192);
   const [normalize, setNormalize] = useState(true);
   const [aac, setAac] = useState<"adts" | "m4a" | null | undefined>(undefined);
-  const [phase, setPhase] = useState<"idle" | "working" | "done" | "error">("idle");
+  const [phase, setPhase] = useState<"idle" | "working" | "done" | "error" | "paywall">("idle");
   const [stage, setStage] = useState("");
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState("");
@@ -160,9 +162,11 @@ function AudioExportDialog({ project, sources, meta, setMeta, name, onClose }: {
 
   const start = async () => {
     cancelled.current = false;
-    setPhase("working");
-    setProgress(0);
     try {
+      const access = await checkExportAccess();
+      if (!access.allowed) { setPhase("paywall"); return; }
+      setPhase("working");
+      setProgress(0);
       setStage("Mixing your tracks…");
       const meta2: Meta = { ...meta, title: meta.title.trim() || name.trim() };
       const rendered = await renderMix(project, sources, sampleRate, normalize);
@@ -173,6 +177,8 @@ function AudioExportDialog({ project, sources, meta, setMeta, name, onClose }: {
         : format === "mp3" ? await encodeMp3(rendered, effectiveBitrate, meta2, onProgress)
         : await encodeAac(rendered, effectiveBitrate, meta2, aac ?? null, onProgress);
       if (cancelled.current) return;
+      const recorded = await recordSuccessfulExport("audio");
+      if (!recorded.allowed) { setPhase("paywall"); return; }
       const url = URL.createObjectURL(output.blob);
       urlRef.current = url;
       setResult({ url, size: output.blob.size, extension: output.extension, note: output.note });
@@ -245,6 +251,8 @@ function AudioExportDialog({ project, sources, meta, setMeta, name, onClose }: {
             <a className="vs-cta" href={result.url} download={fileName + "." + result.extension}><Download size={16} /> Download {fileName}.{result.extension}</a>
           </div>
         )}
+
+        {phase === "paywall" && <div className="vs-dialog-body"><ExportPaywall /></div>}
 
         {phase === "error" && (
           <div className="vs-dialog-body"><p className="vs-alert">{message}</p><button className="vs-cta" onClick={() => setPhase("idle")}>Back</button></div>
