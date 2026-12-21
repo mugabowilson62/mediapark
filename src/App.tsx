@@ -218,7 +218,10 @@ function App() {
     </main>
   );
 
-  if (authLoading) return <div className="auth-loading">Preparing your MediaPark workspace…</div>;\n\n  // A direct #admin visit is a separate application surface: no public home,\n  // creator navigation, or ordinary workspace is mounted behind the admin gate.\n  if (adminRoute) return <AdminGate />;
+  if (authLoading) return <div className="auth-loading">Preparing your MediaPark workspace…</div>;
+
+  // Keep the admin route completely separate from the public workspace.
+  if (adminRoute) return <AdminGate />;
 
   if (!session && pendingFeature) return <AuthScreen onCancel={() => setPendingFeature(null)} />;
 
