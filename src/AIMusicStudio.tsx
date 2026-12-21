@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import ExportPaywall from "./ExportPaywall";
+import { checkExportAccess, recordSuccessfulExport } from "./lib/exportAccess";
 import { AudioLines, CircleHelp, Drum, Download, Headphones, Mic2, Music2, Piano, Sparkles, WandSparkles } from "lucide-react";
 import AudioStudio from "./AudioStudio";
 import BeatMaker from "./BeatMaker";
@@ -99,9 +101,11 @@ export default function AIMusicStudio() {
   const [busy,setBusy]=useState(false);
   const [audioUrl,setAudioUrl]=useState("");
   const [error,setError]=useState("");
+  const [paywallOpen,setPaywallOpen]=useState(false);
+  const downloadTrack=async()=>{if(!audioUrl)return;try{const access=await checkExportAccess();if(!access.allowed){setPaywallOpen(true);return;}const recorded=await recordSuccessfulExport("audio");if(!recorded.allowed){setPaywallOpen(true);return;}const a=document.createElement("a");a.href=audioUrl;a.download=(title.trim()||"mediapark-track")+".wav";a.click();}catch(e){setError(e instanceof Error?e.message:"Export failed. Please try again.");}};
   const summary=useMemo(()=>[genre,mood,tempo+" BPM",key,bars+" bars"].join(" · "),[genre,mood,tempo,key,bars]);
   const build=async(nextSeed=seed)=>{setBusy(true);setError("");try{const briefSeed=[...brief].reduce((sum,char)=>((sum*31)+char.charCodeAt(0))>>>0,0);const blob=await generateTrack(tempo,key,genre,mood,bars,swing,complexity,nextSeed+briefSeed);if(audioUrl)URL.revokeObjectURL(audioUrl);setAudioUrl(URL.createObjectURL(blob));}catch(e){setError(e instanceof Error?e.message:"The local generator could not render this track in this browser.");}finally{setBusy(false);}};
-  return <div className="aim-studio">
+  return <div className="aim-studio">{paywallOpen&&<div className="aim-paywall-overlay" role="dialog" aria-modal="true"><div className="aim-paywall-card"><button className="aim-paywall-close" onClick={()=>setPaywallOpen(false)} aria-label="Close payment prompt">×</button><ExportPaywall/></div></div>}
     <header className="aim-header">
       <div className="aim-brand"><span><AudioLines size={21}/></span><div><b>AI Music Studio</b><small>Songwriting · Recording · Mixing</small></div></div>
       <div className="aim-project-name"><label htmlFor="aim-title">PROJECT</label><input id="aim-title" value={title} onChange={e=>setTitle(e.target.value)} aria-label="Project title"/></div>
@@ -134,7 +138,7 @@ export default function AIMusicStudio() {
       <div className="aim-instrument-row"><span>BUILD WITH</span>{instruments.map(({name,icon:Icon})=><span className="aim-instrument" key={name}><Icon size={14}/>{name}</span>)}<span className="aim-hint"><CircleHelp size={13}/> Generated instrumental can be imported into the multitrack editor</span></div>
       <div style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap",marginTop:16}}>
         <button onClick={()=>{const nextSeed=seed+1;setSeed(nextSeed);void build(nextSeed)}} disabled={busy} className="aim-generate-button"><Sparkles size={16}/>{busy?"Building track…":"Generate instrumental"}</button>
-        {audioUrl&&<><audio controls src={audioUrl} style={{maxWidth:"100%",height:38}}/><a href={audioUrl} download={(title.trim()||"mediapark-track")+".wav"} className="aim-generate-button"><Download size={15}/> Download WAV</a></>}
+        {audioUrl&&<><audio controls src={audioUrl} style={{maxWidth:"100%",height:38}}/><button type="button" onClick={()=>void downloadTrack()} className="aim-generate-button"><Download size={15}/> Download WAV</button></>}
         {error&&<span role="alert">{error}</span>}
       </div>
       <p className="aim-hint" style={{marginTop:8}}>The local engine creates 8, 16 or 32-bar instrumental arrangements with genre-aware grooves, chord progressions, bass, melodic phrases, swing and variation. It does not use a cloud AI model or generate vocals.</p>
