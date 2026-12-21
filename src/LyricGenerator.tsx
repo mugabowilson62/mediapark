@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Copy, Download, Mic2, Sparkles } from "lucide-react";
 import "./lyric-generator.css";
+import ExportPaywall from "./ExportPaywall";
+import { checkExportAccess, recordSuccessfulExport } from "./lib/exportAccess";
 
 const styles=["Afrobeats","Amapiano","Hip-hop","R&B","Gospel","Pop","Acoustic"];
 const moods=["Hopeful","Romantic","Joyful","Reflective","Confident","Dreamy"];
@@ -33,10 +35,11 @@ export default function LyricGenerator(){
  const [style,setStyle]=useState("Afrobeats"),[mood,setMood]=useState("Hopeful"),[language,setLanguage]=useState("English");
  const [seed,setSeed]=useState(0),[lyrics,setLyrics]=useState("");
  const [status,setStatus]=useState("");
+ const [paywallOpen,setPaywallOpen]=useState(false);
  const generate=()=>{setLyrics(compose(topic,style,mood,language,seed));setSeed(v=>v+1);setStatus("Fresh lyric draft created. Edit any line to make it your own.");};
  const copy=async()=>{try{await navigator.clipboard.writeText(lyrics);setStatus("Lyrics copied.");}catch{setStatus("Copy is unavailable in this browser. Select the lyrics and copy them.");}};
- const download=()=>{const url=URL.createObjectURL(new Blob([lyrics],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="mediapark-lyrics.txt";a.click();URL.revokeObjectURL(url);};
- return <section className="lyric-panel">
+ const download=async()=>{try{const access=await checkExportAccess();if(!access.allowed){setPaywallOpen(true);return;}const recorded=await recordSuccessfulExport("other");if(!recorded.allowed){setPaywallOpen(true);return;}const url=URL.createObjectURL(new Blob([lyrics],{type:"text/plain;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="mediapark-lyrics.txt";a.click();URL.revokeObjectURL(url);}catch(e){setStatus(e instanceof Error?e.message:"Export failed.");}};
+ return <section className="lyric-panel">{paywallOpen&&<div className="lyric-paywall-overlay" role="dialog" aria-modal="true"><div className="lyric-paywall-card"><button onClick={()=>setPaywallOpen(false)} aria-label="Close payment prompt">×</button><ExportPaywall/></div></div>}
   <div className="lyric-heading"><div><span className="lyric-kicker"><Mic2 size={14}/> SONGWRITING LAB</span><h2>Lyric generator</h2><p>Turn a theme into an editable song draft, then shape it around your beat.</p></div><span className="lyric-mark"><Sparkles size={19}/></span></div>
   <label className="lyric-topic">What's your song about?<input value={topic} maxLength={180} onChange={e=>setTopic(e.target.value)} placeholder="A story, person, place or feeling…"/></label>
   <div className="lyric-options">

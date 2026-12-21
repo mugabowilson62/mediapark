@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, Music2, Pause, Play, RotateCcw, Volume2 } from "lucide-react";
 import "./beat-maker.css";
+import ExportPaywall from "./ExportPaywall";
+import { checkExportAccess, recordSuccessfulExport } from "./lib/exportAccess";
 
 const lanes = [
   { id: "kick", name: "KICK", sound: "kick" },
@@ -22,6 +24,7 @@ export default function BeatMaker() {
   const [bpm,setBpm] = useState(110);
   const [playing,setPlaying] = useState(false);
   const [step,setStep] = useState(-1);
+  const [paywallOpen,setPaywallOpen] = useState(false);
   const ctxRef = useRef<AudioContext|null>(null);
   const timerRef = useRef<number|undefined>(undefined);
   const stepRef = useRef(0);
@@ -85,12 +88,19 @@ export default function BeatMaker() {
     gain.gain.setValueAtTime(0.0001,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(0.18,ctx.currentTime+0.015);gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.45);
     osc.connect(gain).connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+0.46);
   };
-  const download=()=>{
-    const data={name:"MediaPark beat",bpm,steps:16,lanes:lanes.map((lane,i)=>({name:lane.name,steps:pattern[i]}))};
-    const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
-    const a=document.createElement("a");a.href=url;a.download="mediapark-beat-pattern.json";a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const download=async()=>{
+    try{
+      const access=await checkExportAccess();
+      if(!access.allowed){setPaywallOpen(true);return;}
+      const recorded=await recordSuccessfulExport("audio");
+      if(!recorded.allowed){setPaywallOpen(true);return;}
+      const data={name:"MediaPark beat",bpm,steps:16,lanes:lanes.map((lane,i)=>({name:lane.name,steps:pattern[i]}))};
+      const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+      const a=document.createElement("a");a.href=url;a.download="mediapark-beat-pattern.json";a.click();
+      window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch(e){window.alert(e instanceof Error?e.message:"Export failed.");}
   };
-  return <section className="bm-panel">
+  return <section className="bm-panel">{paywallOpen&&<div className="bm-paywall-overlay" role="dialog" aria-modal="true"><div className="bm-paywall-card"><button onClick={()=>setPaywallOpen(false)} aria-label="Close payment prompt">×</button><ExportPaywall/></div></div>}
     <div className="bm-head"><div><span className="bm-kicker"><Music2 size={14}/> RHYTHM LAB</span><h2>Beat maker & piano pads</h2><p>Tap steps to build a groove. Play the piano pads to find a melody.</p></div><span className="bm-icon"><Volume2 size={19}/></span></div>
     <div className="bm-controls">
       <button className="bm-play" onClick={()=>playing?stop():start()}>{playing?<Pause size={16}/>:<Play size={16}/>} {playing?"Stop loop":"Play beat"}</button>
