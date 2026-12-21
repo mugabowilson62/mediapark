@@ -12,27 +12,34 @@ type Creator = {
   avatar_url: string | null;
 };
 
-function readFollowing(userId: string): string[] {
-  try {
-    const value = localStorage.getItem("mediapark:following:" + userId);
-    const parsed: unknown = value ? JSON.parse(value) : [];
-    return Array.isArray(parsed) && parsed.every((id) => typeof id === "string") ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
 export default function CreatorCommunity() {
   const { session } = useAuth();
   const userId = session?.user.id ?? "";
   const [creators, setCreators] = useState<Creator[]>([]);
-  const [following, setFollowing] = useState<string[]>(() => userId ? readFollowing(userId) : []);
+  const [following, setFollowing] = useState<string[]>([]);
+  const [followBusy, setFollowBusy] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    setFollowing(userId ? readFollowing(userId) : []);
+    let active = true;
+    async function loadFollowing() {
+      if (!userId) { setFollowing([]); return; }
+      const { data, error: followError } = await supabase
+        .from("creator_follows")
+        .select("followed_id")
+        .eq("follower_id", userId);
+      if (!active) return;
+      if (followError) {
+        setError("Your following list could not be loaded. Please refresh and try again.");
+        setFollowing([]);
+      } else {
+        setFollowing((data ?? []).map((row) => row.followed_id as string));
+      }
+    }
+    void loadFollowing();
+    return () => { active = false; };
   }, [userId]);
 
   useEffect(() => {
@@ -63,12 +70,22 @@ export default function CreatorCommunity() {
     });
   }, [creators, search]);
 
-  const toggleFollow = (creatorId: string) => {
-    setFollowing((current) => {
-      const next = current.includes(creatorId) ? current.filter((id) => id !== creatorId) : [...current, creatorId];
-      try { localStorage.setItem("mediapark:following:" + userId, JSON.stringify(next)); } catch { /* Follow state remains for this session. */ }
-      return next;
-    });
+  const toggleFollow = async (creatorId: string) => {
+    if (!userId || followBusy) return;
+    const isFollowing = following.includes(creatorId);
+    setFollowBusy(creatorId);
+    setError("");
+    const result = isFollowing
+      ? await supabase.from("creator_follows").delete().eq("follower_id", userId).eq("followed_id", creatorId)
+      : await supabase.from("creator_follows").insert({ follower_id: userId, followed_id: creatorId });
+    setFollowBusy(null);
+    if (result.error) {
+      setError("That follow change could not be saved. Please try again.");
+      return;
+    }
+    setFollowing((current) => isFollowing
+      ? current.filter((id) => id !== creatorId)
+      : [...current, creatorId]);
   };
 
   return (
@@ -99,13 +116,13 @@ export default function CreatorCommunity() {
               <div className="creator-card-cover"><span>🌱</span><span>✦</span></div>
               <div className="creator-card-avatar">{creator.avatar_url ? <img src={creator.avatar_url} alt="" loading="lazy" /> : <UserRound size={27} />}</div>
               <div className="creator-card-body"><h3>{name}</h3><p className="creator-username">{creator.username ? "@" + creator.username : "MediaPark member"}</p><p className="creator-bio">{creator.bio?.trim() || "Exploring ideas and creating in MediaPark."}</p>
-                <button className={"creator-follow " + (isFollowing ? "is-following" : "")} onClick={() => toggleFollow(creator.id)} aria-pressed={isFollowing}>{isFollowing ? <UserCheck size={16} /> : <UserPlus size={16} />}{isFollowing ? "Following" : "Follow creator"}</button>
+                <button className={"creator-follow " + (isFollowing ? "is-following" : "")} onClick={() => { void toggleFollow(creator.id); }} disabled={followBusy === creator.id} aria-pressed={isFollowing}>{isFollowing ? <UserCheck size={16} /> : <UserPlus size={16} />}{isFollowing ? "Following" : "Follow creator"}</button>
               </div>
             </article>;
           })}
         </div>
       )}
-      <p className="community-footnote">Following is currently saved on this device. Creator profiles are read from the MediaPark profiles database; private account details are not displayed.</p>
+      <p className="community-footnote">Following is synced to your MediaPark account. Creator profiles are read from the profiles database; private account details are not displayed.</p>
     </section>
   );
 }
