@@ -564,3 +564,61 @@ body{
   .feed-art{height:145px}
   .page-footer{font-size:8px}
 }
+
+
+/* Compact fixed-screen home for small Android phones. */
+.mobile-dashboard{display:none}
+@media(max-width:600px){
+  html,body,#root{width:100%;height:100%;min-height:0;overflow:hidden}
+  body{overscroll-behavior:none}
+  .app-shell{height:100dvh;min-height:0;overflow:hidden}
+  .main-area{height:100%;min-height:0;overflow:hidden}
+  .topbar{height:54px;min-height:54px;padding:0 12px;gap:8px}
+  .breadcrumbs{font-size:12px;min-width:0}
+  .top-actions{gap:6px}
+  .top-actions .search-box,.top-actions .theme-picker,.top-actions .notification-button,.top-actions .signout-button{display:none}
+  .top-actions .install-button{height:32px;padding:0 8px;font-size:10px}
+  .top-actions .avatar-top{width:32px;height:32px;min-width:32px}
+  .page-content{height:calc(100dvh - 54px);min-height:0;overflow:hidden;padding:12px 12px 0}
+  .page-content>.gahi-promo,.page-content>.youtube-section,.page-content>.homepage-hero,.page-content>.section-block,.page-content>.page-footer{display:none!important}
+  .page-content>.notice-banner,.page-content>.search-result-note{display:none}
+  .mobile-dashboard{height:100%;min-height:0;display:flex;flex-direction:column;gap:14px;padding-bottom:env(safe-area-inset-bottom);overflow:hidden}
+  .mobile-welcome{display:flex;align-items:center;justify-content:space-between;min-height:82px;padding:4px 2px}
+  .mobile-eyebrow{display:block;color:#a995ff;font-size:9px;font-weight:800;letter-spacing:1.5px}
+  .mobile-welcome h1{margin:6px 0 2px;font:800 clamp(19px,5.8vw,25px) Manrope,sans-serif;letter-spacing:-.8px}
+  .mobile-welcome h1 span{color:#b49cff}
+  .mobile-welcome p{margin:0;color:var(--muted);font-size:11px}
+  .mobile-mark{width:48px;height:48px;display:grid;place-items:center;border:1px solid rgba(169,149,255,.3);border-radius:16px;background:linear-gradient(145deg,#30234d,#171522);color:#c4b5fd}
+  .mobile-featured{width:100%;min-height:82px;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid rgba(169,149,255,.28);border-radius:16px;background:linear-gradient(110deg,#292044,#171522 72%);color:var(--text);text-align:left}
+  .mobile-featured-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:13px;background:#7655c9;color:white}
+  .mobile-featured>span:nth-child(2){display:grid;gap:3px;flex:1;min-width:0}
+  .mobile-featured small{color:#c5b5ff;font-size:8px;font-weight:800;letter-spacing:1px}
+  .mobile-featured b{font:800 15px Manrope,sans-serif}
+  .mobile-featured em{color:#aaa5bc;font-size:10px;font-style:normal}
+  .mobile-section-title{display:flex;align-items:center;justify-content:space-between;margin-top:1px}
+  .mobile-section-title h2{margin:0;font:800 14px Manrope,sans-serif}
+  .mobile-section-title>span{color:var(--muted);font-size:8px;font-weight:800;letter-spacing:1px}
+  .mobile-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .mobile-tool-grid>button{min-width:0;min-height:91px;display:grid;grid-template-columns:38px minmax(0,1fr);grid-template-rows:1fr 1fr;align-items:center;column-gap:9px;padding:10px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#171722,#11111a);color:var(--text);text-align:left}
+  .mobile-tool-icon{grid-row:1/3;width:38px;height:38px;display:grid;place-items:center;border-radius:11px}
+  .mobile-tool-icon.violet{background:#30244e;color:#c6b3ff}.mobile-tool-icon.blue{background:#1d3049;color:#91c5ff}.mobile-tool-icon.pink{background:#45253d;color:#ffacd9}.mobile-tool-icon.green{background:#1d3b32;color:#8fe3bd}
+  .mobile-tool-grid b{align-self:end;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+  .mobile-tool-grid small{align-self:start;margin-top:2px;color:var(--muted);font-size:9px}
+  .mobile-recent-title{margin-top:1px}
+  .mobile-space-row{display:grid;gap:7px}
+  .mobile-space-row button{height:37px;display:flex;align-items:center;gap:9px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#14141e;color:var(--text);font-size:10px;text-align:left}
+  .mobile-space-row button svg:last-child{margin-left:auto;color:var(--muted)}
+  .mobile-bottom-nav{position:sticky;z-index:5;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-top:auto;padding:8px 2px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(11,11,18,.97)}
+  .mobile-bottom-nav button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 0;border:0;border-radius:8px;background:transparent;color:var(--muted)}
+  .mobile-bottom-nav button span{font-size:8px;font-weight:700}
+  .mobile-bottom-nav button.active,.mobile-bottom-nav button:focus-visible{color:#bbaaff}
+  .mobile-bottom-nav button:nth-child(3) svg{width:36px;height:30px;padding:5px;border-radius:11px;background:#7655c9;color:#fff}
+}
+@media(max-width:360px){
+  .page-content{padding-left:9px;padding-right:9px}
+  .mobile-dashboard{gap:10px}
+  .mobile-welcome{min-height:70px}
+  .mobile-featured{min-height:74px}
+  .mobile-tool-grid>button{min-height:82px;padding:8px;column-gap:7px}
+  .mobile-space-row{gap:5px}
+}
