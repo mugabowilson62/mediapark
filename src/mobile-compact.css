@@ -37,6 +37,15 @@
   .image-lab { width:100%; max-width:100%; }
   .audio-studio *, .video-studio *, .ai-music-studio *, .profile-page *,
   .image-lab * { box-sizing:border-box; }
+  .page-content:has(.mobile-dashboard) { height:calc(100dvh - 54px); overflow:hidden; padding:10px 10px calc(var(--mp-mobile-nav-height) + 8px); }
+  .page-content:has(.mobile-dashboard) > section:not(.mobile-dashboard) { display:none !important; }
+  .mobile-dashboard { display:flex; flex-direction:column; gap:clamp(7px,1.6vh,13px); height:100%; min-height:0; overflow:hidden; }
+  .mobile-dashboard .mobile-welcome { flex:0 0 auto; }
+  .mobile-dashboard .mobile-featured { flex:0 0 auto; }
+  .mobile-dashboard .mobile-section-title { margin:0; }
+  .mobile-dashboard .mobile-tool-grid { flex:0 0 auto; }
+  .mobile-dashboard .mobile-space-row { flex:0 0 auto; }
+  .mobile-dashboard .mobile-bottom-nav { display:none; }
   .mobile-bottom-nav { position:fixed; z-index:65; inset:auto 0 0; display:flex; min-height:var(--mp-mobile-nav-height); padding:5px 4px max(5px, env(safe-area-inset-bottom)); background:rgba(10,14,25,.96); border-top:1px solid rgba(255,255,255,.12); backdrop-filter:blur(16px); }
 }
 @media (max-width:390px) {
