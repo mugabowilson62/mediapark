@@ -517,3 +517,22 @@
   .vs-play { width: 25px !important; height: 25px !important; }
   .vs-controls .vs-icon-btn { width: 23px !important; height: 23px !important; }
 }
+
+/* Final viewport guardrails for short landscape Android displays. */
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1100px) {
+  .studio-mode .studio-mobile-nav { display: none !important; }
+  .app-shell.studio-active,
+  .main-area.studio-mode { height: 100dvh !important; max-height: 100dvh !important; }
+  .studio-page > .vs { min-height: 0 !important; }
+  .vs-main { display: grid !important; }
+  .vs-media, .vs-preview, .vs-inspector { min-height: 0 !important; }
+  .vs-inspector { grid-column: auto !important; max-height: none !important; }
+  .vs-inspector .vs-fields { grid-template-columns: minmax(0, 1fr) !important; }
+  .vs-tl-inner { min-width: max-content; }
+  .vs-dialog { width: min(560px, calc(100vw - 18px)) !important; }
+}
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 1100px) and (max-height: 380px) {
+  .studio-mode .topbar { display: none !important; }
+  .studio-page > .vs { grid-template-rows: 28px minmax(0, 1fr) minmax(88px, 31%) !important; }
+  .vs-main { grid-template-columns: minmax(100px, 20%) minmax(0, 1fr) minmax(105px, 21%) !important; }
+}
