@@ -183,7 +183,7 @@ function App() {
   useEffect(() => {
     const openAdminRoute = () => {
       if (window.location.hash === "#admin") {
-        if (!session) setPendingFeature("Admin");
+        if (!session) setActiveNav("Home");
         else setActiveNav(session.user.app_metadata?.role === "admin" ? "Admin" : "Home");
       } else if (activeNav === "Admin") {
         setActiveNav("Home");
