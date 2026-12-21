@@ -152,14 +152,11 @@ export async function readMedia(file: File): Promise<Media | null> {
   if (element instanceof HTMLVideoElement) {
     const width = element.videoWidth || 1280;
     const height = element.videoHeight || 720;
-    // On phones, metadata is enough to create the timeline clip. Avoid decoding a
-    // frame during import because that can exhaust memory on lower-end devices.
-    const isConstrained = window.matchMedia("(max-width: 720px)").matches || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8) <= 2;
-    if (isConstrained) return { ...base, duration, width, height };
-    const tw = Math.min(256, Math.round(64 * (width / height)));
-    await seekTo(element, Math.min(0.1, duration / 2));
-    const strip = frameDataUrl(element, tw, 64);
-    return { ...base, duration, width, height, strip, frames: strip ? 1 : undefined };
+    // Import only metadata. Do not seek/decode frames while the phone is opening
+    // the gallery selection; this is the expensive step that can restart browsers.
+    element.removeAttribute("src");
+    element.load();
+    return { ...base, duration, width, height };
   }
   return { ...base, duration };
 }
