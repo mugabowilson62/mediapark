@@ -6,6 +6,7 @@ import {
   Video, X, Play, Radio, Heart, Bookmark, Send, LogOut, Download,
 } from "lucide-react";
 const VideoStudio = lazy(() => import("./VideoStudio"));
+const WriteMessage = lazy(() => import("./WriteMessage"));
 const AudioStudio = lazy(() => import("./AudioStudio"));
 const AIMusicStudio = lazy(() => import("./AIMusicStudio"));
 const ProfilePage = lazy(() => import("./ProfilePage"));
@@ -14,6 +15,7 @@ import AuthScreen from "./AuthScreen";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
 import "./home-hero.css";
+import "./write-message.css";
 import "./creative-universe.css";
 import "./phase3-discovery.css";
 import "./phase4-community.css";
@@ -240,7 +242,7 @@ function App() {
   };
 
   const handleNavigation = (name: string) => {
-    const protectedFeatures = ["Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Community", "Saved", "Settings", "Discover", "Profile"];
+    const protectedFeatures = ["Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Write Message", "Community", "Saved", "Settings", "Discover", "Profile"];
     if (protectedFeatures.includes(name)) {
       requestFeature(name);
       setMobileOpen(false);
@@ -261,7 +263,7 @@ function App() {
       { name: "Home", icon: Compass }, { name: "Discover", icon: TrendingUp }, { name: "Videos", icon: MonitorPlay }, { name: "Music", icon: Headphones }, { name: "Live news", icon: Newspaper },
     ]},
     { label: "CREATE", items: [
-      { name: "AI music", icon: Sparkles }, { name: "Audio studio", icon: Mic2 }, { name: "Video studio", icon: Video }, { name: "Image lab", icon: Image },
+      { name: "AI music", icon: Sparkles }, { name: "Write Message", icon: MessageCircle }, { name: "Audio studio", icon: Mic2 }, { name: "Video studio", icon: Video }, { name: "Image lab", icon: Image },
     ]},
     { label: "YOUR SPACE", items: [
       { name: "Profile", icon: UserCircle }, { name: "Community", icon: Users }, { name: "Messages", icon: MessageCircle }, { name: "Saved", icon: Bookmark }, { name: "Games", icon: Gamepad2 }, { name: "Settings", icon: Settings2 },
@@ -307,7 +309,7 @@ function App() {
             </button>
             {isExpanded && <div className="nav-subitems">
               {group.items.map(({ name, icon: Icon }) => (
-                <button className={"nav-item " + (activeNav === name ? "active" : "")} aria-current={activeNav === name ? "page" : undefined} key={name} onClick={() => { handleNavigation(name); if (!["Home", "Discover", "Videos", "Music", "Live news", "Community", "Saved", "Video studio", "Audio studio"].includes(name)) showNotice(name); }}>
+                <button className={"nav-item " + (activeNav === name ? "active" : "")} aria-current={activeNav === name ? "page" : undefined} key={name} onClick={() => { handleNavigation(name); if (!["Home", "Discover", "Videos", "Music", "Live news", "Community", "Saved", "Write Message", "Video studio", "Audio studio"].includes(name)) showNotice(name); }}>
                   <Icon size={18} strokeWidth={1.8} /><span>{name}</span>{name === "Messages" && <i className="unread-dot" />}
                 </button>
               ))}
@@ -378,6 +380,8 @@ function App() {
 
           {activeNav === "Admin" ? (
             session?.user.app_metadata?.role === "admin" ? <Suspense fallback={<div className="auth-loading">Opening private admin dashboard…</div>}><AdminDashboard /></Suspense> : <div className="auth-loading">Admin access required.</div>
+          ) : activeNav === "Write Message" ? (
+            <Suspense fallback={<div className="auth-loading">Opening MPark AI Writer…</div>}><WriteMessage /></Suspense>
           ) : activeNav === "Profile" ? (
             <Suspense fallback={<div className="auth-loading">Opening your profile…</div>}><ProfilePage /></Suspense>
           ) : activeNav === "Community" ? (
