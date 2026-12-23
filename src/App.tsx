@@ -325,7 +325,7 @@ function App() {
   );
 
   return (
-    <div className={"app-shell" + (studioMode ? " studio-active" : "")} id="top">
+    <div className={"app-shell" + (studioMode ? " studio-active" : "")} data-active-nav={activeNav} id="top">
       {!isOnline && <div className="offline-status" role="status"><span className="offline-status-dot" /> You’re offline. MediaPark is showing its cached app; sign-in, cloud projects and online media need a connection.</div>}
       {mobileOpen && <button className="mobile-scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} />}
       {!studioMode && sidebar}
@@ -407,6 +407,38 @@ function App() {
             </div>
             <div className="mobile-section-title mobile-recent-title"><h2>Your space</h2><span>PERSONAL</span></div>
             <div className="mobile-space-row"><button onClick={() => handleNavigation("Saved")}><Bookmark size={17}/> Saved items <ChevronRight size={16}/></button><button onClick={() => handleNavigation("Profile")}><UserCircle size={17}/> My profile <ChevronRight size={16}/></button></div>
+            <div className="mobile-tool-groups">
+              <section className="mobile-tool-group" aria-label="Explore MediaPark">
+                <div className="mobile-tool-group-heading"><span>01 · EXPLORE</span><small>Discover what’s happening</small></div>
+                <div className="mobile-tool-group-grid">
+                  <button onClick={() => handleNavigation("Discover")}><TrendingUp/><b>Discover</b><small>Creator feed</small></button>
+                  <button onClick={() => handleNavigation("Videos")}><MonitorPlay/><b>Videos</b><small>Watch content</small></button>
+                  <button onClick={() => handleNavigation("Music")}><Headphones/><b>Music</b><small>Listen & playlists</small></button>
+                  <button onClick={() => handleNavigation("Live news")}><Radio/><b>Live news</b><small>News & broadcasts</small></button>
+                </div>
+              </section>
+              <section className="mobile-tool-group" aria-label="Create with MediaPark">
+                <div className="mobile-tool-group-heading"><span>02 · CREATE</span><small>Your creative workspaces</small></div>
+                <div className="mobile-tool-group-grid">
+                  <button onClick={() => requestFeature("AI music")}><Sparkles/><b>AI Music</b><small>Music workspace</small></button>
+                  <button onClick={() => requestFeature("Write Message")}><MessageCircle/><b>AI Writer</b><small>Write & edit</small></button>
+                  <button onClick={() => requestFeature("Video studio")}><Video/><b>Video Studio</b><small>Edit video</small></button>
+                  <button onClick={() => requestFeature("Audio studio")}><AudioLines/><b>Audio Studio</b><small>Record & mix</small></button>
+                  <button onClick={() => requestFeature("Image lab")}><Image/><b>Image Lab</b><small>Edit images</small></button>
+                </div>
+              </section>
+              <section className="mobile-tool-group" aria-label="Your MediaPark account and community">
+                <div className="mobile-tool-group-heading"><span>03 · YOUR SPACE</span><small>Your account and connections</small></div>
+                <div className="mobile-tool-group-grid">
+                  <button onClick={() => handleNavigation("Profile")}><UserCircle/><b>Profile</b><small>Your account</small></button>
+                  <button onClick={() => handleNavigation("Community")}><Users/><b>Community</b><small>Creators</small></button>
+                  <button onClick={() => handleNavigation("Messages")}><MessageCircle/><b>Messages</b><small>Inbox preview</small></button>
+                  <button onClick={() => handleNavigation("Saved")}><Bookmark/><b>Saved</b><small>Saved items</small></button>
+                  <button onClick={() => handleNavigation("Games")}><Gamepad2/><b>Games</b><small>Play space</small></button>
+                  <button onClick={() => handleNavigation("Settings")}><Settings2/><b>Settings</b><small>Preferences</small></button>
+                </div>
+              </section>
+            </div>
             <div className="mobile-bottom-nav" role="navigation" aria-label="Main navigation">
               <button className="active" onClick={() => handleNavigation("Home")}><Compass size={19}/><span>Home</span></button>
               <button onClick={() => handleNavigation("Discover")}><TrendingUp size={19}/><span>Discover</span></button>
@@ -517,6 +549,12 @@ function App() {
             </section>
           </div>}
         </div>
+        {!studioMode && <nav className="mobile-global-nav" aria-label="MediaPark shortcuts">
+          <button className={activeNav === "Home" ? "active" : ""} onClick={() => handleNavigation("Home")}><Compass size={18}/><span>Home</span></button>
+          <button className={["Discover","Videos","Music","Live news"].includes(activeNav) ? "active" : ""} onClick={() => handleNavigation("Discover")}><TrendingUp size={18}/><span>Explore</span></button>
+          <button className={["AI music","Write Message","Video studio","Audio studio","Image lab"].includes(activeNav) ? "active" : ""} onClick={() => requestFeature("Video studio")}><Sparkles size={18}/><span>Create</span></button>
+          <button className={["Profile","Community","Messages","Saved","Games","Settings"].includes(activeNav) ? "active" : ""} onClick={() => handleNavigation("Profile")}><UserCircle size={18}/><span>My space</span></button>
+        </nav>}
         <Suspense fallback={null}><MediaParkGuide onOpenFeature={requestFeature} /></Suspense>
       </main>
     </div>
