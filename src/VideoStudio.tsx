@@ -146,14 +146,14 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
     // Wait for a valid duration before seeking to the playhead.
     const syncMedia = () => {
       el.volume = volume;
-      el.muted = muted || asAudio;
+      el.muted = muted;
       el.playbackRate = clip.speed;
       if (el.readyState < HTMLMediaElement.HAVE_METADATA || !Number.isFinite(el.duration)) return;
       const target = clamp(local, 0, Math.max(0, el.duration - 0.04));
       try {
         if (Math.abs(el.currentTime - target) > (playing ? 0.35 : 0.04)) el.currentTime = target;
       } catch { /* Wait for the decoder's next loadeddata event. */ }
-      if (playing && !asAudio && el.paused) void el.play().catch(() => undefined);
+      if (playing && el.paused) void el.play().catch(() => undefined);
       else if (!playing && !el.paused) el.pause();
     };
     el.addEventListener("loadedmetadata", syncMedia);
@@ -162,7 +162,6 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
     return () => {
       el.removeEventListener("loadedmetadata", syncMedia);
       el.removeEventListener("loadeddata", syncMedia);
-      el.pause();
     };
   }, [local, playing, muted, volume, clip.speed, asAudio]);
 
