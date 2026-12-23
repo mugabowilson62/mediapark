@@ -174,7 +174,7 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
     filter: colorFilter(clip),
   };
   if (media.kind === "image") return <img className="vs-layer" style={style} src={media.url} alt="" />;
-  return <video ref={element as React.RefObject<HTMLVideoElement>} className="vs-layer" style={style} src={media.url} playsInline muted preload="auto" />;
+  return <video ref={(node) => { element.current = node; }} className="vs-layer" style={style} src={media.url} playsInline muted preload="auto" />;
 }
 
 /* Export dialog                                                       */
