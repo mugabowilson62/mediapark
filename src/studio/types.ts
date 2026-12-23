@@ -3,6 +3,7 @@ export type TrackKind = "title" | "video" | "audio";
 export type TitleStyle = "center" | "lower" | "subtitle";
 export type Aspect = "16:9" | "9:16" | "1:1";
 export type Fit = "contain" | "cover";
+export type ClipTransition = "none" | "fade" | "slide-left" | "slide-right" | "zoom";
 
 export const ASPECTS: Record<Aspect, number> = { "16:9": 16 / 9, "9:16": 9 / 16, "1:1": 1 };
 
