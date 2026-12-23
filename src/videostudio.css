@@ -946,3 +946,46 @@
   .vs-preview { flex-basis:26% !important;max-height:26dvh !important; }
   .vs-bottom { min-height:150px !important; }
 }
+
+
+/* Keep the primary export action clearly visible on narrow portrait phones.
+   Earlier compact rules reduced it to a 35px icon-only control. */
+@media (max-width: 720px) and (orientation: portrait) {
+  .vs-head {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+  .vs-head-title {
+    flex: 1 1 auto !important;
+    flex-basis: 0 !important;
+    min-width: 0 !important;
+  }
+  .vs-name {
+    max-width: 100% !important;
+  }
+  .vs-export {
+    display: inline-flex !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 82px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    margin-left: auto !important;
+    padding: 0 11px !important;
+    overflow: visible !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    font-size: 11px !important;
+    white-space: nowrap !important;
+    border-radius: 9px !important;
+  }
+  .vs-export svg {
+    flex: 0 0 auto !important;
+    width: 16px !important;
+    height: 16px !important;
+  }
+  .vs-export:disabled {
+    opacity: .48 !important;
+  }
+}
