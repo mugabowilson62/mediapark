@@ -6,44 +6,48 @@ type ModelProps = {
   label: string;
   animation?: string;
   className?: string;
+  emoji: string;
 };
 
-function Model({ src, label, animation = "Idle", className = "" }: ModelProps) {
-  return createElement("model-viewer" as any, {
-    class: "nature-model " + className,
-    src,
-    alt: label,
-    "aria-label": label,
-    "camera-controls": true,
-    "disable-zoom": true,
-    "interaction-prompt": "none",
-    "auto-rotate": true,
-    "rotation-per-second": "12deg",
-    "shadow-intensity": "0.8",
-    "environment-image": "neutral",
-    exposure: "1.15",
-    "loading": "lazy",
-    "reveal": "auto",
-    "animation-name": animation,
-    autoplay: true,
-    style: { width: "100%", height: "100%", background: "transparent" }
-  });
+function Model({ src, label, animation = "Idle", className = "", emoji }: ModelProps) {
+  return createElement("div", { className: "nature-model-wrap" },
+    createElement("span", { className: "nature-model-fallback", "aria-hidden": true }, emoji),
+    createElement("model-viewer" as any, {
+      class: "nature-model " + className,
+      src,
+      alt: label,
+      "aria-label": label,
+      "camera-controls": true,
+      "disable-zoom": true,
+      "interaction-prompt": "none",
+      "auto-rotate": true,
+      "rotation-per-second": "12deg",
+      "shadow-intensity": "0.8",
+      "environment-image": "neutral",
+      exposure: "1.15",
+      "loading": "lazy",
+      "reveal": "auto",
+      "animation-name": animation,
+      autoplay: true,
+      style: { width: "100%", height: "100%", background: "transparent" }
+    })
+  );
 }
 
 const animals = [
-  { name: "African lion", src: "https://models.vinish.dev/wildlife/lion.glb", motion: "Idle", tag: "SAVANNA KING" },
-  { name: "African elephant", src: "https://models.vinish.dev/wildlife/elephant.glb", motion: "Idle", tag: "GENTLE GIANT" },
-  { name: "Giraffe", src: "https://models.vinish.dev/wildlife/giraffe.glb", motion: "Idle", tag: "CANOPY WALKER" },
-  { name: "Zebra", src: "https://models.vinish.dev/wildlife/zebra.glb", motion: "Idle", tag: "WILD PATTERNS" },
-  { name: "Red fox", src: "https://models.vinish.dev/wildlife/fox.glb", motion: "Idle", tag: "FOREST FRIEND" },
-  { name: "Hippopotamus", src: "https://models.vinish.dev/wildlife/hippo.glb", motion: "Idle", tag: "RIVER LIFE" },
+  { name: "African lion", src: "https://models.vinish.dev/wildlife/lion.glb", motion: "Idle", tag: "SAVANNA KING", emoji: "🦁" },
+  { name: "African elephant", src: "https://models.vinish.dev/wildlife/elephant.glb", motion: "Idle", tag: "GENTLE GIANT", emoji: "🐘" },
+  { name: "Giraffe", src: "https://models.vinish.dev/wildlife/giraffe.glb", motion: "Idle", tag: "CANOPY WALKER", emoji: "🦒" },
+  { name: "Zebra", src: "https://models.vinish.dev/wildlife/zebra.glb", motion: "Idle", tag: "WILD PATTERNS", emoji: "🦓" },
+  { name: "Red fox", src: "https://models.vinish.dev/wildlife/fox.glb", motion: "Idle", tag: "FOREST FRIEND", emoji: "🦊" },
+  { name: "Hippopotamus", src: "https://models.vinish.dev/wildlife/hippo.glb", motion: "Idle", tag: "RIVER LIFE", emoji: "🦛" },
 ];
 
 const instruments = [
-  { name: "Acoustic guitar", src: "https://models.vinish.dev/instruments/acoustic-guitar.glb", tag: "STRINGS" },
-  { name: "Keyboard", src: "https://models.vinish.dev/instruments/keyboard.glb", tag: "MELODIES" },
-  { name: "Drum kit", src: "https://models.vinish.dev/instruments/drum-kit.glb", tag: "RHYTHM" },
-  { name: "Microphone on stand", src: "https://models.vinish.dev/instruments/microphone.glb", tag: "VOICE" },
+  { name: "Acoustic guitar", src: "https://models.vinish.dev/instruments/acoustic-guitar.glb", tag: "STRINGS", emoji: "🎸" },
+  { name: "Keyboard", src: "https://models.vinish.dev/instruments/keyboard.glb", tag: "MELODIES", emoji: "🎹" },
+  { name: "Drum kit", src: "https://models.vinish.dev/instruments/drum-kit.glb", tag: "RHYTHM", emoji: "🥁" },
+  { name: "Microphone on stand", src: "https://models.vinish.dev/instruments/microphone.glb", tag: "VOICE", emoji: "🎤" },
 ];
 
 export default function NatureWorld() {
@@ -60,11 +64,11 @@ export default function NatureWorld() {
           <span className="nature-location">✦  THE MEDIAPARK WILD GROVE</span>
         </div>
         <div className="nature-feature-animal nature-lion">
-          <Model src="https://models.vinish.dev/wildlife/lion.glb" label="Animated 3D African lion" className="model-lion" />
+          <Model src="https://models.vinish.dev/wildlife/lion.glb" label="Animated 3D African lion" className="model-lion" emoji="🦁" />
           <span>THE WILD KING</span>
         </div>
         <div className="nature-feature-animal nature-bird">
-          <Model src="https://models.vinish.dev/wildlife/elephant.glb" label="Animated 3D African elephant" className="model-elephant" />
+          <Model src="https://models.vinish.dev/wildlife/elephant.glb" label="Animated 3D African elephant" className="model-elephant" emoji="🐘" />
         </div>
         <div className="nature-leaf leaf-one" aria-hidden="true">🌿</div>
         <div className="nature-leaf leaf-two" aria-hidden="true">🍃</div>
@@ -79,7 +83,7 @@ export default function NatureWorld() {
         </div>
         <div className="nature-animal-grid">
           {animals.map((animal) => <article className="nature-model-card" key={animal.name}>
-            <div className="nature-model-stage"><Model src={animal.src} label={"Interactive animated 3D " + animal.name} animation={animal.motion} /></div>
+            <div className="nature-model-stage"><Model src={animal.src} label={"Interactive animated 3D " + animal.name} animation={animal.motion} emoji={animal.emoji} /></div>
             <div className="nature-model-caption"><span>{animal.tag}</span><b>{animal.name}</b></div>
           </article>)}
         </div>
@@ -92,7 +96,7 @@ export default function NatureWorld() {
         </div>
         <div className="nature-instrument-grid">
           {instruments.map((instrument) => <article className="nature-instrument-card" key={instrument.name}>
-            <div className="nature-instrument-stage"><Model src={instrument.src} label={"Interactive 3D " + instrument.name} /></div>
+            <div className="nature-instrument-stage"><Model src={instrument.src} label={"Interactive 3D " + instrument.name} emoji={instrument.emoji} /></div>
             <div><span>{instrument.tag}</span><b>{instrument.name}</b></div>
           </article>)}
         </div>
