@@ -61,3 +61,48 @@
 .writer-documents{margin-top:17px;padding:20px;border:1px solid #9be5ad24;border-radius:16px;background:linear-gradient(145deg,#10251b,#0c1c15);color:#eef8f1}.writer-documents-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.writer-documents-head>div>span{font-size:9px;font-weight:800;letter-spacing:1.2px;color:#8ee0a4}.writer-documents-head h2{display:flex;align-items:center;gap:8px;margin:7px 0;color:#edf8ef;font-size:17px}.writer-documents-head p,.writer-documents-note{margin:0;color:#8fa397;font-size:10px;line-height:1.6}.writer-documents-head button,.writer-documents-actions>button{min-height:36px;padding:8px 12px;border:0;border-radius:9px;background:#9be8ad;color:#092114;font-size:10px;font-weight:800}.writer-documents-actions{display:grid;grid-template-columns:1fr 170px auto;gap:9px;align-items:end}.writer-documents-actions label{display:grid;gap:6px}.writer-documents-actions label span{font-size:9px;color:#c6d8cb}.writer-documents-actions input,.writer-documents-actions select,.writer-documents-search input{height:36px;min-width:0;padding:0 10px;border:1px solid #a4d8b51e;border-radius:8px;background:#091810;color:#eaf5ed;font:inherit;font-size:10px}.writer-documents-search{display:flex;align-items:center;gap:9px;margin:13px 0;padding:9px 11px;border:1px solid #9be5ad20;border-radius:9px;color:#8ee0a4}.writer-documents-search input{flex:1;border:0;background:transparent}.writer-documents-search span{font-size:9px;color:#8fa397}.writer-documents-list{display:grid;gap:8px;max-height:360px;overflow:auto}.writer-document-card{display:flex;justify-content:space-between;gap:12px;padding:12px;border:1px solid #9be5ad20;border-radius:10px;background:#08170f}.writer-document-card>div:first-child{min-width:0}.writer-document-card b,.writer-document-card small{display:block}.writer-document-card b{font-size:11px;color:#e6f4e9}.writer-document-card small{margin-top:4px;color:#8fa397;font-size:9px}.writer-document-card p{margin:7px 0 0;color:#a8b9ad;font-size:9px;line-height:1.5;overflow-wrap:anywhere}.writer-document-card>div:last-child{display:flex;flex-wrap:wrap;align-content:center;justify-content:flex-end;gap:5px;max-width:190px}.writer-document-card button{padding:6px 8px;border:1px solid #9be5ad30;border-radius:7px;background:#8be3a40b;color:#c9e8d0;font-size:9px}.writer-documents-empty{padding:18px;text-align:center;color:#8fa397;font-size:10px}.writer-documents-note{margin-top:12px}@media(max-width:600px){.writer-documents{padding:14px}.writer-documents-head{align-items:flex-start;flex-direction:column}.writer-documents-head button{width:100%}.writer-documents-actions{grid-template-columns:1fr 1fr}.writer-documents-actions>button{grid-column:1/-1}.writer-document-card{flex-direction:column}.writer-document-card>div:last-child{max-width:none;justify-content:flex-start}}
 
 .writer-export{height:35px;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #8be3a44d;border-radius:9px;padding:0 11px;background:#8be3a414;color:#a8edb9;font-size:10px;font-weight:700}.writer-export:hover{background:#8be3a426}.writer-document-card>div:last-child{max-width:250px}@media(max-width:520px){.writer-editor-footer>div{flex-wrap:wrap}.writer-clear,.writer-copy,.writer-export{flex:1 1 38%;min-width:70px}}
+
+
+/* Fixed-screen nested AI Writer workspaces for phones and desktop. */
+.writer-page{height:calc(100dvh - 76px);min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:8px 0 10px;gap:10px}
+.writer-heading{flex:0 0 auto;margin:0;min-height:64px}
+.writer-heading h1{font-size:clamp(23px,3vw,34px);margin:4px 0}
+.writer-heading p{font-size:11px}
+.writer-heading-mark{width:42px;height:42px}
+.writer-tabs{display:flex;flex:0 0 auto;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;padding:4px 2px 7px;scrollbar-width:thin}
+.writer-tabs button{flex:0 0 auto;min-height:38px;padding:0 13px;border:1px solid #9be5ad30;border-radius:10px;background:#0b1c13;color:#a9c3b0;font-size:10px;font-weight:700;white-space:nowrap}
+.writer-tabs button.active{background:#9be8ad;color:#092114;border-color:#9be8ad}
+.writer-global-notice{flex:0 0 auto;margin:0;padding:8px 11px}
+.writer-panel-content{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:1px 2px 12px;scrollbar-width:thin}
+.writer-panel-content>.writer-workspace{min-height:100%;grid-template-columns:minmax(0,1fr)}
+.writer-write-panel .writer-controls{max-width:100%;padding:16px}
+.writer-write-panel .writer-field textarea{min-height:100px;max-height:24vh}
+.writer-editor-panel{min-height:100%;padding:16px}
+.writer-editor{min-height:220px}
+.writer-documents,.writer-translation,.writer-templates,.writer-export-panel{margin:0;max-height:none}
+.writer-export-panel{padding:18px;border:1px solid #9be5ad24;border-radius:16px;background:linear-gradient(145deg,#10251b,#0c1c15)}
+.writer-export-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.writer-export-actions button{min-height:45px;padding:9px;border:1px solid #8be3a44d;border-radius:10px;background:#8be3a414;color:#a8edb9;font-size:11px;font-weight:800}
+.writer-bottom-note{display:none}
+@media(max-width:720px){
+.writer-page{height:calc(100dvh - 58px - env(safe-area-inset-bottom));padding:5px 0 4px;gap:7px}
+.writer-heading{min-height:52px;margin:0}
+.writer-heading h1{font-size:25px}
+.writer-heading p{font-size:10px}
+.writer-heading-mark{width:38px;height:38px;border-radius:12px}
+.writer-tabs{gap:5px;padding:3px 1px 6px}
+.writer-tabs button{min-height:36px;padding:0 11px;font-size:10px}
+.writer-panel-content>.writer-workspace{display:block}
+.writer-write-panel .writer-controls{padding:13px}
+.writer-write-panel .writer-field{margin-bottom:10px}
+.writer-write-panel .writer-field textarea{min-height:76px;max-height:18vh}
+.writer-write-panel .writer-prompt-hint{margin-bottom:9px}
+.writer-write-panel .writer-privacy-note{margin-top:8px}
+.writer-editor-panel{min-height:100%;padding:12px}
+.writer-editor{min-height:34vh}
+.writer-editor-footer{gap:8px}
+.writer-editor-footer>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+.writer-export-actions{grid-template-columns:1fr}
+.writer-documents-list{max-height:none}
+}
+@media(min-width:721px){.writer-page{height:calc(100dvh - 76px);max-height:1000px}.writer-panel-content>.writer-workspace{grid-template-columns:minmax(0,1fr)}}
