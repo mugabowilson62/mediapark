@@ -209,7 +209,7 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
       const source = media.kind === "image" ? imageElement.current : element.current;
       const canvas = chromaCanvas.current;
       if (source && canvas) {
-        if (source instanceof HTMLVideoElement ? source.readyState >= 2 : source.complete && source.naturalWidth > 0) {
+        if (source instanceof HTMLVideoElement ? source.readyState >= 2 : source instanceof HTMLImageElement && source.complete && source.naturalWidth > 0) {
           try { drawChromaPreview(source as HTMLVideoElement | HTMLImageElement, canvas, clip); } catch { /* Keep preview responsive if a frame is unavailable. */ }
         }
       }
