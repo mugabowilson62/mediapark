@@ -13,6 +13,7 @@ const ProfilePage = lazy(() => import("./ProfilePage"));
 const CreatorCommunity = lazy(() => import("./CreatorCommunity"));
 const DirectMessages = lazy(() => import("./DirectMessages"));
 import AuthScreen from "./AuthScreen";
+import MyProjectsDashboard from "./MyProjectsDashboard";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
 import "./home-hero.css";
@@ -399,6 +400,7 @@ function App() {
           ) : activeNav === "Image lab" ? (
             <Suspense fallback={<div className="auth-loading">Opening Image Lab…</div>}><ImageLab /></Suspense>
           ) : (<>
+          <MyProjectsDashboard userId={session?.user.id ?? null} onOpenStudio={requestFeature} />
           <section className="mobile-dashboard" aria-label="Mediapark mobile home">
             <div className="mobile-welcome"><div><span className="mobile-eyebrow">YOUR CREATIVE UNIVERSE</span><h1>Welcome to <span>MPARK</span></h1><p>Create. Listen. Share.</p></div><span className="mobile-mark"><AudioLines size={25}/></span></div>
             <button className="mobile-featured" onClick={() => requestFeature("AI music")}><span className="mobile-featured-icon"><Sparkles size={25}/></span><span><small>CREATE SOMETHING NEW</small><b>AI Music Studio</b><em>Make your next beat</em></span><ChevronRight size={20}/></button>
