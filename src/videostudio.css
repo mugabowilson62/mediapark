@@ -1010,3 +1010,9 @@
   .vs-sticker-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .vs-sticker-grid button{font-size:22px}
 }
+
+/* Chroma-key preview canvas inherits the same frame sizing as video layers. */
+.vs-chroma-canvas{display:block;pointer-events:none}
+.vs-check-field{display:flex!important;grid-template-columns:18px 1fr;align-items:center;gap:9px}
+.vs-check-field input{width:16px;height:16px;accent-color:#8cf19a}
+.vs-color-panel input[type="color"]{width:42px;height:30px;padding:2px;border:1px solid var(--vs-line-strong);border-radius:7px;background:transparent}
