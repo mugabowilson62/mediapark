@@ -1279,6 +1279,32 @@ export default function VideoStudio() {
                 </section>
               )}
               {selectedTrack?.kind === "video" && selectedMedia && (
+                <section className="vs-color-panel" aria-label="Background removal">
+                  <div className="vs-color-head">
+                    <b>Background remover · Chroma Key</b>
+                    <button type="button" onClick={() => updateClip(selected.id, { chromaKeyEnabled: false, chromaKeyColor: "#00ff00", chromaKeyThreshold: 95, chromaKeySoftness: 45 })}>Reset</button>
+                  </div>
+                  <label className="vs-field vs-check-field">
+                    <input type="checkbox" checked={Boolean(selected.chromaKeyEnabled)} onChange={(e) => updateClip(selected.id, { chromaKeyEnabled: e.target.checked, chromaKeyColor: selected.chromaKeyColor ?? "#00ff00", chromaKeyThreshold: selected.chromaKeyThreshold ?? 95, chromaKeySoftness: selected.chromaKeySoftness ?? 45 })} />
+                    Remove solid-colour background
+                  </label>
+                  {selected.chromaKeyEnabled && (
+                    <>
+                      <label className="vs-field">Key colour
+                        <input type="color" value={selected.chromaKeyColor ?? "#00ff00"} onChange={(e) => updateClip(selected.id, { chromaKeyColor: e.target.value }, true)} onBlur={endEdit} />
+                      </label>
+                      <label className="vs-field">Colour range <output>{selected.chromaKeyThreshold ?? 95}</output>
+                        <input type="range" min={10} max={240} step={1} value={selected.chromaKeyThreshold ?? 95} onChange={(e) => updateClip(selected.id, { chromaKeyThreshold: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                      </label>
+                      <label className="vs-field">Edge softness <output>{selected.chromaKeySoftness ?? 45}</output>
+                        <input type="range" min={1} max={120} step={1} value={selected.chromaKeySoftness ?? 45} onChange={(e) => updateClip(selected.id, { chromaKeySoftness: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                      </label>
+                    </>
+                  )}
+                  <p className="vs-hint">Best with evenly lit green or blue screens. This lightweight keyer runs locally and is included in export. It does not remove arbitrary room or outdoor backgrounds.</p>
+                </section>
+              )}
+              {selectedTrack?.kind === "video" && selectedMedia && (
                 <>
                   <div className="vs-field">Framing
                     <div className="vs-segment">
