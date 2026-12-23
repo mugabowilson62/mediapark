@@ -40,7 +40,7 @@ export default function WriteMessage() {
     if (!draft.includes(findText)) { setNotice("That text was not found in the canvas."); return; }
     updateDraft(draft.split(findText).join(replaceText)); setNotice("All matching text has been replaced.");
   };
-  const wordCount = draft.trim() ? draft.trim().split(/\\s+/).length : 0;
+  const wordCount = draft.trim() ? draft.trim().split(/\s+/).length : 0;
 
   return <section className="writer-page" aria-labelledby="writer-title">
     <div className="writer-heading"><div><div className="writer-eyebrow"><Sparkles size={14}/> MPARK CREATIVE TOOLS</div><h1 id="writer-title">Write <span>Message</span></h1><p>Turn your ideas into clear, thoughtful words.</p></div><div className="writer-heading-mark"><WandSparkles size={27}/></div></div>
@@ -58,9 +58,9 @@ export default function WriteMessage() {
         <div className="writer-section-title"><span>02</span><div><b>Your writing canvas</b><small>Review and edit your content.</small></div><FileText size={18}/></div>
         <div className="writer-edit-toolbar" role="toolbar" aria-label="Writing tools">
           <button type="button" onClick={undo} disabled={!history.length}><Undo2 size={15}/> Undo</button>
-          <button type="button" onClick={() => localEdit("Extra spaces and blank lines cleaned.", (text) => text.split("\\n").map((line) => line.replace(/[ \\t]+/g, " ").trim()).filter(Boolean).join("\\n\\n").trim())}><Eraser size={15}/> Clean format</button>
-          <button type="button" onClick={() => localEdit("Text changed to sentence case.", (text) => text.toLowerCase().replace(/(^|[.!?]\\s+)([a-z])/g, (_, lead: string, letter: string) => lead + letter.toUpperCase()))}><CaseSensitive size={15}/> Sentence case</button>
-          <button type="button" onClick={() => localEdit("Paragraph spacing normalized.", (text) => text.replace(/\\r\\n/g, "\\n").replace(/\\n{3,}/g, "\\n\\n").trim())}><AlignLeft size={15}/> Paragraphs</button>
+          <button type="button" onClick={() => localEdit("Extra spaces and blank lines cleaned.", (text) => text.split("\n").map((line) => line.replace(/[ \t]+/g, " ").trim()).filter(Boolean).join("\n\n").trim())}><Eraser size={15}/> Clean format</button>
+          <button type="button" onClick={() => localEdit("Text changed to sentence case.", (text) => text.toLowerCase().replace(/(^|[.!?]\s+)([a-z])/g, (_, lead: string, letter: string) => lead + letter.toUpperCase()))}><CaseSensitive size={15}/> Sentence case</button>
+          <button type="button" onClick={() => localEdit("Paragraph spacing normalized.", (text) => text.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim())}><AlignLeft size={15}/> Paragraphs</button>
           <button type="button" onClick={() => setShowFindReplace((value) => !value)}><Search size={15}/> Find & replace</button>
         </div>
         {showFindReplace && <div className="writer-find-replace"><label><span>Find</span><input value={findText} onChange={(event) => setFindText(event.target.value)} placeholder="Text to find"/></label><label><span>Replace with</span><input value={replaceText} onChange={(event) => setReplaceText(event.target.value)} placeholder="Replacement text"/></label><button type="button" onClick={replaceAll}>Replace all</button></div>}
