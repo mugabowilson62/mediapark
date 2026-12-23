@@ -311,7 +311,7 @@ function App() {
             </button>
             {isExpanded && <div className="nav-subitems">
               {group.items.map(({ name, icon: Icon }) => (
-                <button className={"nav-item " + (activeNav === name ? "active" : "")} aria-current={activeNav === name ? "page" : undefined} key={name} onClick={() => { handleNavigation(name); if (!["Home", "Discover", "Videos", "Music", "Live news", "Community", "Saved", "Write Message", "Video studio", "Audio studio"].includes(name)) showNotice(name); }}>
+                <button className={"nav-item " + (activeNav === name ? "active" : "")} aria-current={activeNav === name ? "page" : undefined} key={name} onClick={() => { handleNavigation(name); if (!["Home", "Discover", "Videos", "Music", "Live news", "Community", "Find friends", "Messages", "Saved", "Write Message", "Video studio", "Audio studio"].includes(name)) showNotice(name); }}>
                   <Icon size={18} strokeWidth={1.8} /><span>{name}</span>{name === "Messages" && <i className="unread-dot" />}
                 </button>
               ))}
