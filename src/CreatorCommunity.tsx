@@ -233,6 +233,7 @@ export default function CreatorCommunity({ onMessage }: { onMessage: (creator: {
             <div className="community-stats"><span>{creatorPosts.length} recent posts</span></div>
             {selectedCreator.id !== userId && <button className={"creator-follow " + (isFollowingCreator ? "is-following" : "")} onClick={() => { void toggleFollow(selectedCreator.id); }} disabled={followBusy === selectedCreator.id}>{isFollowingCreator ? "Following" : "Follow creator"}</button>}
             {selectedCreator.id !== userId && <button className="creator-follow" onClick={() => onMessage({ id: selectedCreator.id, name: creatorName })}><MessageCircle size={16} /> Message</button>}
+            {selectedCreator.id !== userId && <button className="creator-follow" onClick={() => onMessage({ id: selectedCreator.id, name: creatorName })}><MessageCircle size={16} /> Message</button>}
           </div>
         </div>
         <section className="community-feed-section">
@@ -295,6 +296,7 @@ export default function CreatorCommunity({ onMessage }: { onMessage: (creator: {
             <div className="creator-card-avatar">{creator.avatar_url ? <img src={creator.avatar_url} alt="" loading="lazy" /> : <UserRound size={27} />}</div>
             <div className="creator-card-body"><button className="creator-profile-link" onClick={() => setSelectedCreatorId(creator.id)}>{name} <span>View profile →</span></button><p className="creator-username">{creator.username ? "@" + creator.username : "MediaPark member"}</p><p className="creator-bio">{creator.bio?.trim() || "Exploring ideas and creating in MediaPark."}</p>
               <button className={"creator-follow " + (isFollowing ? "is-following" : "")} onClick={() => { void toggleFollow(creator.id); }} disabled={followBusy === creator.id} aria-pressed={isFollowing}>{isFollowing ? <UserCheck size={16} /> : <UserPlus size={16} />}{isFollowing ? "Following" : "Follow creator"}</button>
+              <button className="creator-follow" onClick={() => onMessage({ id: creator.id, name })}><MessageCircle size={16} /> Message</button>
               <button className="creator-follow" onClick={() => onMessage({ id: creator.id, name })}><MessageCircle size={16} /> Message</button>
             </div>
           </article>;
