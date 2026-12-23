@@ -94,6 +94,12 @@ export default function WriteMessage() {
   };
   const wordCount = draft.trim() ? draft.trim().split(/\s+/).length : 0;
 
+  const saveDocument = () => { if (!draft.trim()) { setNotice("Write some content before saving a document."); return; } const now = Date.now(); const id = activeDocumentId || (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(now)); const next: SavedDocument = { id, title: documentTitle.trim() || "Untitled document", content: draft, folder: documentFolder, updatedAt: now }; setDocuments(previous => [next, ...previous.filter(item => item.id !== id)]); setActiveDocumentId(id); setNotice("Document saved on this device."); };
+  const createDocument = () => { setDraft(""); setActiveDocumentId(null); setDocumentTitle("Untitled document"); setDocumentFolder("General"); setHistory([]); setNotice("New document started. Save it when ready."); };
+  const openDocument = (item: SavedDocument) => { setDraft(item.content); setActiveDocumentId(item.id); setDocumentTitle(item.title); setDocumentFolder(item.folder); setHistory([]); setNotice("Opened " + item.title + "."); };
+  const renameDocument = (item: SavedDocument) => { const nextTitle = window.prompt("Rename document", item.title); if (nextTitle?.trim()) setDocuments(previous => previous.map(doc => doc.id === item.id ? { ...doc, title: nextTitle.trim(), updatedAt: Date.now() } : doc)); };
+  const deleteDocument = (item: SavedDocument) => { if (!window.confirm("Delete " + item.title + "? This cannot be undone.")) return; setDocuments(previous => previous.filter(doc => doc.id !== item.id)); if (activeDocumentId === item.id) { setActiveDocumentId(null); setDraft(""); setDocumentTitle("Untitled document"); } setNotice("Document deleted from this device."); };
+  const exportDocument = (item: SavedDocument) => { const blob = new Blob([item.content], { type: "text/plain;charset=utf-8" }); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = (item.title.replace(/[^a-z0-9-_ ]/gi, "").trim() || "document") + ".txt"; link.click(); URL.revokeObjectURL(url); };
   return <section className="writer-page" aria-labelledby="writer-title">
     <div className="writer-heading"><div><div className="writer-eyebrow"><Sparkles size={14}/> MPARK CREATIVE TOOLS</div><h1 id="writer-title">Write <span>Message</span></h1><p>Turn your ideas into clear, thoughtful words.</p></div><div className="writer-heading-mark"><WandSparkles size={27}/></div></div>
     <div className="writer-workspace">
