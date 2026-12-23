@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
-import { ArrowLeft, FileText, Image as ImageIcon, MessageCircle, Paperclip, Search, Send, Video, X } from "lucide-react";
+import { ArrowLeft, FileText, MessageCircle, Paperclip, Search, Send, Video, X } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import { useAuth } from "./AuthContext";
 import "./direct-messages.css";
@@ -22,7 +22,6 @@ export default function DirectMessages({ initialRecipient, onClearRecipient }: {
   const { session } = useAuth();
   const userId = session?.user.id ?? "";
   const [conversations, setConversations] = useState<Conversation[]>([]);
-  const [profiles, setProfiles] = useState<Profile[]>([]);
   const [activeId, setActiveId] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
@@ -48,7 +47,6 @@ export default function DirectMessages({ initialRecipient, onClearRecipient }: {
     if (!otherIds.length) { setConversations([]); setLoading(false); return; }
     const { data: people } = await supabase.from("profiles").select("id,username,full_name,avatar_url").in("id", otherIds);
     const peopleMap = new Map(((people ?? []) as Profile[]).map((person) => [person.id, person]));
-    setProfiles((people ?? []) as Profile[]);
     const latestByConversation = new Map<string, { body: string; created_at: string }>();
     for (const message of messageRows ?? []) if (!latestByConversation.has(message.conversation_id)) latestByConversation.set(message.conversation_id, message);
     const next = (members ?? []).flatMap((member) => {
