@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 import "./videostudio.css";
 import ExportPaywall from "./ExportPaywall";
+import { useAuth } from "./AuthContext";
+import { supabase } from "./lib/supabase";
 import { checkExportAccess, recordSuccessfulExport } from "./lib/exportAccess";
 import {
   ASPECTS, type Aspect, type Clip, type Media, type Project, type Track, type TrackKind, type TitleStyle,
@@ -186,7 +188,11 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
       if (el.readyState < HTMLMediaElement.HAVE_METADATA || !Number.isFinite(el.duration)) return;
       const target = clamp(local, 0, Math.max(0, el.duration - 0.04));
       try {
-        if (Math.abs(el.currentTime - target) > (playing ? 0.35 : 0.04)) el.currentTime = target;
+        // While playing, let the browser's video clock advance naturally.
+        // Seeking on every React playhead update makes Android preview stutter.
+        if (!playing || el.paused) {
+          if (Math.abs(el.currentTime - target) > 0.08) el.currentTime = target;
+        }
       } catch { /* Wait for the decoder's next loadeddata event. */ }
       if (playing && el.paused) void el.play().catch(() => undefined);
       else if (!playing && !el.paused) el.pause();
@@ -245,8 +251,9 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
 /* Export dialog                                                       */
 /* ------------------------------------------------------------------ */
 
-function ExportDialog({ project, media, aspect, name, onClose }: {
+function ExportDialog({ project, media, aspect, name, onClose, onPost }: {
   project: Project; media: Map<string, Media>; aspect: Aspect; name: string; onClose: () => void;
+  onPost: (blob: Blob, extension: string) => Promise<void>;
 }) {
   const [resolution, setResolution] = useState(720);
   const formats = useMemo(() => availableFormats(), []);
@@ -254,7 +261,9 @@ function ExportDialog({ project, media, aspect, name, onClose }: {
   const [phase, setPhase] = useState<"idle" | "rendering" | "done" | "error" | "paywall">("idle");
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState("");
-  const [result, setResult] = useState<{ url: string; size: number; extension: string } | null>(null);
+  const [result, setResult] = useState<{ url: string; size: number; extension: string; blob: Blob } | null>(null);
+  const [posting, setPosting] = useState(false);
+  const [postMessage, setPostMessage] = useState("");
   const abortRef = useRef<AbortController | null>(null);
   const urlRef = useRef<string | null>(null);
   const length = project.clips.reduce((end, c) => Math.max(end, c.start + c.duration), 0);
@@ -294,7 +303,7 @@ function ExportDialog({ project, media, aspect, name, onClose }: {
       if (!recorded.allowed) { setPhase("paywall"); return; }
       const url = URL.createObjectURL(output.blob);
       urlRef.current = url;
-      setResult({ url, size: output.blob.size, extension: output.extension });
+      setResult({ url, size: output.blob.size, extension: output.extension, blob: output.blob });
       setPhase("done");
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return;
@@ -350,6 +359,13 @@ function ExportDialog({ project, media, aspect, name, onClose }: {
             <video className="vs-result" src={result.url} controls playsInline />
             <p className="vs-hint">Ready: {(result.size / 1048576).toFixed(1)} MB, {result.extension.toUpperCase()} file.</p>
             <a className="vs-cta" href={result.url} download={fileName + "." + result.extension}><Download size={16} /> Download video</a>
+            <button className="vs-secondary vs-post-explore" disabled={posting} onClick={async () => {
+              setPosting(true); setPostMessage("");
+              try { await onPost(result.blob, result.extension); setPostMessage("Published to Explore Videos."); }
+              catch (error) { setPostMessage(error instanceof Error ? error.message : "Could not publish this video."); }
+              finally { setPosting(false); }
+            }}>{posting ? "Posting…" : "Post to Explore Videos"}</button>
+            {postMessage && <p className={postMessage.startsWith("Published") ? "vs-hint" : "vs-alert"} role="status">{postMessage}</p>}
           </div>
         )}
 
@@ -370,7 +386,8 @@ function ExportDialog({ project, media, aspect, name, onClose }: {
 /* Studio                                                              */
 /* ------------------------------------------------------------------ */
 
-export default function VideoStudio() {
+export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplore?: () => void } = {}) {
+  const { session } = useAuth();
   const [media, setMedia] = useState<Media[]>([]);
   const [project, setProject] = useState<Project>(() => ({ tracks: defaultTracks(), clips: [] }));
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -1044,6 +1061,30 @@ export default function VideoStudio() {
   const empty = project.clips.length === 0;
   const saveLabel = saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "Saved in this browser";
 
+  const postExportedVideo = async (blob: Blob, extension: string) => {
+    const userId = session?.user.id;
+    if (!userId) throw new Error("Sign in to MediaPark before posting a video.");
+    if (blob.size > 50 * 1024 * 1024) throw new Error("This export is over the 50 MB Explore upload limit. Export at 480p or shorten the video, then try again.");
+    const safeExtension = extension.toLowerCase() === "mp4" ? "mp4" : "webm";
+    const path = userId + "/" + crypto.randomUUID() + "." + safeExtension;
+    const { error: uploadError } = await supabase.storage.from("creator-videos").upload(path, blob, {
+      contentType: blob.type || (safeExtension === "mp4" ? "video/mp4" : "video/webm"),
+      upsert: false, cacheControl: "3600",
+    });
+    if (uploadError) throw new Error("Upload failed: " + uploadError.message);
+    const duration = Math.max(1, Math.ceil(project.clips.reduce((end, clip) => Math.max(end, clip.start + clip.duration), 0)));
+    const { error: insertError } = await supabase.from("creator_videos").insert({
+      author_id: userId, storage_path: path, title: projectName.trim().slice(0, 120) || "My MediaPark video",
+      description: "Edited with MediaPark Video Studio.", hashtags: ["mediapark"], category: "Other",
+      audience: "public", duration_seconds: duration, file_size_bytes: blob.size,
+    });
+    if (insertError) {
+      await supabase.storage.from("creator-videos").remove([path]);
+      throw new Error("The video uploaded, but its post could not be saved: " + insertError.message);
+    }
+    onNavigateToExplore?.();
+  };
+
   return (
     <section className={"vs mobile-panel-" + mobilePanel + (project.clips.length > 0 ? " has-timeline" : "")} aria-label="Video studio" onClick={(event) => {
       const button = (event.target as HTMLElement).closest("button");
@@ -1519,7 +1560,7 @@ export default function VideoStudio() {
           <span>Video, music and photos are placed on the timeline.</span>
         </div>
       )}
-      {exportOpen && <ExportDialog project={project} media={mediaMap} aspect={aspect} name={projectName} onClose={() => setExportOpen(false)} />}
+      {exportOpen && <ExportDialog project={project} media={mediaMap} aspect={aspect} name={projectName} onClose={() => setExportOpen(false)} onPost={postExportedVideo} />}
     </section>
   );
 }
