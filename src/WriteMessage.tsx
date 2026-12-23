@@ -61,7 +61,6 @@ export default function WriteMessage() {
   const [documentSearch, setDocumentSearch] = useState("");
   const [documentFolder, setDocumentFolder] = useState("General");
   const [documentTitle, setDocumentTitle] = useState("Untitled document");
-  const [showDocuments, setShowDocuments] = useState(true);
   useEffect(() => { try { localStorage.setItem(DOCUMENTS_KEY, JSON.stringify(documents)); } catch { setNotice("Device storage is full. Export or delete an old document to free space."); } }, [documents]);
 
   const updateDraft = (next: string) => { setHistory((previous) => [...previous.slice(-19), draft]); setDraft(next); };
