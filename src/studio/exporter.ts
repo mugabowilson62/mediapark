@@ -80,14 +80,20 @@ function colorFilter(clip: Clip): string {
 function drawFitted(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw: number, sh: number, cw: number, ch: number, clip: Clip, alpha: number, time: number) {
   if (!sw || !sh || alpha <= 0) return;
   const base = clip.fit === "cover" ? Math.max(cw / sw, ch / sh) : Math.min(cw / sw, ch / sh);
-  const scale = base * clip.zoom;
+  const duration = clip.transitionDuration ?? 0.6;
+  const progress = clip.transitionIn && clip.transitionIn !== "none" && duration > 0 ? clamp((time - clip.start) / duration, 0, 1) : 1;
+  const transition = clip.transitionIn ?? "none";
+  const transitionAlpha = transition === "fade" ? progress : 1;
+  const transitionScale = transition === "zoom" ? 0.72 + progress * 0.28 : 1;
+  const scale = base * clip.zoom * transitionScale;
   const w = sw * scale;
   const h = sh * scale;
-  ctx.globalAlpha = clamp(alpha, 0, 1);
+  const offsetX = transition === "slide-left" ? (1 - progress) * cw : transition === "slide-right" ? (progress - 1) * cw : 0;
+  ctx.save();
+  ctx.globalAlpha = clamp(alpha * transitionAlpha, 0, 1);
   ctx.filter = colorFilter(clip);
-  ctx.drawImage(source, (cw - w) / 2, (ch - h) / 2, w, h);
-  ctx.filter = "none";
-  ctx.globalAlpha = 1;
+  ctx.drawImage(source, (cw - w) / 2 + offsetX, (ch - h) / 2, w, h);
+  ctx.restore();
 }
 
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
