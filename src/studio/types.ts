@@ -49,6 +49,9 @@ export type Clip = {
   opacity: number;
   fadeIn: number;
   fadeOut: number;
+  /** Entrance transition rendered in preview and final export. */
+  transitionIn?: ClipTransition;
+  transitionDuration?: number;
   fit: Fit;
   zoom: number;
   text?: string;
