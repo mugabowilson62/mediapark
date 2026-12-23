@@ -28,7 +28,7 @@ import { availableFormats, exportSupported, exportVideo, frameSize } from "./stu
 /* Constants                                                           */
 /* ------------------------------------------------------------------ */
 
-const LABEL_W = 138;
+const LABEL_W = typeof window !== "undefined" && window.matchMedia("(max-width: 760px)").matches ? 86 : 138;
 // Keep timeline coordinates synchronized with the compact mobile track rows.
 const TRACK_H = typeof window !== "undefined" && window.matchMedia("(max-width: 720px)").matches ? 29 : 48;
 const RULER_H = 30;
@@ -393,11 +393,11 @@ export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplo
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [playhead, setPlayhead] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [pps, setPps] = useState(60);
+  const [pps, setPps] = useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 760px)").matches ? 18 : 60);
   const [snapOn, setSnapOn] = useState(true);
   const [aspect, setAspect] = useState<Aspect>("16:9");
   const [panelTab, setPanelTab] = useState<"media" | "text">("media");
-  const [mobilePanel, setMobilePanel] = useState<"media" | "settings">("media");
+  const [mobilePanel, setMobilePanel] = useState<"media" | "settings" | "closed">("closed");
   const [projectName, setProjectName] = useState("Untitled video");
   const [status, setStatus] = useState("Add video, music or photos to begin.");
   const [ready, setReady] = useState(false);
@@ -659,6 +659,8 @@ export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplo
         setMedia((previous) => [...previous, ...added]);
         mediaRef.current = [...mediaRef.current, ...added];
         setPanelTab("media");
+        setMobilePanel("closed");
+        if (window.matchMedia("(max-width: 760px)").matches) setPps(18);
         for (const item of added) {
           void saveMedia(item).catch(() => { setSaveState("error"); flash("Cloud backup failed. Check your connection and the 50 MB per-file limit."); });
           // Thumbnail/waveform work is deferred and disabled on constrained devices.
@@ -1106,10 +1108,10 @@ export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplo
         <button className="vs-export" onClick={() => { setPlaying(false); setExportOpen(true); }} disabled={empty} title={empty ? "Add a clip to export" : "Render your video to a file"}><Download size={16} /> Export</button>
       </header>
 
-      <nav className="vs-mobile-tabs" aria-label="Video editor panels">
-        <button type="button" className={mobilePanel === "media" ? "active" : ""} aria-pressed={mobilePanel === "media"} onClick={() => setMobilePanel("media")}><Film size={15} /> Media</button>
-        <button type="button" className={mobilePanel === "settings" ? "active" : ""} aria-pressed={mobilePanel === "settings"} onClick={() => setMobilePanel("settings")}><Clapperboard size={15} /> Edit / Project</button>
-        <button type="button" className="vs-gallery-tab" onClick={() => pickFiles(true, "video")}><Upload size={15} /> Gallery</button>
+      <nav className="vs-mobile-tabs" aria-label="Video editor tools">
+        <button type="button" onClick={() => pickFiles(true, "video")}><Upload size={15} /> Import video</button>
+        <button type="button" className={mobilePanel === "settings" ? "active" : ""} aria-pressed={mobilePanel === "settings"} onClick={() => setMobilePanel((value) => value === "settings" ? "closed" : "settings")}><Clapperboard size={15} /> Clip tools</button>
+        <button type="button" className={mobilePanel === "media" && panelTab === "text" ? "active" : ""} aria-pressed={mobilePanel === "media" && panelTab === "text"} onClick={() => { setPanelTab("text"); setMobilePanel((value) => value === "media" ? "closed" : "media"); }}><Type size={15} /> Text & stickers</button>
       </nav>
 
       <div className="vs-main">
@@ -1409,7 +1411,7 @@ export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplo
       </div>
 
       {/* The timeline appears after media has been placed in the project. */}
-      {project.clips.length > 0 && <div className="vs-panel vs-bottom">
+      <div className="vs-panel vs-bottom">
         <div className="vs-transport">
           <div className="vs-timecode" aria-label="Current time"><b>{timecode(playhead)}</b><span>/ {timecode(contentEnd)}</span></div>
           <div className="vs-controls">
@@ -1551,7 +1553,7 @@ export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplo
             <ToolButton icon={ImageIcon} label="Import" onClick={() => pickFiles(false)} />
           </div>
         </div>
-      </div>}
+      </div>
 
       {fileDrag && (
         <div className="vs-drop-overlay" aria-hidden="true">
