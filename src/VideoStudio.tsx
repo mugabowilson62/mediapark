@@ -299,6 +299,7 @@ export default function VideoStudio() {
   const [snapOn, setSnapOn] = useState(true);
   const [aspect, setAspect] = useState<Aspect>("16:9");
   const [panelTab, setPanelTab] = useState<"media" | "text">("media");
+  const [mobilePanel, setMobilePanel] = useState<"media" | "settings">("media");
   const [projectName, setProjectName] = useState("Untitled video");
   const [status, setStatus] = useState("Add video, music or photos to begin.");
   const [ready, setReady] = useState(false);
@@ -326,6 +327,7 @@ export default function VideoStudio() {
   const rulerRef = useRef<HTMLDivElement>(null);
   const lanesRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const videoFileRef = useRef<HTMLInputElement>(null);
   const addAfterPick = useRef(false);
   const dragDepth = useRef(0);
   const draggingMedia = useRef<string | null>(null);
@@ -573,7 +575,7 @@ export default function VideoStudio() {
     }
   };
 
-  const pickFiles = (addToTimeline: boolean) => {
+  const pickFiles = (addToTimeline: boolean, source: "all" | "video" = "all") => {
     addAfterPick.current = addToTimeline;
 
     // Android may suspend or recreate an installed PWA while the system
@@ -587,7 +589,8 @@ export default function VideoStudio() {
 
     // Keep this synchronous in the click gesture: Android Chrome can block
     // file pickers opened after an awaited operation.
-    fileRef.current?.click();
+    const picker = source === "video" ? videoFileRef.current : fileRef.current;
+    picker?.click();
   };
   const onPicked = (event: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.currentTarget.files ?? []);
@@ -950,11 +953,12 @@ export default function VideoStudio() {
   const saveLabel = saveState === "saving" ? "Saving…" : saveState === "error" ? "Not saved" : "Saved in this browser";
 
   return (
-    <section className="vs" aria-label="Video studio" onClick={(event) => {
+    <section className={"vs mobile-panel-" + mobilePanel + (project.clips.length > 0 ? " has-timeline" : "")} aria-label="Video studio" onClick={(event) => {
       const button = (event.target as HTMLElement).closest("button");
       if (event.detail > 0 && button) button.blur();
     }} onDragEnter={rootDragEnter} onDragLeave={rootDragLeave} onDragOver={rootDragOver} onDrop={rootDrop}>
       <input ref={fileRef} type="file" accept="video/*,audio/*,image/*,.mkv,.mov,.m4v,.flac,.opus" multiple hidden onChange={onPicked} />
+      <input ref={videoFileRef} type="file" accept="video/*,.mp4,.m4v,.mov,.webm,.mkv,.3gp" multiple hidden onChange={onPicked} />
 
       <header className="vs-head">
         <div className="vs-head-title">
@@ -969,6 +973,12 @@ export default function VideoStudio() {
         <button className="vs-export" onClick={() => { setPlaying(false); setExportOpen(true); }} disabled={empty} title={empty ? "Add a clip to export" : "Render your video to a file"}><Download size={16} /> Export</button>
       </header>
 
+      <nav className="vs-mobile-tabs" aria-label="Video editor panels">
+        <button type="button" className={mobilePanel === "media" ? "active" : ""} aria-pressed={mobilePanel === "media"} onClick={() => setMobilePanel("media")}><Film size={15} /> Media</button>
+        <button type="button" className={mobilePanel === "settings" ? "active" : ""} aria-pressed={mobilePanel === "settings"} onClick={() => setMobilePanel("settings")}><Clapperboard size={15} /> Edit / Project</button>
+        <button type="button" className="vs-gallery-tab" onClick={() => pickFiles(true, "video")}><Upload size={15} /> Gallery</button>
+      </nav>
+
       <div className="vs-main">
         {/* Media panel */}
         <aside className="vs-panel vs-media" aria-label="Media panel">
@@ -982,11 +992,12 @@ export default function VideoStudio() {
           {panelTab === "media" ? (
             media.length === 0 ? (
               <div className="vs-bin-empty">
-                <button className="vs-dropzone" onClick={() => pickFiles(true)}>
+                <button className="vs-dropzone" onClick={() => pickFiles(true, "video")}>
                   <Upload size={24} />
-                  <b>Import your media</b>
-                  <span>Video, music or photos from your device. You can also drop files here.</span>
+                  <b>Import video from phone gallery</b>
+                  <span>Choose a video from your device gallery. It will be added straight to the timeline.</span>
                 </button>
+                <button className="vs-dropzone-more" type="button" onClick={() => pickFiles(true)}>Add audio or photos</button>
               </div>
             ) : (
               <>
