@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Heart, MessageCircle, Plus, Upload, X, Play, Eye, Users, Lock, Hash, UserRound, Send, LoaderCircle, Video as VideoIcon } from "lucide-react";
+import { Heart, MessageCircle, Plus, Upload, X, Eye, Users, Lock, Hash, UserRound, Send, LoaderCircle, Video as VideoIcon } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import { useAuth } from "./AuthContext";
 import "./creator-videos.css";
