@@ -1131,7 +1131,10 @@ export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplo
               <button role="tab" aria-selected={panelTab === "media"} className={panelTab === "media" ? "active" : ""} onClick={() => setPanelTab("media")}><Film size={14} /> Media</button>
               <button role="tab" aria-selected={panelTab === "text"} className={panelTab === "text" ? "active" : ""} onClick={() => setPanelTab("text")}><Type size={14} /> Text</button>
             </div>
-            <button className="vs-icon-btn" onClick={() => pickFiles(true)} aria-label="Import media" title="Import video, audio or photos"><Upload size={16} /></button>
+            <div className="vs-panel-head-actions">
+              <button className="vs-icon-btn" onClick={() => pickFiles(true)} aria-label="Import media" title="Import video, audio or photos"><Upload size={16} /></button>
+              <button className="vs-icon-btn vs-mobile-close" onClick={() => setMobilePanel("closed")} aria-label="Close media tools"><X size={16} /></button>
+            </div>
           </div>
           {panelTab === "media" ? (
             media.length === 0 ? (
@@ -1232,7 +1235,7 @@ export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplo
 
         {/* Inspector */}
         <aside className="vs-panel vs-inspector" aria-label="Inspector">
-          <div className="vs-panel-head"><b>{selected ? "Clip settings" : "Project"}</b></div>
+          <div className="vs-panel-head"><b>{selected ? "Clip settings" : "Project"}</b><button className="vs-icon-btn vs-mobile-close" onClick={() => setMobilePanel("closed")} aria-label="Close clip settings"><X size={16} /></button></div>
           {selected ? (
             <div className="vs-fields">
               <label className="vs-field">Name
