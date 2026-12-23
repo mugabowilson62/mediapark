@@ -3,6 +3,7 @@ export type TrackKind = "title" | "video" | "audio";
 export type TitleStyle = "center" | "lower" | "subtitle";
 export type Aspect = "16:9" | "9:16" | "1:1";
 export type Fit = "contain" | "cover";
+export type ClipTransition = "none" | "fade" | "slide-left" | "slide-right" | "zoom";
 
 export const ASPECTS: Record<Aspect, number> = { "16:9": 16 / 9, "9:16": 9 / 16, "1:1": 1 };
 
@@ -48,6 +49,9 @@ export type Clip = {
   opacity: number;
   fadeIn: number;
   fadeOut: number;
+  /** Entrance transition rendered in preview and final export. */
+  transitionIn?: ClipTransition;
+  transitionDuration?: number;
   fit: Fit;
   zoom: number;
   text?: string;

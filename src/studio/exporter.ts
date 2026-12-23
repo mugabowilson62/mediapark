@@ -77,17 +77,23 @@ function colorFilter(clip: Clip): string {
   return `brightness(${Math.pow(2, exposure) * Math.max(0.05, 1 + lift) / gamma}) contrast(${contrast * gain}) saturate(${saturation}) hue-rotate(${hue}deg) sepia(${warm})`;
 }
 
-function drawFitted(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw: number, sh: number, cw: number, ch: number, clip: Clip, alpha: number) {
+function drawFitted(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw: number, sh: number, cw: number, ch: number, clip: Clip, alpha: number, time: number) {
   if (!sw || !sh || alpha <= 0) return;
   const base = clip.fit === "cover" ? Math.max(cw / sw, ch / sh) : Math.min(cw / sw, ch / sh);
-  const scale = base * clip.zoom;
+  const duration = clip.transitionDuration ?? 0.6;
+  const progress = clip.transitionIn && clip.transitionIn !== "none" && duration > 0 ? clamp((time - clip.start) / duration, 0, 1) : 1;
+  const transition = clip.transitionIn ?? "none";
+  const transitionAlpha = transition === "fade" ? progress : 1;
+  const transitionScale = transition === "zoom" ? 0.72 + progress * 0.28 : 1;
+  const scale = base * clip.zoom * transitionScale;
   const w = sw * scale;
   const h = sh * scale;
-  ctx.globalAlpha = clamp(alpha, 0, 1);
+  const offsetX = transition === "slide-left" ? (1 - progress) * cw : transition === "slide-right" ? (progress - 1) * cw : 0;
+  ctx.save();
+  ctx.globalAlpha = clamp(alpha * transitionAlpha, 0, 1);
   ctx.filter = colorFilter(clip);
-  ctx.drawImage(source, (cw - w) / 2, (ch - h) / 2, w, h);
-  ctx.filter = "none";
-  ctx.globalAlpha = 1;
+  ctx.drawImage(source, (cw - w) / 2 + offsetX, (ch - h) / 2, w, h);
+  ctx.restore();
 }
 
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
@@ -352,8 +358,8 @@ export async function exportVideo(options: ExportOptions): Promise<ExportResult>
         const { clip } = r;
         if (t < clip.start || t >= clip.start + clip.duration) continue;
         const alpha = clip.opacity * fadeFactor(clip, t);
-        if (r.image && r.image.naturalWidth) drawFitted(ctx, r.image, r.image.naturalWidth, r.image.naturalHeight, cw, ch, clip, alpha);
-        else if (r.element instanceof HTMLVideoElement && r.element.readyState >= 2) drawFitted(ctx, r.element, r.element.videoWidth, r.element.videoHeight, cw, ch, clip, alpha);
+        if (r.image && r.image.naturalWidth) drawFitted(ctx, r.image, r.image.naturalWidth, r.image.naturalHeight, cw, ch, clip, alpha, t);
+        else if (r.element instanceof HTMLVideoElement && r.element.readyState >= 2) drawFitted(ctx, r.element, r.element.videoWidth, r.element.videoHeight, cw, ch, clip, alpha, t);
       }
       for (const clip of titles) {
         if (t >= clip.start && t < clip.start + clip.duration) drawTitle(ctx, clip, cw, ch, clip.opacity * fadeFactor(clip, t));
