@@ -796,3 +796,153 @@
   .vs-dialog-scrim { padding: 8px !important; }
   .vs-dialog { width: min(100%, 480px) !important; max-height: calc(100dvh - 90px) !important; overflow-y: auto !important; }
 }
+
+
+/* Mobile editor: keep preview and timeline together; open tools as overlays. */
+@media (max-width:720px) {
+  .studio-active .page-content.studio-page {
+    display:flex !important;
+    flex-direction:column !important;
+    min-height:0 !important;
+    height:calc(100dvh - 108px) !important;
+    max-height:calc(100dvh - 108px) !important;
+    overflow:hidden !important;
+    padding:5px 6px 4px !important;
+  }
+  .vs {
+    position:relative !important;
+    display:flex !important;
+    flex:1 1 auto !important;
+    flex-direction:column !important;
+    gap:5px !important;
+    width:100% !important;
+    height:100% !important;
+    min-height:0 !important;
+    max-height:100% !important;
+    overflow:hidden !important;
+  }
+  .vs-head {
+    order:1 !important;
+    flex:0 0 36px !important;
+    min-height:36px !important;
+    flex-wrap:nowrap !important;
+    gap:5px !important;
+  }
+  .vs-head-icon { width:29px !important;height:29px !important;border-radius:8px !important; }
+  .vs-name { font-size:12px !important;max-width:150px !important; }
+  .vs-status,.vs-save,.vs-secondary { display:none !important; }
+  .vs-export { margin-left:auto !important;min-height:32px !important;padding:0 9px !important;font-size:10px !important; }
+  .vs-mobile-tabs {
+    order:2 !important;
+    flex:0 0 32px !important;
+    min-height:32px !important;
+    display:grid !important;
+    grid-template-columns:1fr 1.25fr 1fr !important;
+    gap:4px !important;
+    margin:0 !important;
+  }
+  .vs-mobile-tabs button { min-height:30px !important;font-size:9px !important;padding:2px 5px !important; }
+  .vs-main { display:contents !important; }
+  .vs-preview {
+    order:3 !important;
+    flex:0 1 31% !important;
+    width:100% !important;
+    min-height:112px !important;
+    max-height:31dvh !important;
+    padding:4px !important;
+    overflow:hidden !important;
+  }
+  .vs-stage { min-height:0 !important;max-height:100% !important; }
+  .vs-frame { max-height:100% !important;max-width:100% !important; }
+  .vs-media,.vs-inspector {
+    position:absolute !important;
+    z-index:35 !important;
+    inset:73px 0 0 !important;
+    display:none !important;
+    width:100% !important;
+    height:auto !important;
+    max-height:none !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    border:1px solid var(--vs-line-strong) !important;
+    border-radius:12px !important;
+    background:#071b12 !important;
+    box-shadow:0 12px 35px rgba(0,0,0,.55) !important;
+  }
+  .vs.mobile-panel-media .vs-media,
+  .vs.mobile-panel-settings .vs-inspector {
+    display:flex !important;
+  }
+  .vs-inspector .vs-fields {
+    flex:1 1 auto !important;
+    min-height:0 !important;
+    overflow-y:auto !important;
+    overscroll-behavior:contain !important;
+    padding:9px !important;
+    gap:8px !important;
+  }
+  .vs-inspector .vs-color-panel { padding:8px !important;gap:7px !important; }
+  .vs-bottom {
+    order:4 !important;
+    display:flex !important;
+    flex:1 1 0 !important;
+    flex-direction:column !important;
+    min-height:174px !important;
+    max-height:none !important;
+    overflow:hidden !important;
+    border-radius:10px !important;
+  }
+  .vs-transport {
+    flex:0 0 34px !important;
+    min-height:34px !important;
+    grid-template-columns:minmax(0,1fr) auto !important;
+    gap:3px !important;
+    padding:2px 5px !important;
+  }
+  .vs-timecode b { font-size:11px !important; }
+  .vs-timecode span { font-size:8px !important; }
+  .vs-controls { gap:0 !important; }
+  .vs-controls .vs-icon-btn { width:23px !important;height:25px !important; }
+  .vs-play { width:28px !important;height:28px !important; }
+  .vs-zoom { display:none !important; }
+  .vs-tl-scroll {
+    flex:1 1 0 !important;
+    min-height:70px !important;
+    max-height:none !important;
+    height:auto !important;
+    overflow:auto !important;
+  }
+  .vs-labels { min-width:66px !important; }
+  .vs-ruler-spacer,.vs-label,.vs-add-label { width:66px !important; }
+  .vs-label { height:29px !important;min-height:29px !important;padding:0 3px !important; }
+  .vs-label-name { max-width:34px !important;font-size:8px !important; }
+  .vs-label-actions { gap:0 !important; }
+  .vs-label-actions button { width:15px !important;height:20px !important; }
+  .vs-lane { height:29px !important; }
+  .vs-clip { height:23px !important; }
+  .vs-ruler-row,.vs-ruler { height:20px !important;min-height:20px !important; }
+  .vs-add-row { height:26px !important; }
+  .vs-toolbar {
+    flex:0 0 35px !important;
+    min-height:35px !important;
+    gap:3px !important;
+    padding:2px 3px !important;
+    overflow-x:auto !important;
+    overflow-y:hidden !important;
+  }
+  .vs-tool-group { gap:2px !important; }
+  .vs-tool { min-width:38px !important;padding:2px 4px !important;gap:1px !important;font-size:8px !important; }
+  .vs-tool svg { width:15px !important;height:15px !important; }
+  .vs.has-timeline .vs-main { min-height:0 !important; }
+}
+@media (max-width:390px) {
+  .vs-bottom { min-height:165px !important; }
+  .vs-head-icon { display:none !important; }
+  .vs-name { max-width:130px !important; }
+  .vs-tool { min-width:34px !important;font-size:7px !important; }
+  .vs-tool svg { width:14px !important;height:14px !important; }
+}
+@media (max-height:680px) and (max-width:720px) {
+  .vs-preview { flex-basis:26% !important;max-height:26dvh !important; }
+  .vs-bottom { min-height:150px !important; }
+}
