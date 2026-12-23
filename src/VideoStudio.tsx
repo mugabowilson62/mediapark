@@ -137,7 +137,13 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
   const element = useRef<HTMLMediaElement | null>(null);
   const local = clip.inPoint + (time - clip.start) * clip.speed;
   const fade = fadeFactor(clip, time);
-  const transitionProgress = clip.transitionIn && clip.transitionIn !== "none" && (clip.transitionDuration ?? 0) > 0\n    ? clamp((time - clip.start) / (clip.transitionDuration ?? 0.6), 0, 1) : 1;\n  const transitionStyle = clip.transitionIn === "slide-left" ? `translateX(${(1 - transitionProgress) * 100}%)`\n    : clip.transitionIn === "slide-right" ? `translateX(${(transitionProgress - 1) * 100}%)`\n    : clip.transitionIn === "zoom" ? `scale(${0.72 + transitionProgress * 0.28})` : undefined;\n  const transitionOpacity = clip.transitionIn === "fade" ? transitionProgress : 1;\n  const volume = clamp(clip.volume * fade, 0, 1);
+  const transitionProgress = clip.transitionIn && clip.transitionIn !== "none" && (clip.transitionDuration ?? 0) > 0
+    ? clamp((time - clip.start) / (clip.transitionDuration ?? 0.6), 0, 1) : 1;
+  const transitionStyle = clip.transitionIn === "slide-left" ? `translateX(${(1 - transitionProgress) * 100}%)`
+    : clip.transitionIn === "slide-right" ? `translateX(${(transitionProgress - 1) * 100}%)`
+    : clip.transitionIn === "zoom" ? `scale(${0.72 + transitionProgress * 0.28})` : undefined;
+  const transitionOpacity = clip.transitionIn === "fade" ? transitionProgress : 1;
+  const volume = clamp(clip.volume * fade, 0, 1);
 
   useEffect(() => {
     const el = element.current;
@@ -167,9 +173,9 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
 
   if (asAudio || media.kind === "audio") return <audio ref={element} src={media.url} preload="metadata" />;
   const style: CSSProperties = {
-    opacity: clip.opacity * fade,
+    opacity: clip.opacity * fade * transitionOpacity,
     objectFit: clip.fit,
-    transform: clip.zoom !== 1 ? "scale(" + clip.zoom + ")" : undefined,
+    transform: [clip.zoom !== 1 ? "scale(" + clip.zoom + ")" : "", transitionStyle ?? ""].filter(Boolean).join(" ") || undefined,
     filter: colorFilter(clip),
   };
   if (media.kind === "image") return <img className="vs-layer" style={style} src={media.url} alt="" />;
@@ -1199,7 +1205,22 @@ export default function VideoStudio() {
                 </>
               )}
 
-              {selectedTrack?.kind !== "audio" && selected.text === undefined && (\n                <section className="vs-color-panel" aria-label="Clip transition">\n                  <div className="vs-color-head"><b>Entrance transition</b><button type="button" onClick={() => updateClip(selected.id, { transitionIn: "none", transitionDuration: 0.6 })}>Reset</button></div>\n                  <div className="vs-segment wrap">\n                    {[["none", "None"], ["fade", "Fade"], ["slide-left", "Slide left"], ["slide-right", "Slide right"], ["zoom", "Zoom"]].map(([value, label]) => (\n                      <button key={value} type="button" className={(selected.transitionIn ?? "none") === value ? "active" : ""} onClick={() => updateClip(selected.id, { transitionIn: value as Clip["transitionIn"], transitionDuration: selected.transitionDuration ?? 0.6 })}>{label}</button>\n                    ))}\n                  </div>\n                  <label className="vs-field">Transition length <output>{(selected.transitionDuration ?? 0.6).toFixed(1)}s</output>\n                    <input type="range" min={0.2} max={2} step={0.1} value={selected.transitionDuration ?? 0.6} onChange={(e) => updateClip(selected.id, { transitionDuration: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />\n                  </label>\n                  <p className="vs-hint">Applied at the start of this clip and included in export.</p>\n                </section>\n              )}\n\n              <label className="vs-field">Fade in <output>{selected.fadeIn.toFixed(1)}s</output>
+              {selectedTrack?.kind !== "audio" && selected.text === undefined && (
+                <section className="vs-color-panel" aria-label="Clip transition">
+                  <div className="vs-color-head"><b>Entrance transition</b><button type="button" onClick={() => updateClip(selected.id, { transitionIn: "none", transitionDuration: 0.6 })}>Reset</button></div>
+                  <div className="vs-segment wrap">
+                    {[["none", "None"], ["fade", "Fade"], ["slide-left", "Slide left"], ["slide-right", "Slide right"], ["zoom", "Zoom"]].map(([value, label]) => (
+                      <button key={value} type="button" className={(selected.transitionIn ?? "none") === value ? "active" : ""} onClick={() => updateClip(selected.id, { transitionIn: value as Clip["transitionIn"], transitionDuration: selected.transitionDuration ?? 0.6 })}>{label}</button>
+                    ))}
+                  </div>
+                  <label className="vs-field">Transition length <output>{(selected.transitionDuration ?? 0.6).toFixed(1)}s</output>
+                    <input type="range" min={0.2} max={2} step={0.1} value={selected.transitionDuration ?? 0.6} onChange={(e) => updateClip(selected.id, { transitionDuration: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                  </label>
+                  <p className="vs-hint">Applied at the start of this clip and included in export.</p>
+                </section>
+              )}
+
+              <label className="vs-field">Fade in <output>{selected.fadeIn.toFixed(1)}s</output>
                 <input type="range" min={0} max={Math.min(5, selected.duration / 2)} step={0.1} value={Math.min(selected.fadeIn, selected.duration / 2)} onChange={(e) => updateClip(selected.id, { fadeIn: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
               </label>
               <label className="vs-field">Fade out <output>{selected.fadeOut.toFixed(1)}s</output>
