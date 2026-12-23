@@ -301,8 +301,14 @@ export async function exportVideo(options: ExportOptions): Promise<ExportResult>
   const trackById = new Map(project.tracks.map((t) => [t.id, t]));
   const order = new Map(project.tracks.map((t, i) => [t.id, i]));
   const runtimes: Runtime[] = [];
+  let captureStream: MediaStream | null = null;
+  let activeRecorder: MediaRecorder | null = null;
 
   const cleanup = () => {
+    if (activeRecorder && activeRecorder.state !== "inactive") {
+      try { activeRecorder.stop(); } catch { /* Recorder may already be stopping. */ }
+    }
+    captureStream?.getTracks().forEach((track) => track.stop());
     for (const r of runtimes) {
       r.element?.pause();
       r.element?.removeAttribute("src");
@@ -353,7 +359,8 @@ export async function exportVideo(options: ExportOptions): Promise<ExportResult>
     );
     if (signal.aborted) throw new DOMException("Export cancelled", "AbortError");
 
-    const stream = new MediaStream([...canvas.captureStream(fps).getVideoTracks(), ...destination.stream.getAudioTracks()]);
+    captureStream = new MediaStream([...canvas.captureStream(fps).getVideoTracks(), ...destination.stream.getAudioTracks()]);
+    const stream = captureStream;
     const chosen = MIME_CANDIDATES.find((c) => (!format || c.extension === format) && MediaRecorder.isTypeSupported(c.mime)) ?? MIME_CANDIDATES.find((c) => MediaRecorder.isTypeSupported(c.mime)) ?? { mime: "", extension: "webm" };
     const qualityBitrate = Math.round(clamp(resolution, 360, 1440) * resolution * 4.2);
     // Estimate a total bitrate from the requested file size and duration. Reserve
@@ -364,10 +371,14 @@ export async function exportVideo(options: ExportOptions): Promise<ExportResult>
       : qualityBitrate + 160000;
     const audioBitrate = targetSizeMB ? 64000 : 160000;
     const videoBitrate = Math.max(80000, Math.min(qualityBitrate, requestedTotalBitrate - audioBitrate));
-    const recorder = new MediaRecorder(stream, { ...(chosen.mime ? { mimeType: chosen.mime } : {}), videoBitsPerSecond: videoBitrate, audioBitsPerSecond: audioBitrate });
+    activeRecorder = new MediaRecorder(stream, { ...(chosen.mime ? { mimeType: chosen.mime } : {}), videoBitsPerSecond: videoBitrate, audioBitsPerSecond: audioBitrate });
+    const recorder = activeRecorder;
     const chunks: Blob[] = [];
     recorder.ondataavailable = (event) => { if (event.data.size > 0) chunks.push(event.data); };
-    const stopped = new Promise<void>((resolve) => { recorder.onstop = () => resolve(); });
+    const stopped = new Promise<void>((resolve, reject) => {
+      recorder.onstop = () => resolve();
+      recorder.onerror = () => reject(new Error("The browser video encoder stopped unexpectedly. Try 480p or WebM."));
+    });
 
     const visuals = runtimes.filter((r) => r.track.kind === "video").sort((a, b) => (order.get(b.track.id) ?? 0) - (order.get(a.track.id) ?? 0));
     const titles = project.clips.filter((c) => {
@@ -420,17 +431,23 @@ export async function exportVideo(options: ExportOptions): Promise<ExportResult>
 
     render(0);
     recorder.start(250);
-    await new Promise<void>((resolve) => {
+    await new Promise<void>((resolve, reject) => {
       const begin = performance.now();
+      let frame = 0;
       const tick = (now: number) => {
         if (signal.aborted) return resolve();
-        const t = Math.min((now - begin) / 1000, total);
-        render(t);
-        onProgress(t / total);
-        if (t >= total) return resolve();
-        requestAnimationFrame(tick);
+        try {
+          const t = Math.min((now - begin) / 1000, total);
+          render(t);
+          onProgress(t / total);
+          if (t >= total) return resolve();
+          frame = requestAnimationFrame(tick);
+        } catch (error) {
+          if (frame) cancelAnimationFrame(frame);
+          reject(error instanceof Error ? error : new Error("A frame could not be rendered. Check the source media and try again."));
+        }
       };
-      requestAnimationFrame(tick);
+      frame = requestAnimationFrame(tick);
     });
     await new Promise((r) => window.setTimeout(r, 300));
     if (recorder.state !== "inactive") recorder.stop();
