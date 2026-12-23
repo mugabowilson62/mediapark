@@ -11,6 +11,7 @@ const AudioStudio = lazy(() => import("./AudioStudio"));
 const AIMusicStudio = lazy(() => import("./AIMusicStudio"));
 const ProfilePage = lazy(() => import("./ProfilePage"));
 const CreatorCommunity = lazy(() => import("./CreatorCommunity"));
+const DirectMessages = lazy(() => import("./DirectMessages"));
 import AuthScreen from "./AuthScreen";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
@@ -89,6 +90,7 @@ function App() {
   const [currentTrack, setCurrentTrack] = useState(0);
   const [pendingFeature, setPendingFeature] = useState<string | null>(null);
   const [profileAvatarUrl, setProfileAvatarUrl] = useState<string | null>(null);
+  const [chatRecipient, setChatRecipient] = useState<{ id: string; name: string } | null>(null);
   const [isOnline, setIsOnline] = useState(() => navigator.onLine);
   const [selectedTheme, setSelectedTheme] = useState(() => window.localStorage.getItem("mediapark:theme") || "auto");
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
@@ -242,7 +244,7 @@ function App() {
   };
 
   const handleNavigation = (name: string) => {
-    const protectedFeatures = ["Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Write Message", "Community", "Saved", "Settings", "Discover", "Profile"];
+    const protectedFeatures = ["Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Write Message", "Community", "Find friends", "Saved", "Settings", "Discover", "Profile"];
     if (protectedFeatures.includes(name)) {
       requestFeature(name);
       setMobileOpen(false);
@@ -266,7 +268,7 @@ function App() {
       { name: "AI music", icon: Sparkles }, { name: "Write Message", icon: MessageCircle }, { name: "Audio studio", icon: Mic2 }, { name: "Video studio", icon: Video }, { name: "Image lab", icon: Image },
     ]},
     { label: "YOUR SPACE", items: [
-      { name: "Profile", icon: UserCircle }, { name: "Community", icon: Users }, { name: "Messages", icon: MessageCircle }, { name: "Saved", icon: Bookmark }, { name: "Games", icon: Gamepad2 }, { name: "Settings", icon: Settings2 },
+      { name: "Profile", icon: UserCircle }, { name: "Find friends", icon: Users }, { name: "Messages", icon: MessageCircle }, { name: "Saved", icon: Bookmark }, { name: "Games", icon: Gamepad2 }, { name: "Settings", icon: Settings2 },
     ]},
   ];
 
@@ -384,8 +386,10 @@ function App() {
             <Suspense fallback={<div className="auth-loading">Opening MPark AI Writer…</div>}><WriteMessage /></Suspense>
           ) : activeNav === "Profile" ? (
             <Suspense fallback={<div className="auth-loading">Opening your profile…</div>}><ProfilePage /></Suspense>
-          ) : activeNav === "Community" ? (
-            <Suspense fallback={<div className="auth-loading">Opening the creator community…</div>}><CreatorCommunity /></Suspense>
+          ) : activeNav === "Community" || activeNav === "Find friends" ? (
+            <Suspense fallback={<div className="auth-loading">Opening Find Friends…</div>}><CreatorCommunity onMessage={(creator) => { setChatRecipient(creator); setActiveNav("Messages"); }} /></Suspense>
+          ) : activeNav === "Messages" ? (
+            <Suspense fallback={<div className="auth-loading">Opening your messages…</div>}><DirectMessages initialRecipient={chatRecipient} onClearRecipient={() => setChatRecipient(null)} /></Suspense>
           ) : activeNav === "Video studio" ? (
             <Suspense fallback={<div className="auth-loading">Opening Video Studio…</div>}><VideoStudio /></Suspense>
           ) : activeNav === "Audio studio" ? (
@@ -431,7 +435,7 @@ function App() {
                 <div className="mobile-tool-group-heading"><span>03 · YOUR SPACE</span><small>Your account and connections</small></div>
                 <div className="mobile-tool-group-grid">
                   <button onClick={() => handleNavigation("Profile")}><UserCircle/><b>Profile</b><small>Your account</small></button>
-                  <button onClick={() => handleNavigation("Community")}><Users/><b>Community</b><small>Creators</small></button>
+                  <button onClick={() => handleNavigation("Find friends")}><Users/><b>Find friends</b><small>Meet creators</small></button>
                   <button onClick={() => handleNavigation("Messages")}><MessageCircle/><b>Messages</b><small>Inbox preview</small></button>
                   <button onClick={() => handleNavigation("Saved")}><Bookmark/><b>Saved</b><small>Saved items</small></button>
                   <button onClick={() => handleNavigation("Games")}><Gamepad2/><b>Games</b><small>Play space</small></button>
@@ -553,7 +557,7 @@ function App() {
           <button className={activeNav === "Home" ? "active" : ""} onClick={() => handleNavigation("Home")}><Compass size={18}/><span>Home</span></button>
           <button className={["Discover","Videos","Music","Live news"].includes(activeNav) ? "active" : ""} onClick={() => handleNavigation("Discover")}><TrendingUp size={18}/><span>Explore</span></button>
           <button className={["AI music","Write Message","Video studio","Audio studio","Image lab"].includes(activeNav) ? "active" : ""} onClick={() => requestFeature("Video studio")}><Sparkles size={18}/><span>Create</span></button>
-          <button className={["Profile","Community","Messages","Saved","Games","Settings"].includes(activeNav) ? "active" : ""} onClick={() => handleNavigation("Profile")}><UserCircle size={18}/><span>My space</span></button>
+          <button className={["Profile","Community","Find friends","Messages","Saved","Games","Settings"].includes(activeNav) ? "active" : ""} onClick={() => handleNavigation("Profile")}><UserCircle size={18}/><span>My space</span></button>
         </nav>}
         <Suspense fallback={null}><MediaParkGuide onOpenFeature={requestFeature} /></Suspense>
       </main>
