@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Copy, FileText, Languages, Sparkles, WandSparkles, X, Undo2, Search, Eraser, CaseSensitive, AlignLeft, SpellCheck, Shrink, Expand, RefreshCw, BookOpenText } from "lucide-react";
+import { Check, Copy, FileText, Languages, Sparkles, WandSparkles, X, Undo2, Search, Eraser, CaseSensitive, AlignLeft, SpellCheck, Shrink, Expand, RefreshCw, BookOpenText, ArrowLeftRight } from "lucide-react";
 
 const purposes = ["Personal message", "Business letter", "Email", "Social media caption", "Advertisement", "Music announcement", "Video script", "Speech", "Story or poem"];
 const tones = ["Friendly", "Professional", "Persuasive", "Warm", "Creative", "Formal"];
@@ -17,6 +17,10 @@ export default function WriteMessage() {
   const [findText, setFindText] = useState("");
   const [replaceText, setReplaceText] = useState("");
   const [showFindReplace, setShowFindReplace] = useState(false);
+  const [sourceLanguage, setSourceLanguage] = useState("English");
+  const [targetLanguage, setTargetLanguage] = useState("Kinyarwanda");
+  const [translationInput, setTranslationInput] = useState("");
+  const [translationOutput, setTranslationOutput] = useState("");
 
   const updateDraft = (next: string) => { setHistory((previous) => [...previous.slice(-19), draft]); setDraft(next); };
   const localEdit = (label: string, transform: (text: string) => string) => {
@@ -39,6 +43,19 @@ export default function WriteMessage() {
     if (!findText) { setNotice("Enter the text you want to find."); return; }
     if (!draft.includes(findText)) { setNotice("That text was not found in the canvas."); return; }
     updateDraft(draft.split(findText).join(replaceText)); setNotice("All matching text has been replaced.");
+  };
+  const swapLanguages = () => {
+    setSourceLanguage(targetLanguage); setTargetLanguage(sourceLanguage);
+    setTranslationInput(translationOutput || translationInput); setTranslationOutput("");
+  };
+  const useDraftForTranslation = () => {
+    if (!draft.trim()) { setNotice("Your writing canvas is empty."); return; }
+    setTranslationInput(draft); setTranslationOutput(""); setNotice("Writing copied into the translation source.");
+  };
+  const copyTranslation = async () => {
+    if (!translationOutput.trim()) { setNotice("There is no translated text to copy yet."); return; }
+    try { await navigator.clipboard.writeText(translationOutput); setNotice("Translation copied."); }
+    catch { setNotice("Clipboard access is unavailable. Select the translated text and copy it manually."); }
   };
   const wordCount = draft.trim() ? draft.trim().split(/\s+/).length : 0;
 
@@ -72,6 +89,20 @@ export default function WriteMessage() {
         {notice && <div className="writer-notice" role="status" aria-live="polite">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss message">×</button></div>}
       </div>
     </div>
-    <div className="writer-bottom-note"><Sparkles size={16}/><span><b>Phase 3 · Editing workspace.</b> Local formatting, find-and-replace and undo work now. AI-powered rewriting, grammar correction, shortening, expansion and summarizing will activate when the AI provider is connected in the final integration phase.</span></div>
+    <section className="writer-translation" aria-labelledby="writer-translation-title">
+      <div className="writer-translation-heading"><div><span>PHASE 4 · LANGUAGE TOOLS</span><h2 id="writer-translation-title"><Languages size={20}/> Translation workspace</h2><p>Prepare text and choose the languages for translation.</p></div><button type="button" onClick={useDraftForTranslation}>Use canvas text</button></div>
+      <div className="writer-translation-languages">
+        <label><span>From</span><select value={sourceLanguage} onChange={(event) => { setSourceLanguage(event.target.value); setTranslationOutput(""); }}>{languages.map((item) => <option key={item}>{item}</option>)}</select></label>
+        <button type="button" className="writer-language-swap" onClick={swapLanguages} aria-label="Swap languages"><ArrowLeftRight size={18}/></button>
+        <label><span>To</span><select value={targetLanguage} onChange={(event) => { setTargetLanguage(event.target.value); setTranslationOutput(""); }}>{languages.map((item) => <option key={item}>{item}</option>)}</select></label>
+      </div>
+      <div className="writer-translation-grid">
+        <label><span>Original text</span><textarea value={translationInput} onChange={(event) => setTranslationInput(event.target.value)} maxLength={12000} placeholder="Paste or type the text you want to translate…"/><small>{translationInput.length}/12,000 characters</small></label>
+        <label><span>Translated text</span><textarea value={translationOutput} onChange={(event) => setTranslationOutput(event.target.value)} placeholder="Your translation will appear here when the translation engine is connected…"/><small>Output can be reviewed and edited here.</small></label>
+      </div>
+      <div className="writer-translation-actions"><button type="button" className="writer-translate-button" onClick={() => unavailableAiTool("Translation from " + sourceLanguage + " to " + targetLanguage)}><Languages size={16}/> Translate text <span>ENGINE LATER</span></button><button type="button" onClick={() => void copyTranslation()}><Copy size={15}/> Copy translation</button><button type="button" onClick={() => { setTranslationInput(""); setTranslationOutput(""); setNotice("Translation workspace cleared."); }}><X size={15}/> Clear</button></div>
+      <p className="writer-translation-note">English, Kinyarwanda, French and Swahili are available as language selections. Actual translation is not simulated: the translation engine will be connected during the final AI integration phase.</p>
+    </section>
+    <div className="writer-bottom-note"><Sparkles size={16}/><span><b>Phase 4 · Translation workspace.</b> Language selection, source text, editable output, language swapping and copy controls are ready. Automatic translation will activate during the final provider integration phase.</span></div>
   </section>;
 }
