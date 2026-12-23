@@ -1,0 +1,189 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Heart, MessageCircle, Plus, Upload, X, Eye, Users, Lock, Hash, UserRound, Send, LoaderCircle, Video as VideoIcon } from "lucide-react";
+import { supabase } from "./lib/supabase";
+import { useAuth } from "./AuthContext";
+import "./creator-videos.css";
+
+type Category = "All" | "Comedy" | "Music" | "Education" | "Lifestyle" | "Gaming" | "Sports" | "Film" | "Other";
+type Audience = "public" | "followers" | "private";
+type VideoRow = { id: string; author_id: string; storage_path: string; title: string; description: string; hashtags: string[]; category: Exclude<Category, "All">; audience: Audience; duration_seconds: number; created_at: string };
+type Profile = { id: string; username: string | null; full_name: string | null; avatar_url: string | null; bio?: string | null };
+type Comment = { id: string; video_id: string; author_id: string; body: string; created_at: string };
+type FeedVideo = VideoRow & { url: string; creator: Profile | null; likeCount: number; liked: boolean; commentCount: number };
+const categories: Category[] = ["All", "Comedy", "Music", "Education", "Lifestyle", "Gaming", "Sports", "Film", "Other"];
+const formatCount = (n: number) => n > 999 ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "K" : String(n);
+const formatDuration = (seconds: number) => seconds ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") : "Video";
+const nameOf = (p: Profile | null) => p?.full_name?.trim() || p?.username || "MediaPark creator";
+
+export default function CreatorVideos() {
+  const { session } = useAuth();
+  const userId = session?.user.id ?? "";
+  const [videos, setVideos] = useState<FeedVideo[]>([]);
+  const [category, setCategory] = useState<Category>("All");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [posting, setPosting] = useState(false);
+  const [composerOpen, setComposerOpen] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState("");
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [hashtags, setHashtags] = useState("");
+  const [postCategory, setPostCategory] = useState<Exclude<Category, "All">>("Other");
+  const [audience, setAudience] = useState<Audience>("public");
+  const [duration, setDuration] = useState(0);
+  const [activeComments, setActiveComments] = useState<string | null>(null);
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [commentDraft, setCommentDraft] = useState("");
+  const [commentBusy, setCommentBusy] = useState(false);
+  const [profileOpen, setProfileOpen] = useState<Profile | null>(null);
+  const [following, setFollowing] = useState<string[]>([]);
+  const [busyLike, setBusyLike] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const loadFeed = useCallback(async () => {
+    if (!userId) { setVideos([]); setLoading(false); return; }
+    setLoading(true); setError("");
+    const { data: rows, error: rowsError } = await supabase.from("creator_videos")
+      .select("id, author_id, storage_path, title, description, hashtags, category, audience, duration_seconds, created_at")
+      .order("created_at", { ascending: false }).limit(60);
+    if (rowsError) { setError("Videos could not load. Please refresh and try again."); setLoading(false); return; }
+    const base = (rows ?? []) as VideoRow[];
+    if (!base.length) { setVideos([]); setLoading(false); return; }
+    const ids = base.map(v => v.id);
+    const authorIds = [...new Set(base.map(v => v.author_id))];
+    const [profilesResult, likesResult, commentsResult, followsResult] = await Promise.all([
+      supabase.from("profiles").select("id, username, full_name, avatar_url, bio").in("id", authorIds),
+      supabase.from("creator_video_likes").select("video_id, user_id").in("video_id", ids),
+      supabase.from("creator_video_comments").select("id, video_id").in("video_id", ids),
+      supabase.from("creator_follows").select("followed_id").eq("follower_id", userId),
+    ]);
+    const profileRows = (profilesResult.data ?? []) as Profile[];
+    const profileMap = new Map(profileRows.map(p => [p.id, p]));
+    const likeRows = (likesResult.data ?? []) as Array<{ video_id: string; user_id: string }>;
+    const commentRows = (commentsResult.data ?? []) as Array<{ id: string; video_id: string }>;
+    setFollowing((followsResult.data ?? []).map((f: { followed_id: string }) => f.followed_id));
+    const hydrated = await Promise.all(base.map(async row => {
+      const { data: signed } = await supabase.storage.from("creator-videos").createSignedUrl(row.storage_path, 3600);
+      const ownLikes = likeRows.filter(l => l.video_id === row.id);
+      return { ...row, url: signed?.signedUrl ?? "", creator: profileMap.get(row.author_id) ?? null,
+        likeCount: ownLikes.length, liked: ownLikes.some(l => l.user_id === userId),
+        commentCount: commentRows.filter(c => c.video_id === row.id).length };
+    }));
+    setVideos(hydrated.filter(v => v.url));
+    setLoading(false);
+  }, [userId]);
+
+  useEffect(() => { void loadFeed(); }, [loadFeed]);
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  const visibleVideos = useMemo(() => videos.filter(v => category === "All" || v.category === category), [videos, category]);
+
+  const chooseFile = (next: File | null) => {
+    if (!next) return;
+    if (!next.type.startsWith("video/")) { setError("Choose a video file from your gallery."); return; }
+    if (next.size > 50 * 1024 * 1024) { setError("This video is larger than the 50 MB upload limit."); return; }
+    if (preview) URL.revokeObjectURL(preview);
+    setFile(next); setPreview(URL.createObjectURL(next)); setDuration(0);
+    if (!title) setTitle(next.name.replace(/\.[^.]+$/, ""));
+    setError("");
+  };
+
+  const publish = async () => {
+    if (!userId || !file || posting) return;
+    setPosting(true); setError("");
+    const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
+    const path = userId + "/" + crypto.randomUUID() + "." + extension;
+    const { error: uploadError } = await supabase.storage.from("creator-videos").upload(path, file, { contentType: file.type || "video/mp4", upsert: false, cacheControl: "3600" });
+    if (uploadError) { setError("Upload failed: " + uploadError.message); setPosting(false); return; }
+    const tags = hashtags.split(/[\s,]+/).map(tag => tag.trim().replace(/^#/, "").replace(/[^\p{L}\p{N}_]/gu, "")).filter(Boolean).slice(0, 12);
+    const { error: insertError } = await supabase.from("creator_videos").insert({
+      author_id: userId, storage_path: path, title: title.trim().slice(0, 120),
+      description: description.trim().slice(0, 2200), hashtags: tags, category: postCategory,
+      audience, duration_seconds: duration, file_size_bytes: file.size,
+    });
+    if (insertError) {
+      await supabase.storage.from("creator-videos").remove([path]);
+      setError("Your video uploaded, but its post could not be saved: " + insertError.message);
+      setPosting(false); return;
+    }
+    setFile(null); setPreview(""); setTitle(""); setDescription(""); setHashtags(""); setDuration(0);
+    setComposerOpen(false); setPosting(false); await loadFeed();
+  };
+
+  const toggleLike = async (video: FeedVideo) => {
+    if (busyLike) return;
+    setBusyLike(video.id);
+    const result = video.liked
+      ? await supabase.from("creator_video_likes").delete().eq("video_id", video.id).eq("user_id", userId)
+      : await supabase.from("creator_video_likes").insert({ video_id: video.id, user_id: userId });
+    if (result.error) setError("Your like could not be saved. Please try again.");
+    else setVideos(current => current.map(v => v.id === video.id ? { ...v, liked: !video.liked, likeCount: v.likeCount + (video.liked ? -1 : 1) } : v));
+    setBusyLike(null);
+  };
+
+  const openComments = async (videoId: string) => {
+    setActiveComments(videoId === activeComments ? null : videoId);
+    if (videoId === activeComments) return;
+    const { data, error: queryError } = await supabase.from("creator_video_comments")
+      .select("id, video_id, author_id, body, created_at").eq("video_id", videoId).order("created_at", { ascending: true }).limit(80);
+    if (queryError) { setError("Comments could not load."); return; }
+    setComments((data ?? []) as Comment[]);
+  };
+
+  const sendComment = async (videoId: string) => {
+    const body = commentDraft.trim();
+    if (!body || commentBusy) return;
+    setCommentBusy(true);
+    const { data, error: insertError } = await supabase.from("creator_video_comments")
+      .insert({ video_id: videoId, author_id: userId, body }).select("id, video_id, author_id, body, created_at").single();
+    if (insertError) setError("Comment could not be posted.");
+    else { setComments(current => [...current, data as Comment]); setCommentDraft(""); setVideos(current => current.map(v => v.id === videoId ? { ...v, commentCount: v.commentCount + 1 } : v)); }
+    setCommentBusy(false);
+  };
+
+  const toggleFollow = async (creator: Profile) => {
+    if (!creator || creator.id === userId) return;
+    const isFollowing = following.includes(creator.id);
+    const result = isFollowing
+      ? await supabase.from("creator_follows").delete().eq("follower_id", userId).eq("followed_id", creator.id)
+      : await supabase.from("creator_follows").insert({ follower_id: userId, followed_id: creator.id });
+    if (result.error) setError("Follow could not be updated.");
+    else setFollowing(current => isFollowing ? current.filter(id => id !== creator.id) : [...current, creator.id]);
+  };
+
+  return <section className="creator-videos-page">
+    <header className="cv-heading">
+      <div><span className="cv-eyebrow">MEDIAPARK CREATOR NETWORK</span><h1>Explore videos</h1><p>Fresh stories, music and moments from creators.</p></div>
+      <button className="cv-post-trigger" onClick={() => setComposerOpen(true)}><Plus size={17}/> Post video</button>
+    </header>
+    <div className="cv-categories" role="tablist" aria-label="Video categories">
+      {categories.map(c => <button key={c} role="tab" aria-selected={category === c} className={category === c ? "active" : ""} onClick={() => setCategory(c)}>{c}</button>)}
+    </div>
+    {error && <div className="cv-error" role="alert">{error}<button onClick={() => setError("")} aria-label="Dismiss"><X size={15}/></button></div>}
+    {loading ? <div className="cv-empty"><LoaderCircle className="cv-spin" size={26}/> Loading creator videos…</div> :
+      visibleVideos.length === 0 ? <div className="cv-empty"><VideoIcon size={35}/><b>{category === "All" ? "Your Explore feed starts here" : "No videos in " + category + " yet"}</b><span>Post your first video or choose another category.</span><button onClick={() => setComposerOpen(true)}><Upload size={16}/> Post a video</button></div> :
+      <div className="cv-feed">{visibleVideos.map(video => <article className="cv-video-card" key={video.id}>
+        <div className="cv-video-stage"><video src={video.url} controls playsInline preload="metadata" poster="" onLoadedMetadata={e => { if (!video.duration_seconds && Number.isFinite(e.currentTarget.duration)) setVideos(current => current.map(v => v.id === video.id ? { ...v, duration_seconds: Math.floor(e.currentTarget.duration) } : v)); }} /><span className="cv-duration">{formatDuration(video.duration_seconds)}</span></div>
+        <div className="cv-video-info">
+          <div className="cv-creator-line"><button className="cv-avatar" onClick={() => setProfileOpen(video.creator)}>{video.creator?.avatar_url ? <img src={video.creator.avatar_url} alt=""/> : <UserRound size={18}/>}</button><button className="cv-creator-name" onClick={() => setProfileOpen(video.creator)}><b>{nameOf(video.creator)}</b><small>@{video.creator?.username || "creator"}</small></button><span className="cv-category-pill">{video.category}</span></div>
+          {video.title && <h2>{video.title}</h2>}
+          {video.description && <p className="cv-description">{video.description}</p>}
+          {video.hashtags.length > 0 && <div className="cv-tags">{video.hashtags.map(tag => <span key={tag}>#{tag}</span>)}</div>}
+          <div className="cv-actions"><button className={video.liked ? "is-liked" : ""} onClick={() => void toggleLike(video)}><Heart size={18} fill={video.liked ? "currentColor" : "none"}/><span>{formatCount(video.likeCount)}</span></button><button onClick={() => void openComments(video.id)}><MessageCircle size={18}/><span>{formatCount(video.commentCount)}</span></button><span className="cv-audience">{video.audience === "public" ? <><Eye size={14}/> Public</> : video.audience === "followers" ? <><Users size={14}/> Followers</> : <><Lock size={14}/> Only me</>}</span></div>
+        </div>
+        {activeComments === video.id && <div className="cv-comments"><div className="cv-comments-title">Comments <button onClick={() => setActiveComments(null)} aria-label="Close comments"><X size={16}/></button></div>{comments.length ? comments.map(c => <p key={c.id}><b>{c.author_id === userId ? "You" : "Creator"}</b> {c.body}</p>) : <span className="cv-muted">Be the first to comment.</span>}<form onSubmit={e => { e.preventDefault(); void sendComment(video.id); }}><input value={commentDraft} onChange={e => setCommentDraft(e.target.value)} maxLength={1000} placeholder="Add a comment…"/><button disabled={!commentDraft.trim() || commentBusy} aria-label="Send comment"><Send size={16}/></button></form></div>}
+      </article>)}</div>}
+    {composerOpen && <div className="cv-modal-backdrop" role="presentation" onClick={() => !posting && setComposerOpen(false)}><section className="cv-composer" role="dialog" aria-modal="true" aria-labelledby="cv-composer-title" onClick={e => e.stopPropagation()}>
+      <header><div><span className="cv-eyebrow">SHARE YOUR WORK</span><h2 id="cv-composer-title">Create a video post</h2></div><button onClick={() => setComposerOpen(false)} disabled={posting} aria-label="Close"><X size={19}/></button></header>
+      <div className="cv-file-pick" onClick={() => fileInput.current?.click()}><input ref={fileInput} type="file" accept="video/*" onChange={e => chooseFile(e.target.files?.[0] ?? null)}/>{preview ? <><video src={preview} controls playsInline onLoadedMetadata={e => setDuration(Math.floor(e.currentTarget.duration || 0))}/><span>{file?.name}</span><button type="button" onClick={e => { e.stopPropagation(); if (preview) URL.revokeObjectURL(preview); setPreview(""); setFile(null); }}>Remove video</button></> : <><Upload size={25}/><b>Select from gallery</b><span>Choose a video exported from MediaPark Video Studio or another video on your device.</span><small>MP4, WebM, MOV · Up to 50 MB</small></>}</div>
+      <label>Video title<input value={title} onChange={e => setTitle(e.target.value)} maxLength={120} placeholder="Give your video a title"/></label>
+      <label>Description<textarea value={description} onChange={e => setDescription(e.target.value)} maxLength={2200} placeholder="Tell viewers what your video is about…"/></label>
+      <label><span className="cv-label-icon"><Hash size={14}/> Hashtags</span><input value={hashtags} onChange={e => setHashtags(e.target.value)} placeholder="#comedy #music #madeinrwanda"/></label>
+      <div className="cv-form-row"><label>Category<select value={postCategory} onChange={e => setPostCategory(e.target.value as Exclude<Category,"All">)}>{categories.filter(c => c !== "All").map(c => <option key={c}>{c}</option>)}</select></label><label>Audience<select value={audience} onChange={e => setAudience(e.target.value as Audience)}><option value="public">Public · everyone</option><option value="followers">Followers only</option><option value="private">Only me</option></select></label></div>
+      <div className="cv-audience-note">{audience === "public" ? "Anyone signed in to MediaPark can discover and watch this video." : audience === "followers" ? "Only people who follow your creator profile can watch." : "This video is visible only to you."}</div>
+      <button className="cv-publish" disabled={!file || posting} onClick={() => void publish()}>{posting ? <><LoaderCircle className="cv-spin" size={17}/> Uploading and publishing…</> : <><Upload size={17}/> Publish video</>}</button>
+    </section></div>}
+    {profileOpen && <div className="cv-modal-backdrop" role="presentation" onClick={() => setProfileOpen(null)}><section className="cv-profile-pop" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}><button className="cv-profile-close" onClick={() => setProfileOpen(null)}><X size={18}/></button><div className="cv-profile-avatar">{profileOpen.avatar_url ? <img src={profileOpen.avatar_url} alt=""/> : <UserRound size={27}/>}</div><h2>{nameOf(profileOpen)}</h2><p>@{profileOpen.username || "creator"}</p>{profileOpen.bio && <span>{profileOpen.bio}</span>}{profileOpen.id !== userId && <button className="cv-follow" onClick={() => void toggleFollow(profileOpen)}>{following.includes(profileOpen.id) ? "Following" : "Follow creator"}</button>}</section></div>}
+  </section>;
+}

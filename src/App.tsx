@@ -12,6 +12,7 @@ const AIMusicStudio = lazy(() => import("./AIMusicStudio"));
 const ProfilePage = lazy(() => import("./ProfilePage"));
 const CreatorCommunity = lazy(() => import("./CreatorCommunity"));
 const DirectMessages = lazy(() => import("./DirectMessages"));
+const CreatorVideos = lazy(() => import("./CreatorVideos"));
 import AuthScreen from "./AuthScreen";
 import MyProjectsDashboard from "./MyProjectsDashboard";
 import { useAuth } from "./AuthContext";
@@ -245,7 +246,7 @@ function App() {
   };
 
   const handleNavigation = (name: string) => {
-    const protectedFeatures = ["Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Write Message", "Community", "Find friends", "Saved", "Settings", "Discover", "Profile"];
+    const protectedFeatures = ["Videos", "Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Write Message", "Community", "Find friends", "Saved", "Settings", "Discover", "Profile"];
     if (protectedFeatures.includes(name)) {
       requestFeature(name);
       setMobileOpen(false);
@@ -381,7 +382,9 @@ function App() {
 
 
 
-          {activeNav === "Admin" ? (
+          {activeNav === "Videos" ? (
+            <Suspense fallback={<div className="auth-loading">Opening Explore Videos…</div>}><CreatorVideos /></Suspense>
+          ) : activeNav === "Admin" ? (
             session?.user.app_metadata?.role === "admin" ? <Suspense fallback={<div className="auth-loading">Opening private admin dashboard…</div>}><AdminDashboard /></Suspense> : <div className="auth-loading">Admin access required.</div>
           ) : activeNav === "Write Message" ? (
             <Suspense fallback={<div className="auth-loading">Opening MPark AI Writer…</div>}><WriteMessage /></Suspense>
