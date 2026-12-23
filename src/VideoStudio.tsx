@@ -27,7 +27,8 @@ import { availableFormats, exportSupported, exportVideo, frameSize } from "./stu
 /* ------------------------------------------------------------------ */
 
 const LABEL_W = 138;
-const TRACK_H = 48;
+// Keep timeline coordinates synchronized with the compact mobile track rows.
+const TRACK_H = typeof window !== "undefined" && window.matchMedia("(max-width: 720px)").matches ? 29 : 48;
 const RULER_H = 30;
 const ADD_ROW_H = 36;
 const SNAP_PX = 8;
@@ -134,7 +135,6 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
   clip: Clip; media: Media; time: number; playing: boolean; muted: boolean; asAudio: boolean;
 }) {
   const element = useRef<HTMLMediaElement | null>(null);
-  const setElement = useCallback((node: HTMLMediaElement | null) => { element.current = node; }, []);
   const local = clip.inPoint + (time - clip.start) * clip.speed;
   const fade = fadeFactor(clip, time);
   const volume = clamp(clip.volume * fade, 0, 1);
@@ -142,25 +142,40 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
   useEffect(() => {
     const el = element.current;
     if (!el) return;
-    el.volume = volume;
-    el.muted = muted;
-    el.playbackRate = clip.speed;
-    if (!playing) {
-      el.pause();
-      if (Math.abs(el.currentTime - local) > 0.04) el.currentTime = local;
-    } else {
-      if (Math.abs(el.currentTime - local) > 0.35) el.currentTime = local;
-      if (el.paused) void el.play().catch(() => undefined);
-    }
-  }, [local, playing, muted, volume, clip.speed]);
+    // Gallery blob URLs can attach before Android has loaded video metadata.
+    // Wait for a valid duration before seeking to the playhead.
+    const syncMedia = () => {
+      el.volume = volume;
+      el.muted = muted;
+      el.playbackRate = clip.speed;
+      if (el.readyState < HTMLMediaElement.HAVE_METADATA || !Number.isFinite(el.duration)) return;
+      const target = clamp(local, 0, Math.max(0, el.duration - 0.04));
+      try {
+        if (Math.abs(el.currentTime - target) > (playing ? 0.35 : 0.04)) el.currentTime = target;
+      } catch { /* Wait for the decoder's next loadeddata event. */ }
+      if (playing && el.paused) void el.play().catch(() => undefined);
+      else if (!playing && !el.paused) el.pause();
+    };
+    el.addEventListener("loadedmetadata", syncMedia);
+    el.addEventListener("loadeddata", syncMedia);
+    syncMedia();
+    return () => {
+      el.removeEventListener("loadedmetadata", syncMedia);
+      el.removeEventListener("loadeddata", syncMedia);
+    };
+  }, [local, playing, muted, volume, clip.speed, asAudio]);
 
-  if (asAudio || media.kind === "audio") return <audio ref={setElement} src={media.url} preload="metadata" />;
-  const style: CSSProperties = { opacity: clip.opacity * fade, objectFit: clip.fit, transform: clip.zoom !== 1 ? "scale(" + clip.zoom + ")" : undefined, filter: colorFilter(clip) };
+  if (asAudio || media.kind === "audio") return <audio ref={element} src={media.url} preload="metadata" />;
+  const style: CSSProperties = {
+    opacity: clip.opacity * fade,
+    objectFit: clip.fit,
+    transform: clip.zoom !== 1 ? "scale(" + clip.zoom + ")" : undefined,
+    filter: colorFilter(clip),
+  };
   if (media.kind === "image") return <img className="vs-layer" style={style} src={media.url} alt="" />;
-  return <video ref={setElement} className="vs-layer" style={style} src={media.url} playsInline preload="metadata" />;
+  return <video ref={(node) => { element.current = node; }} className="vs-layer" style={style} src={media.url} playsInline muted preload="auto" />;
 }
 
-/* ------------------------------------------------------------------ */
 /* Export dialog                                                       */
 /* ------------------------------------------------------------------ */
 
