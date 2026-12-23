@@ -18,6 +18,7 @@ import MyProjectsDashboard from "./MyProjectsDashboard";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
 import "./home-hero.css";
+import NatureWorld from "./NatureWorld";
 import "./write-message.css";
 import "./creative-universe.css";
 import "./phase3-discovery.css";
@@ -515,6 +516,8 @@ function App() {
             </div>
             <div className="homepage-hero-scroll" aria-hidden="true"><span /> SCROLL TO EXPLORE</div>
           </section>
+
+          <NatureWorld />
 
           <section className="section-block">
             <div className="section-heading"><div><div className="overline">PHASE 2 · CREATIVE UNIVERSE</div><h2>One creative universe. Six ways to make.</h2><p>Jump straight into a studio, explore videos, find music or catch up on live stories.</p></div><span className="creative-universe-count">06 CREATIVE SPACES</span></div>
