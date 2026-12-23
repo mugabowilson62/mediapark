@@ -1123,12 +1123,6 @@ export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplo
         <button className="vs-export" onClick={() => { setPlaying(false); setExportOpen(true); }} disabled={empty} title={empty ? "Add a clip to export" : "Render your video to a file"}><Download size={16} /> Export</button>
       </header>
 
-      <nav className="vs-mobile-tabs" aria-label="Video editor tools">
-        <button type="button" onClick={() => pickFiles(true, "video")}><Upload size={15} /> Import video</button>
-        <button type="button" className={mobilePanel === "settings" ? "active" : ""} aria-pressed={mobilePanel === "settings"} onClick={() => setMobilePanel((value) => value === "settings" ? "closed" : "settings")}><Clapperboard size={15} /> Clip tools</button>
-        <button type="button" className={mobilePanel === "media" && panelTab === "text" ? "active" : ""} aria-pressed={mobilePanel === "media" && panelTab === "text"} onClick={() => { setPanelTab("text"); setMobilePanel((value) => value === "media" ? "closed" : "media"); }}><Type size={15} /> Text & stickers</button>
-      </nav>
-
       <div className="vs-main">
         {/* Media panel */}
         <aside className="vs-panel vs-media" aria-label="Media panel">
@@ -1566,6 +1560,9 @@ export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplo
           <div className="vs-tool-group right">
             <ToolButton icon={Type} label="Add text" onClick={addTitle} />
             <ToolButton icon={ImageIcon} label="Import" onClick={() => pickFiles(false)} />
+            <button type="button" className="vs-tool vs-mobile-tool" onClick={() => pickFiles(true, "video")}><Upload size={16} /><span>Import</span></button>
+            <button type="button" className={"vs-tool vs-mobile-tool" + (mobilePanel === "settings" ? " active" : "")} aria-pressed={mobilePanel === "settings"} onClick={() => setMobilePanel((value) => value === "settings" ? "closed" : "settings")}><Clapperboard size={16} /><span>Clip tools</span></button>
+            <button type="button" className={"vs-tool vs-mobile-tool" + (mobilePanel === "media" && panelTab === "text" ? " active" : "")} aria-pressed={mobilePanel === "media" && panelTab === "text"} onClick={() => { setPanelTab("text"); setMobilePanel((value) => value === "media" ? "closed" : "media"); }}><Type size={16} /><span>Text & stickers</span></button>
           </div>
         </div>
       </div>
