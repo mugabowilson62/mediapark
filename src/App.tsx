@@ -325,7 +325,7 @@ function App() {
   );
 
   return (
-    <div className={"app-shell" + (studioMode ? " studio-active" : "")} id="top">
+    <div className={"app-shell" + (studioMode ? " studio-active" : "")} data-active-nav={activeNav} id="top">
       {!isOnline && <div className="offline-status" role="status"><span className="offline-status-dot" /> You’re offline. MediaPark is showing its cached app; sign-in, cloud projects and online media need a connection.</div>}
       {mobileOpen && <button className="mobile-scrim" aria-label="Close menu" onClick={() => setMobileOpen(false)} />}
       {!studioMode && sidebar}
