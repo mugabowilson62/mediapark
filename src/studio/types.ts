@@ -64,6 +64,11 @@ export type Clip = {
   temperature?: number;
   saturation?: number;
   hue?: number;
+  /** Lightweight solid-colour background keying; optional for older projects. */
+  chromaKeyEnabled?: boolean;
+  chromaKeyColor?: string;
+  chromaKeyThreshold?: number;
+  chromaKeySoftness?: number;
   /** Advanced tonal grading; optional for older saved projects. */
   lift?: number;
   gamma?: number;

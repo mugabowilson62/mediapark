@@ -96,6 +96,38 @@ function drawFitted(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw
   ctx.restore();
 }
 
+
+function chromaKeySource(
+  source: CanvasImageSource, sw: number, sh: number, clip: Clip, canvas: HTMLCanvasElement,
+): HTMLCanvasElement | null {
+  if (!sw || !sh) return null;
+  // Cap per-frame pixel work for mobile devices while preserving the source aspect ratio.
+  const scale = Math.min(1, 640 / Math.max(sw, sh));
+  const width = Math.max(1, Math.round(sw * scale));
+  const height = Math.max(1, Math.round(sh * scale));
+  if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+  const keyCtx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!keyCtx) return null;
+  keyCtx.clearRect(0, 0, width, height);
+  keyCtx.drawImage(source, 0, 0, width, height);
+  const frame = keyCtx.getImageData(0, 0, width, height);
+  const pixels = frame.data;
+  const hex = (clip.chromaKeyColor ?? "#00ff00").replace("#", "");
+  const keyR = parseInt(hex.slice(0, 2), 16) || 0;
+  const keyG = parseInt(hex.slice(2, 4), 16) || 255;
+  const keyB = parseInt(hex.slice(4, 6), 16) || 0;
+  const threshold = clip.chromaKeyThreshold ?? 95;
+  const softness = Math.max(1, clip.chromaKeySoftness ?? 45);
+  for (let i = 0; i < pixels.length; i += 4) {
+    const dr = pixels[i] - keyR, dg = pixels[i + 1] - keyG, db = pixels[i + 2] - keyB;
+    const distance = Math.sqrt(dr * dr + dg * dg + db * db);
+    const alpha = clamp((distance - threshold) / softness, 0, 1);
+    pixels[i + 3] = Math.round(pixels[i + 3] * alpha);
+  }
+  keyCtx.putImageData(frame, 0, 0);
+  return canvas;
+}
+
 function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
   const lines: string[] = [];
   for (const paragraph of text.split("\n")) {
@@ -260,6 +292,7 @@ export async function exportVideo(options: ExportOptions): Promise<ExportResult>
   canvas.height = ch;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Could not create a drawing surface.");
+  const chromaCanvas = document.createElement("canvas");
 
   const audioContext = new AudioContext();
   const destination = audioContext.createMediaStreamDestination();
@@ -358,8 +391,17 @@ export async function exportVideo(options: ExportOptions): Promise<ExportResult>
         const { clip } = r;
         if (t < clip.start || t >= clip.start + clip.duration) continue;
         const alpha = clip.opacity * fadeFactor(clip, t);
-        if (r.image && r.image.naturalWidth) drawFitted(ctx, r.image, r.image.naturalWidth, r.image.naturalHeight, cw, ch, clip, alpha, t);
-        else if (r.element instanceof HTMLVideoElement && r.element.readyState >= 2) drawFitted(ctx, r.element, r.element.videoWidth, r.element.videoHeight, cw, ch, clip, alpha, t);
+        if (r.image && r.image.naturalWidth) {
+          if (clip.chromaKeyEnabled) {
+            const keyed = chromaKeySource(r.image, r.image.naturalWidth, r.image.naturalHeight, clip, chromaCanvas);
+            if (keyed) drawFitted(ctx, keyed, keyed.width, keyed.height, cw, ch, clip, alpha, t);
+          } else drawFitted(ctx, r.image, r.image.naturalWidth, r.image.naturalHeight, cw, ch, clip, alpha, t);
+        } else if (r.element instanceof HTMLVideoElement && r.element.readyState >= 2) {
+          if (clip.chromaKeyEnabled) {
+            const keyed = chromaKeySource(r.element, r.element.videoWidth, r.element.videoHeight, clip, chromaCanvas);
+            if (keyed) drawFitted(ctx, keyed, keyed.width, keyed.height, cw, ch, clip, alpha, t);
+          } else drawFitted(ctx, r.element, r.element.videoWidth, r.element.videoHeight, cw, ch, clip, alpha, t);
+        }
       }
       for (const clip of titles) {
         if (t >= clip.start && t < clip.start + clip.duration) drawTitle(ctx, clip, cw, ch, clip.opacity * fadeFactor(clip, t));

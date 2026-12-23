@@ -131,10 +131,39 @@ function colorFilter(clip: Clip): string {
   return `brightness(${Math.pow(2, exposure) * Math.max(0.05, 1 + lift) / gamma}) contrast(${contrast * gain}) saturate(${saturation}) hue-rotate(${hue}deg) sepia(${warm})`;
 }
 
+
+function drawChromaPreview(source: CanvasImageSource, canvas: HTMLCanvasElement, clip: Clip) {
+  const sourceWidth = source instanceof HTMLVideoElement ? source.videoWidth : source instanceof HTMLImageElement ? source.naturalWidth : 0;
+  const sourceHeight = source instanceof HTMLVideoElement ? source.videoHeight : source instanceof HTMLImageElement ? source.naturalHeight : 0;
+  if (!sourceWidth || !sourceHeight) return;
+  const scale = Math.min(1, 640 / Math.max(sourceWidth, sourceHeight));
+  const width = Math.max(1, Math.round(sourceWidth * scale));
+  const height = Math.max(1, Math.round(sourceHeight * scale));
+  if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return;
+  ctx.drawImage(source, 0, 0, width, height);
+  const frame = ctx.getImageData(0, 0, width, height);
+  const pixels = frame.data;
+  const hex = (clip.chromaKeyColor ?? "#00ff00").replace("#", "");
+  const kr = parseInt(hex.slice(0, 2), 16) || 0;
+  const kg = parseInt(hex.slice(2, 4), 16) || 255;
+  const kb = parseInt(hex.slice(4, 6), 16) || 0;
+  const threshold = clip.chromaKeyThreshold ?? 95;
+  const softness = Math.max(1, clip.chromaKeySoftness ?? 45);
+  for (let i = 0; i < pixels.length; i += 4) {
+    const dr = pixels[i] - kr, dg = pixels[i + 1] - kg, db = pixels[i + 2] - kb;
+    pixels[i + 3] = Math.round(pixels[i + 3] * clamp((Math.sqrt(dr * dr + dg * dg + db * db) - threshold) / softness, 0, 1));
+  }
+  ctx.putImageData(frame, 0, 0);
+}
+
 function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
   clip: Clip; media: Media; time: number; playing: boolean; muted: boolean; asAudio: boolean;
 }) {
   const element = useRef<HTMLMediaElement | null>(null);
+  const imageElement = useRef<HTMLImageElement | null>(null);
+  const chromaCanvas = useRef<HTMLCanvasElement | null>(null);
   const local = clip.inPoint + (time - clip.start) * clip.speed;
   const fade = fadeFactor(clip, time);
   const transitionProgress = clip.transitionIn && clip.transitionIn !== "none" && (clip.transitionDuration ?? 0) > 0
@@ -171,6 +200,25 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
     };
   }, [local, playing, muted, volume, clip.speed, asAudio]);
 
+  useEffect(() => {
+    if (!clip.chromaKeyEnabled || asAudio || media.kind === "audio") return;
+    let frame = 0;
+    let active = true;
+    const paint = () => {
+      if (!active) return;
+      const source = media.kind === "image" ? imageElement.current : element.current;
+      const canvas = chromaCanvas.current;
+      if (source && canvas) {
+        if (source instanceof HTMLVideoElement ? source.readyState >= 2 : source instanceof HTMLImageElement && source.complete && source.naturalWidth > 0) {
+          try { drawChromaPreview(source as HTMLVideoElement | HTMLImageElement, canvas, clip); } catch { /* Keep preview responsive if a frame is unavailable. */ }
+        }
+      }
+      if (playing && media.kind === "video") frame = requestAnimationFrame(paint);
+    };
+    frame = requestAnimationFrame(paint);
+    return () => { active = false; if (frame) cancelAnimationFrame(frame); };
+  }, [clip.chromaKeyEnabled, clip.chromaKeyColor, clip.chromaKeyThreshold, clip.chromaKeySoftness, media.kind, time, playing, media.url]);
+
   if (asAudio || media.kind === "audio") return <audio ref={element} src={media.url} preload="metadata" />;
   const style: CSSProperties = {
     opacity: clip.opacity * fade * transitionOpacity,
@@ -178,6 +226,18 @@ function MediaLayer({ clip, media, time, playing, muted, asAudio }: {
     transform: [clip.zoom !== 1 ? "scale(" + clip.zoom + ")" : "", transitionStyle ?? ""].filter(Boolean).join(" ") || undefined,
     filter: colorFilter(clip),
   };
+  if (clip.chromaKeyEnabled && media.kind === "image") return (
+    <>
+      <img ref={imageElement} src={media.url} alt="" style={{ display: "none" }} />
+      <canvas ref={chromaCanvas} className="vs-layer vs-chroma-canvas" style={style} />
+    </>
+  );
+  if (clip.chromaKeyEnabled && media.kind === "video") return (
+    <>
+      <video ref={(node) => { element.current = node; }} src={media.url} playsInline muted preload="auto" style={{ display: "none" }} />
+      <canvas ref={chromaCanvas} className="vs-layer vs-chroma-canvas" style={style} />
+    </>
+  );
   if (media.kind === "image") return <img className="vs-layer" style={style} src={media.url} alt="" />;
   return <video ref={(node) => { element.current = node; }} className="vs-layer" style={style} src={media.url} playsInline muted preload="auto" />;
 }
@@ -1216,6 +1276,32 @@ export default function VideoStudio() {
                     <input type="range" min={0.5} max={1.5} step={0.01} value={selected.gain ?? 1} onChange={(e) => updateClip(selected.id, { gain: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
                   </label>
                   <p className="vs-hint">Adjustments are saved with this clip and included in video export.</p>
+                </section>
+              )}
+              {selectedTrack?.kind === "video" && selectedMedia && (
+                <section className="vs-color-panel" aria-label="Background removal">
+                  <div className="vs-color-head">
+                    <b>Background remover · Chroma Key</b>
+                    <button type="button" onClick={() => updateClip(selected.id, { chromaKeyEnabled: false, chromaKeyColor: "#00ff00", chromaKeyThreshold: 95, chromaKeySoftness: 45 })}>Reset</button>
+                  </div>
+                  <label className="vs-field vs-check-field">
+                    <input type="checkbox" checked={Boolean(selected.chromaKeyEnabled)} onChange={(e) => updateClip(selected.id, { chromaKeyEnabled: e.target.checked, chromaKeyColor: selected.chromaKeyColor ?? "#00ff00", chromaKeyThreshold: selected.chromaKeyThreshold ?? 95, chromaKeySoftness: selected.chromaKeySoftness ?? 45 })} />
+                    Remove solid-colour background
+                  </label>
+                  {selected.chromaKeyEnabled && (
+                    <>
+                      <label className="vs-field">Key colour
+                        <input type="color" value={selected.chromaKeyColor ?? "#00ff00"} onChange={(e) => updateClip(selected.id, { chromaKeyColor: e.target.value }, true)} onBlur={endEdit} />
+                      </label>
+                      <label className="vs-field">Colour range <output>{selected.chromaKeyThreshold ?? 95}</output>
+                        <input type="range" min={10} max={240} step={1} value={selected.chromaKeyThreshold ?? 95} onChange={(e) => updateClip(selected.id, { chromaKeyThreshold: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                      </label>
+                      <label className="vs-field">Edge softness <output>{selected.chromaKeySoftness ?? 45}</output>
+                        <input type="range" min={1} max={120} step={1} value={selected.chromaKeySoftness ?? 45} onChange={(e) => updateClip(selected.id, { chromaKeySoftness: Number(e.target.value) }, true)} onPointerUp={endEdit} onBlur={endEdit} />
+                      </label>
+                    </>
+                  )}
+                  <p className="vs-hint">Best with evenly lit green or blue screens. This lightweight keyer runs locally and is included in export. It does not remove arbitrary room or outdoor backgrounds.</p>
                 </section>
               )}
               {selectedTrack?.kind === "video" && selectedMedia && (
