@@ -82,7 +82,7 @@ export default function CreatorVideos() {
   const chooseFile = (next: File | null) => {
     if (!next) return;
     if (!next.type.startsWith("video/")) { setError("Choose a video file from your gallery."); return; }
-    if (next.size > 500 * 1024 * 1024) { setError("This video is larger than the 500 MB upload limit."); return; }
+    if (next.size > 50 * 1024 * 1024) { setError("This video is larger than the 50 MB upload limit."); return; }
     if (preview) URL.revokeObjectURL(preview);
     setFile(next); setPreview(URL.createObjectURL(next)); setDuration(0);
     if (!title) setTitle(next.name.replace(/\.[^.]+$/, ""));
@@ -176,7 +176,7 @@ export default function CreatorVideos() {
       </article>)}</div>}
     {composerOpen && <div className="cv-modal-backdrop" role="presentation" onClick={() => !posting && setComposerOpen(false)}><section className="cv-composer" role="dialog" aria-modal="true" aria-labelledby="cv-composer-title" onClick={e => e.stopPropagation()}>
       <header><div><span className="cv-eyebrow">SHARE YOUR WORK</span><h2 id="cv-composer-title">Create a video post</h2></div><button onClick={() => setComposerOpen(false)} disabled={posting} aria-label="Close"><X size={19}/></button></header>
-      <div className="cv-file-pick" onClick={() => fileInput.current?.click()}><input ref={fileInput} type="file" accept="video/*" onChange={e => chooseFile(e.target.files?.[0] ?? null)}/>{preview ? <><video src={preview} controls playsInline onLoadedMetadata={e => setDuration(Math.floor(e.currentTarget.duration || 0))}/><span>{file?.name}</span><button type="button" onClick={e => { e.stopPropagation(); if (preview) URL.revokeObjectURL(preview); setPreview(""); setFile(null); }}>Remove video</button></> : <><Upload size={25}/><b>Select from gallery</b><span>Choose a video exported from MediaPark Video Studio or another video on your device.</span><small>MP4, WebM, MOV · Up to 500 MB</small></>}</div>
+      <div className="cv-file-pick" onClick={() => fileInput.current?.click()}><input ref={fileInput} type="file" accept="video/*" onChange={e => chooseFile(e.target.files?.[0] ?? null)}/>{preview ? <><video src={preview} controls playsInline onLoadedMetadata={e => setDuration(Math.floor(e.currentTarget.duration || 0))}/><span>{file?.name}</span><button type="button" onClick={e => { e.stopPropagation(); if (preview) URL.revokeObjectURL(preview); setPreview(""); setFile(null); }}>Remove video</button></> : <><Upload size={25}/><b>Select from gallery</b><span>Choose a video exported from MediaPark Video Studio or another video on your device.</span><small>MP4, WebM, MOV · Up to 50 MB</small></>}</div>
       <label>Video title<input value={title} onChange={e => setTitle(e.target.value)} maxLength={120} placeholder="Give your video a title"/></label>
       <label>Description<textarea value={description} onChange={e => setDescription(e.target.value)} maxLength={2200} placeholder="Tell viewers what your video is about…"/></label>
       <label><span className="cv-label-icon"><Hash size={14}/> Hashtags</span><input value={hashtags} onChange={e => setHashtags(e.target.value)} placeholder="#comedy #music #madeinrwanda"/></label>
