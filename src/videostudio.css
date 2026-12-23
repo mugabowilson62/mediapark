@@ -1016,3 +1016,56 @@
 .vs-check-field{display:flex!important;grid-template-columns:18px 1fr;align-items:center;gap:9px}
 .vs-check-field input{width:16px;height:16px;accent-color:#8cf19a}
 .vs-color-panel input[type="color"]{width:42px;height:30px;padding:2px;border:1px solid var(--vs-line-strong);border-radius:7px;background:transparent}
+
+/* Unified compact Android editor: one workspace, with secondary tools in sheets. */
+@media(max-width:760px){
+  .vs{position:relative;height:calc(100dvh - 142px);min-height:0;max-height:calc(100dvh - 142px);gap:7px;overflow:hidden;font-size:11px}
+  .vs-head{flex:0 0 auto;min-height:42px;flex-wrap:nowrap;gap:6px}
+  .vs-head-title{gap:7px}.vs-head-icon{width:32px;height:32px;border-radius:9px}
+  .vs-name{font-size:13px;max-width:150px}.vs-status{max-width:145px;font-size:10px}
+  .vs-save{display:none}.vs-head .vs-secondary{height:32px;padding:0 8px;font-size:10px}
+  .vs-export{height:34px;padding:0 10px;font-size:11px}
+  .vs-mobile-tabs{display:flex;flex:0 0 auto;gap:5px;padding:4px;border:1px solid var(--vs-line);border-radius:11px;background:var(--vs-panel)}
+  .vs-mobile-tabs button{flex:1;min-width:0;height:34px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 5px;border:0;border-radius:8px;background:transparent;color:var(--vs-mute);font-size:10px;font-weight:700;white-space:nowrap}
+  .vs-mobile-tabs button.active{background:var(--vs-raise);color:var(--vs-accent)}
+  .vs-main{display:block;flex:0 0 39%;min-height:150px;height:auto;overflow:hidden}
+  .vs-media{display:none}.vs-preview{display:flex;height:100%;min-height:0;padding:7px;border-radius:12px}
+  .vs-stage{min-height:0;width:100%;height:100%}
+  .vs-frame{width:min(100cqw,calc(100cqh * var(--ratio)));max-height:100%;border-radius:8px}
+  .vs-chip{left:6px;bottom:6px;padding:3px 7px;font-size:9px}
+  .vs-empty.welcome{gap:5px;padding:8px}.vs-empty.welcome svg{width:23px;height:23px}
+  .vs-empty.welcome b{font-size:13px}.vs-empty.welcome span{font-size:10px;max-width:250px}
+  .vs-empty.welcome .vs-cta{height:32px;padding:0 12px;font-size:11px}.vs-empty.welcome small{font-size:9px}
+  .vs-inspector,.vs-media{position:absolute;z-index:30;left:0;right:0;bottom:0;width:100%;max-height:62%;height:auto;border-radius:14px;box-shadow:0 14px 45px rgba(0,0,0,.62)}
+  .vs.mobile-panel-settings .vs-inspector{display:flex;max-height:62%;overflow:hidden}
+  .vs:not(.mobile-panel-settings) .vs-inspector{display:none}
+  .vs.mobile-panel-media .vs-media{display:flex;max-height:62%;overflow:hidden}
+  .vs.mobile-panel-media .vs-media .vs-bin{max-height:42vh;overflow:auto}
+  .vs-mobile-tabs{position:relative;z-index:32}
+  .vs-fields{padding:10px;gap:10px;overflow:auto;overscroll-behavior:contain}
+  .vs-panel-head{padding:8px 10px}.vs-color-panel{padding:9px}
+  .vs-bottom{display:flex;flex:1 1 0;min-height:180px;overflow:hidden}
+  .vs-transport{grid-template-columns:auto 1fr auto;gap:5px;padding:5px 7px}
+  .vs-timecode b{font-size:13px}.vs-timecode span{font-size:9px}
+  .vs-controls{gap:0}.vs-controls .vs-icon-btn{width:27px;height:30px}
+  .vs-play{width:34px;height:34px;margin:0 2px}.vs-play svg{width:16px;height:16px}
+  .vs-zoom{width:82px;gap:3px}.vs-zoom input[type=range]{min-width:0}
+  .vs-zoom svg{width:12px;height:12px}.vs-zoom .vs-icon-btn{width:26px;height:28px}
+  .vs-tl-scroll{flex:1;min-height:70px;height:auto!important;overflow:auto;overscroll-behavior:contain}
+  .vs-tl-inner{min-width:100%}.vs-ruler-row{height:24px!important}
+  .vs-tick{font-size:9px;padding-top:4px}
+  .vs-label{padding:0 3px 0 5px;gap:2px}.vs-label-name{font-size:9px}
+  .vs-label-actions button{width:17px;height:20px}.vs-label-actions svg{width:11px;height:11px}
+  .vs-clip-label{left:5px;right:4px;top:3px;font-size:9px}
+  .vs-add-row{height:28px!important}.vs-add-label{padding-left:3px}
+  .vs-add-label button{font-size:9px;padding:2px 4px}
+  .vs-toolbar{display:flex;gap:2px;overflow-x:auto;padding:4px 5px;flex:0 0 auto}
+  .vs-tool-group,.vs-tool-group.center,.vs-tool-group.right{display:contents}
+  .vs-tool{flex-shrink:0;min-width:44px;padding:4px 5px;font-size:9px;gap:2px}
+  .vs-tool svg{width:15px;height:15px}
+}
+@media(max-width:380px){
+  .vs{height:calc(100dvh - 132px);max-height:calc(100dvh - 132px)}
+  .vs-main{flex-basis:35%}.vs-head .vs-secondary{display:none}
+  .vs-mobile-tabs button{font-size:9px}.vs-timecode span{display:none}.vs-zoom{width:66px}
+}
