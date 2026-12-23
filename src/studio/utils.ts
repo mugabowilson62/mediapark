@@ -32,7 +32,7 @@ export function defaultTracks(): Track[] {
 }
 
 export function newClip(partial: Pick<Clip, "trackId" | "label" | "start" | "duration"> & Partial<Clip>): Clip {
-  return { id: uid("c"), inPoint: 0, speed: 1, volume: 1, opacity: 1, fadeIn: 0, fadeOut: 0, fit: "contain", zoom: 1, ...partial };
+  return { id: uid("c"), inPoint: 0, speed: 1, volume: 1, opacity: 1, fadeIn: 0, fadeOut: 0, transitionIn: "none", transitionDuration: 0.6, fit: "contain", zoom: 1, ...partial };
 }
 
 /** 0 to 1 multiplier for a clip's fade in and fade out at timeline time t. */
