@@ -4,6 +4,31 @@ import { Check, Copy, FileText, Languages, Sparkles, WandSparkles, X, Undo2, Sea
 const purposes = ["Personal message", "Business letter", "Email", "Social media caption", "Advertisement", "Music announcement", "Video script", "Speech", "Story or poem"];
 const tones = ["Friendly", "Professional", "Persuasive", "Warm", "Creative", "Formal"];
 const languages = ["English", "Kinyarwanda", "French", "Swahili"];
+const templateGroups = [
+  { category: "Business", items: [
+    { title: "Business introduction", purpose: "Business letter", text: "Subject: Introduction\n\nHello [Name],\n\nI’m reaching out to introduce [business or service]. We focus on [main value] and help [audience] achieve [benefit].\n\nI would welcome the opportunity to discuss how we could work together.\n\nKind regards,\n[Your name]" },
+    { title: "Project proposal", purpose: "Business letter", text: "Subject: Proposal for [project]\n\nOverview\n[Briefly describe the project and its goal.]\n\nObjectives\n- [Objective one]\n- [Objective two]\n\nApproach and timeline\n[Describe the main steps and expected dates.]\n\nResources or budget\n[Add requirements and estimated costs.]\n\nNext steps\n[State the decision or meeting requested.]" },
+    { title: "Meeting request", purpose: "Email", text: "Subject: Meeting request — [topic]\n\nHello [Name],\n\nCould we arrange a meeting to discuss [topic]? I am available [suggest times]. Please let me know what works for you.\n\nThank you,\n[Your name]" }
+  ]},
+  { category: "Education", items: [
+    { title: "Study notes", purpose: "Speech", text: "Topic: [Topic]\n\nKey idea\n[Explain the main concept in your own words.]\n\nImportant points\n1. [Point one and explanation]\n2. [Point two and explanation]\n3. [Point three and explanation]\n\nExample\n[Add a practical example.]\n\nQuick review\n[Write a short summary and questions to revise.]" },
+    { title: "Essay outline", purpose: "Story or poem", text: "Title: [Essay title]\n\nIntroduction\n- Background: [context]\n- Main argument: [thesis]\n\nBody paragraph 1\n- Main point: [point]\n- Evidence or example: [support]\n\nBody paragraph 2\n- Main point: [point]\n- Evidence or example: [support]\n\nConclusion\n- Restate the argument and summarize the key ideas." }
+  ]},
+  { category: "Music & media", items: [
+    { title: "Music release announcement", purpose: "Music announcement", text: "NEW MUSIC ALERT!\n\n[Artist name] presents [Song title].\n\nA fresh sound about [theme or story]. Listen, share your thoughts and support the music.\n\nAvailable: [release date and platforms]\n\n#NewMusic #[ArtistName]" },
+    { title: "Video script", purpose: "Video script", text: "VIDEO TITLE: [Title]\n\nHOOK\n[Open with a question, surprising fact or clear promise.]\n\nINTRODUCTION\n[Introduce yourself and the topic.]\n\nMAIN CONTENT\n1. [First key point]\n2. [Second key point]\n3. [Third key point]\n\nCLOSING\n[Summarize and invite viewers to take one clear action.]" }
+  ]},
+  { category: "Marketing & social", items: [
+    { title: "Product promotion", purpose: "Advertisement", text: "Meet [product or service] — made to help you [main benefit].\n\nWhy choose it?\n- [Benefit one]\n- [Benefit two]\n- [Benefit three]\n\nFind out more: [contact or link]\n\n[Clear call to action]" },
+    { title: "Social media caption", purpose: "Social media caption", text: "[Start with an engaging line or question.]\n\n[Share the main message in one or two short sentences.]\n\n[Invite people to comment, share or learn more.]\n\n#[RelevantHashtag] #[SecondHashtag]" }
+  ]},
+  { category: "Personal & creative", items: [
+    { title: "Thank-you message", purpose: "Personal message", text: "Hello [Name],\n\nThank you for [specific reason]. I truly appreciate the time, effort and kindness you shared. It made a meaningful difference.\n\nWishing you all the best,\n[Your name]" },
+    { title: "Short story starter", purpose: "Story or poem", text: "Title: [Title]\n\nThe day [main character] discovered [something unusual], everything began to change. At first, [describe the situation]. But then [introduce a challenge or surprise].\n\n[Continue with the character’s choices, what they learn and how the story ends.]" },
+    { title: "Speech outline", purpose: "Speech", text: "Title: [Speech title]\n\nOpening\n[Welcome the audience and introduce the topic.]\n\nMain message\n[State the central idea.]\n\nThree key points\n1. [Point one]\n2. [Point two]\n3. [Point three]\n\nClosing\n[Summarize the message and end with a memorable thought.]" }
+  ]}
+];
+
 
 export default function WriteMessage() {
   const [prompt, setPrompt] = useState("");
@@ -21,6 +46,7 @@ export default function WriteMessage() {
   const [targetLanguage, setTargetLanguage] = useState("Kinyarwanda");
   const [translationInput, setTranslationInput] = useState("");
   const [translationOutput, setTranslationOutput] = useState("");
+  const [templateCategory, setTemplateCategory] = useState("All");
 
   const updateDraft = (next: string) => { setHistory((previous) => [...previous.slice(-19), draft]); setDraft(next); };
   const localEdit = (label: string, transform: (text: string) => string) => {
@@ -103,6 +129,16 @@ export default function WriteMessage() {
       <div className="writer-translation-actions"><button type="button" className="writer-translate-button" onClick={() => unavailableAiTool("Translation from " + sourceLanguage + " to " + targetLanguage)}><Languages size={16}/> Translate text <span>ENGINE LATER</span></button><button type="button" onClick={() => void copyTranslation()}><Copy size={15}/> Copy translation</button><button type="button" onClick={() => { setTranslationInput(""); setTranslationOutput(""); setNotice("Translation workspace cleared."); }}><X size={15}/> Clear</button></div>
       <p className="writer-translation-note">English, Kinyarwanda, French and Swahili are available as language selections. Actual translation is not simulated: the translation engine will be connected during the final AI integration phase.</p>
     </section>
-    <div className="writer-bottom-note"><Sparkles size={16}/><span><b>Phase 4 · Translation workspace.</b> Language selection, source text, editable output, language swapping and copy controls are ready. Automatic translation will activate during the final provider integration phase.</span></div>
+    <section className="writer-templates" aria-labelledby="writer-templates-title">
+      <div className="writer-templates-heading"><div><span>PHASE 5 · READY-TO-EDIT STARTERS</span><h2 id="writer-templates-title"><FileText size={20}/> Writing templates</h2><p>Choose a starter, then personalize it in your writing canvas.</p></div></div>
+      <div className="writer-template-categories" role="group" aria-label="Template categories">
+        {["All", ...templateGroups.map((group) => group.category)].map((category) => <button type="button" key={category} className={templateCategory === category ? "active" : ""} aria-pressed={templateCategory === category} onClick={() => setTemplateCategory(category)}>{category}</button>)}
+      </div>
+      <div className="writer-template-grid">
+        {templateGroups.filter((group) => templateCategory === "All" || group.category === templateCategory).flatMap((group) => group.items.map((item) => <article className="writer-template-card" key={item.title}><span>{group.category}</span><h3>{item.title}</h3><p>Starter template · {item.purpose}</p><button type="button" onClick={() => { updateDraft(item.text); setPurpose(item.purpose); setNotice(item.title + " loaded into your writing canvas. Replace the [bracketed] notes with your own details."); }}>Use template <span>→</span></button></article>))}
+      </div>
+      <p className="writer-template-note">Templates are editable starting points, not finished advice or factual claims. Replace every [bracketed] placeholder and check details before sharing.</p>
+    </section>
+    <div className="writer-bottom-note"><Sparkles size={16}/><span><b>Phase 5 · Writing templates.</b> Language selection, source text, editable output, language swapping and copy controls are ready. Automatic translation will activate during the final provider integration phase.</span></div>
   </section>;
 }
