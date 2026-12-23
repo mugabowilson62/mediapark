@@ -12,6 +12,8 @@ export type ExportOptions = {
   format?: "mp4" | "webm";
   signal: AbortSignal;
   onProgress: (fraction: number) => void;
+  /** Desired output size in MiB. The encoder targets this size; exact size varies by content and browser. */
+  targetSizeMB?: number;
 };
 
 export type ExportResult = { blob: Blob; mime: string; extension: string };
@@ -281,7 +283,7 @@ export async function fixWebmDuration(blob: Blob, seconds: number): Promise<Blob
 
 /** Renders the timeline to a video file in real time by recording a canvas and the mixed audio. */
 export async function exportVideo(options: ExportOptions): Promise<ExportResult> {
-  const { project, media, aspect, resolution, fps, format, signal, onProgress } = options;
+  const { project, media, aspect, resolution, fps, format, signal, onProgress, targetSizeMB } = options;
   if (!exportSupported()) throw new Error("This browser cannot record video. Try Chrome, Edge, Firefox or Safari 14.1 or newer.");
   const total = project.clips.reduce((end, c) => Math.max(end, c.start + c.duration), 0);
   if (total <= 0) throw new Error("The timeline is empty. Add a clip first.");
@@ -353,8 +355,16 @@ export async function exportVideo(options: ExportOptions): Promise<ExportResult>
 
     const stream = new MediaStream([...canvas.captureStream(fps).getVideoTracks(), ...destination.stream.getAudioTracks()]);
     const chosen = MIME_CANDIDATES.find((c) => (!format || c.extension === format) && MediaRecorder.isTypeSupported(c.mime)) ?? MIME_CANDIDATES.find((c) => MediaRecorder.isTypeSupported(c.mime)) ?? { mime: "", extension: "webm" };
-    const bitrate = Math.round(clamp(resolution, 360, 1080) * resolution * 4.2);
-    const recorder = new MediaRecorder(stream, { ...(chosen.mime ? { mimeType: chosen.mime } : {}), videoBitsPerSecond: bitrate, audioBitsPerSecond: 160000 });
+    const qualityBitrate = Math.round(clamp(resolution, 360, 1440) * resolution * 4.2);
+    // Estimate a total bitrate from the requested file size and duration. Reserve
+    // 96 kbps for audio; the browser's variable-rate encoder may still exceed or
+    // undershoot the target depending on motion, detail, codec and device.
+    const requestedTotalBitrate = targetSizeMB && Number.isFinite(targetSizeMB) && targetSizeMB > 0
+      ? Math.floor((targetSizeMB * 1024 * 1024 * 8) / total)
+      : qualityBitrate + 160000;
+    const audioBitrate = targetSizeMB ? 64000 : 160000;
+    const videoBitrate = Math.max(80000, Math.min(qualityBitrate, requestedTotalBitrate - audioBitrate));
+    const recorder = new MediaRecorder(stream, { ...(chosen.mime ? { mimeType: chosen.mime } : {}), videoBitsPerSecond: videoBitrate, audioBitsPerSecond: audioBitrate });
     const chunks: Blob[] = [];
     recorder.ondataavailable = (event) => { if (event.data.size > 0) chunks.push(event.data); };
     const stopped = new Promise<void>((resolve) => { recorder.onstop = () => resolve(); });

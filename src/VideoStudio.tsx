@@ -256,6 +256,7 @@ function ExportDialog({ project, media, aspect, name, onClose, onPost }: {
   onPost: (blob: Blob, extension: string) => Promise<void>;
 }) {
   const [resolution, setResolution] = useState(720);
+  const [targetSizeMB, setTargetSizeMB] = useState(8);
   const formats = useMemo(() => availableFormats(), []);
   const [format, setFormat] = useState<"mp4" | "webm">(formats[0] ?? "webm");
   const [phase, setPhase] = useState<"idle" | "rendering" | "done" | "error" | "paywall">("idle");
@@ -297,7 +298,7 @@ function ExportDialog({ project, media, aspect, name, onClose, onPost }: {
       abortRef.current = controller;
       setPhase("rendering");
       setProgress(0);
-      const output = await exportVideo({ project, media, aspect, resolution, fps: 30, format, signal: controller.signal, onProgress: setProgress });
+      const output = await exportVideo({ project, media, aspect, resolution, targetSizeMB, fps: 30, format, signal: controller.signal, onProgress: setProgress });
       if (output.blob.size === 0) throw new Error("The recording came out empty. Try again.");
       const recorded = await recordSuccessfulExport("video");
       if (!recorded.allowed) { setPhase("paywall"); return; }
@@ -325,10 +326,23 @@ function ExportDialog({ project, media, aspect, name, onClose, onPost }: {
             {!supported && <p className="vs-alert">This browser can't record video. Use a recent Chrome, Edge, Firefox or Safari.</p>}
             <div className="vs-field">Quality
               <div className="vs-segment">
-                {[480, 720, 1080].map((value) => (
+                {[480, 720, 1080, 1440].map((value) => (
                   <button key={value} className={resolution === value ? "active" : ""} onClick={() => setResolution(value)}>{value}p</button>
                 ))}
               </div>
+            </div>
+            <div className="vs-field">Target file size (MB)
+              <input
+                type="number"
+                min="1"
+                max="500"
+                step="0.5"
+                inputMode="decimal"
+                value={targetSizeMB}
+                onChange={(event) => setTargetSizeMB(Math.max(1, Math.min(500, Number(event.target.value) || 1)))}
+                aria-label="Target exported file size in megabytes"
+              />
+              <p className="vs-hint">The encoder aims for this size. Very small targets can reduce visual quality; long videos may exceed the target.</p>
             </div>
             {formats.length > 1 && (
               <div className="vs-field">File type
@@ -340,6 +354,7 @@ function ExportDialog({ project, media, aspect, name, onClose, onPost }: {
             <dl className="vs-readout">
               <div><dt>Size</dt><dd>{dims.width} × {dims.height}</dd></div>
               <div><dt>Length</dt><dd>{shortTime(length)}</dd></div>
+              <div><dt>Target</dt><dd>{targetSizeMB.toFixed(1)} MB</dd></div>
             </dl>
             <p className="vs-hint">Your video is rendered in real time, so a {shortTime(length)} video takes about {shortTime(length)} to export. Keep this tab open and visible while it works.</p>
             <button className="vs-cta" onClick={start} disabled={!supported || length <= 0}><Download size={16} /> Start export</button>
