@@ -643,6 +643,17 @@ export default function VideoStudio() {
     flash("Blank text element added. Enter your own text in Clip Settings.");
   };
 
+  const addTextPreset = (label: string, text: string, style: TitleStyle, color = "#ffffff", size = 1) => {
+    const track = project.tracks.find((t) => t.kind === "title");
+    if (!track || track.locked) { flash("Unlock the Text track to add overlays."); return; }
+    const start = freeStart(project.clips, track.id, playheadRef.current, 3);
+    const clip = newClip({ trackId: track.id, label, start, duration: 3, text, titleStyle: style, color, size, fadeIn: 0.15, fadeOut: 0.15 });
+    change((p) => ({ ...p, clips: [...p.clips, clip] }));
+    setSelectedId(clip.id);
+    setMobilePanel("settings");
+    flash(label + " added to the timeline. Edit it in Clip Settings.");
+  };
+
   const split = () => {
     const t = playheadRef.current;
     const inside = (c: Clip) => !trackLocked(c) && t > c.start + 0.05 && t < c.start + c.duration - 0.05;
@@ -1049,12 +1060,28 @@ export default function VideoStudio() {
               </>
             )
           ) : (
-            <div className="vs-bin-empty">
-              <button className="vs-dropzone" onClick={addTitle}>
-                <Type size={24} />
-                <b>Create your own text</b>
-                <span>Add a blank text element, then write and style your own words in Clip Settings.</span>
-              </button>
+            <div className="vs-text-library">
+              <div className="vs-library-section">
+                <b>Text templates</b>
+                <div className="vs-template-grid">
+                  <button onClick={() => addTextPreset("Main title", "YOUR TITLE", "center")}><strong>Tt</strong><span>Title</span></button>
+                  <button onClick={() => addTextPreset("Lower third", "NAME  ·  ROLE", "lower", "#ffffff", 0.9)}><strong>▰</strong><span>Lower third</span></button>
+                  <button onClick={() => addTextPreset("Subtitle", "Add your subtitles here", "subtitle", "#ffffff", 0.85)}><strong>字幕</strong><span>Subtitle</span></button>
+                  <button onClick={() => addTextPreset("Quote card", "“Your words here”", "center", "#b8e99b", 0.9)}><strong>❝</strong><span>Quote</span></button>
+                  <button onClick={() => addTextPreset("End card", "THANK YOU FOR WATCHING", "center", "#ffffff", 0.8)}><strong>END</strong><span>End card</span></button>
+                  <button onClick={addTitle}><strong>＋</strong><span>Blank text</span></button>
+                </div>
+              </div>
+              <div className="vs-library-section">
+                <b>Sticker library</b>
+                <p className="vs-hint">Tap a sticker to add it as an editable timeline overlay. Stickers are included in export.</p>
+                <div className="vs-sticker-grid">
+                  {["✨","🔥","❤️","👏","🎉","⭐","💯","😂","🎬","🎵","📍","➡️","🌿","☀️","💡","🏆"].map((sticker) => (
+                    <button key={sticker} aria-label={"Add sticker " + sticker} onClick={() => addTextPreset("Sticker " + sticker, sticker, "center", "#ffffff", 1.8)}>{sticker}</button>
+                  ))}
+                </div>
+              </div>
+              <p className="vs-panel-foot">Choose a template or sticker. Then use Clip Settings to change its wording, colour, size and timing.</p>
             </div>
           )}
         </aside>
