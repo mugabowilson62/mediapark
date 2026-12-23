@@ -171,3 +171,38 @@
   .mobile-tool-group-grid button small { font-size:8px; }
 }
 @media (min-width:721px) { .mobile-tool-groups,.mobile-global-nav { display:none !important; } }
+
+@media (max-width:720px) {
+  /* Home is a launcher; Explore destinations open the focused feed instead. */
+  .app-shell[data-active-nav="Home"] .page-content:has(.mobile-dashboard) > section:not(.mobile-dashboard) { display:none !important; }
+  .app-shell[data-active-nav="Discover"] .mobile-dashboard,
+  .app-shell[data-active-nav="Videos"] .mobile-dashboard,
+  .app-shell[data-active-nav="Music"] .mobile-dashboard,
+  .app-shell[data-active-nav="Live news"] .mobile-dashboard,
+  .app-shell[data-active-nav="Saved"] .mobile-dashboard { display:none !important; }
+  .app-shell[data-active-nav="Discover"] .gahi-promo,
+  .app-shell[data-active-nav="Discover"] .youtube-section,
+  .app-shell[data-active-nav="Discover"] .homepage-hero,
+  .app-shell[data-active-nav="Discover"] .section-block:not(.discover-section),
+  .app-shell[data-active-nav="Discover"] .page-footer,
+  .app-shell[data-active-nav="Videos"] .gahi-promo,
+  .app-shell[data-active-nav="Videos"] .youtube-section,
+  .app-shell[data-active-nav="Videos"] .homepage-hero,
+  .app-shell[data-active-nav="Videos"] .section-block:not(.discover-section),
+  .app-shell[data-active-nav="Videos"] .page-footer,
+  .app-shell[data-active-nav="Music"] .gahi-promo,
+  .app-shell[data-active-nav="Music"] .youtube-section,
+  .app-shell[data-active-nav="Music"] .homepage-hero,
+  .app-shell[data-active-nav="Music"] .section-block:not(.discover-section),
+  .app-shell[data-active-nav="Music"] .page-footer,
+  .app-shell[data-active-nav="Live news"] .gahi-promo,
+  .app-shell[data-active-nav="Live news"] .youtube-section,
+  .app-shell[data-active-nav="Live news"] .homepage-hero,
+  .app-shell[data-active-nav="Live news"] .section-block:not(.discover-section),
+  .app-shell[data-active-nav="Live news"] .page-footer,
+  .app-shell[data-active-nav="Saved"] .gahi-promo,
+  .app-shell[data-active-nav="Saved"] .youtube-section,
+  .app-shell[data-active-nav="Saved"] .homepage-hero,
+  .app-shell[data-active-nav="Saved"] .section-block:not(.discover-section),
+  .app-shell[data-active-nav="Saved"] .page-footer { display:none !important; }
+}
