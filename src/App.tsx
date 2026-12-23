@@ -395,7 +395,7 @@ function App() {
           ) : activeNav === "Messages" ? (
             <Suspense fallback={<div className="auth-loading">Opening your messages…</div>}><DirectMessages initialRecipient={chatRecipient} onClearRecipient={() => setChatRecipient(null)} /></Suspense>
           ) : activeNav === "Video studio" ? (
-            <Suspense fallback={<div className="auth-loading">Opening Video Studio…</div>}><VideoStudio /></Suspense>
+            <Suspense fallback={<div className="auth-loading">Opening Video Studio…</div>}><VideoStudio onNavigateToExplore={() => setActiveNav("Videos")} /></Suspense>
           ) : activeNav === "Audio studio" ? (
             <Suspense fallback={<div className="auth-loading">Opening Audio Studio…</div>}><AudioStudio /></Suspense>
           ) : activeNav === "AI music" ? (
