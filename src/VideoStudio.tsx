@@ -1123,12 +1123,6 @@ export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplo
         <button className="vs-export" onClick={() => { setPlaying(false); setExportOpen(true); }} disabled={empty} title={empty ? "Add a clip to export" : "Render your video to a file"}><Download size={16} /> Export</button>
       </header>
 
-      <nav className="vs-mobile-tabs" aria-label="Video editor tools">
-        <button type="button" onClick={() => pickFiles(true, "video")}><Upload size={15} /> Import video</button>
-        <button type="button" className={mobilePanel === "settings" ? "active" : ""} aria-pressed={mobilePanel === "settings"} onClick={() => setMobilePanel((value) => value === "settings" ? "closed" : "settings")}><Clapperboard size={15} /> Clip tools</button>
-        <button type="button" className={mobilePanel === "media" && panelTab === "text" ? "active" : ""} aria-pressed={mobilePanel === "media" && panelTab === "text"} onClick={() => { setPanelTab("text"); setMobilePanel((value) => value === "media" ? "closed" : "media"); }}><Type size={15} /> Text & stickers</button>
-      </nav>
-
       <div className="vs-main">
         {/* Media panel */}
         <aside className="vs-panel vs-media" aria-label="Media panel">
@@ -1137,7 +1131,10 @@ export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplo
               <button role="tab" aria-selected={panelTab === "media"} className={panelTab === "media" ? "active" : ""} onClick={() => setPanelTab("media")}><Film size={14} /> Media</button>
               <button role="tab" aria-selected={panelTab === "text"} className={panelTab === "text" ? "active" : ""} onClick={() => setPanelTab("text")}><Type size={14} /> Text</button>
             </div>
-            <button className="vs-icon-btn" onClick={() => pickFiles(true)} aria-label="Import media" title="Import video, audio or photos"><Upload size={16} /></button>
+            <div className="vs-panel-head-actions">
+              <button className="vs-icon-btn" onClick={() => pickFiles(true)} aria-label="Import media" title="Import video, audio or photos"><Upload size={16} /></button>
+              <button className="vs-icon-btn vs-mobile-close" onClick={() => setMobilePanel("closed")} aria-label="Close media tools"><X size={16} /></button>
+            </div>
           </div>
           {panelTab === "media" ? (
             media.length === 0 ? (
@@ -1238,7 +1235,7 @@ export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplo
 
         {/* Inspector */}
         <aside className="vs-panel vs-inspector" aria-label="Inspector">
-          <div className="vs-panel-head"><b>{selected ? "Clip settings" : "Project"}</b></div>
+          <div className="vs-panel-head"><b>{selected ? "Clip settings" : "Project"}</b><button className="vs-icon-btn vs-mobile-close" onClick={() => setMobilePanel("closed")} aria-label="Close clip settings"><X size={16} /></button></div>
           {selected ? (
             <div className="vs-fields">
               <label className="vs-field">Name
@@ -1566,6 +1563,9 @@ export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplo
           <div className="vs-tool-group right">
             <ToolButton icon={Type} label="Add text" onClick={addTitle} />
             <ToolButton icon={ImageIcon} label="Import" onClick={() => pickFiles(false)} />
+            <button type="button" className="vs-tool vs-mobile-tool" onClick={() => pickFiles(true, "video")}><Upload size={16} /><span>Import</span></button>
+            <button type="button" className={"vs-tool vs-mobile-tool" + (mobilePanel === "settings" ? " active" : "")} aria-pressed={mobilePanel === "settings"} onClick={() => setMobilePanel((value) => value === "settings" ? "closed" : "settings")}><Clapperboard size={16} /><span>Clip tools</span></button>
+            <button type="button" className={"vs-tool vs-mobile-tool" + (mobilePanel === "media" && panelTab === "text" ? " active" : "")} aria-pressed={mobilePanel === "media" && panelTab === "text"} onClick={() => { setPanelTab("text"); setMobilePanel((value) => value === "media" ? "closed" : "media"); }}><Type size={16} /><span>Text & stickers</span></button>
           </div>
         </div>
       </div>

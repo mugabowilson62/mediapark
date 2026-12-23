@@ -1069,3 +1069,17 @@
   .vs-main{flex-basis:35%}.vs-head .vs-secondary{display:none}
   .vs-mobile-tabs button{font-size:9px}.vs-timecode span{display:none}.vs-zoom{width:66px}
 }
+
+
+/* Mobile editing actions are nested in the editor's own bottom toolbar. */
+@media(max-width:760px){
+  .vs-mobile-tabs{display:none!important}
+  .vs-mobile-tool{display:flex!important}
+  .vs-toolbar{position:relative;z-index:35;gap:3px;justify-content:space-between}
+  .vs-toolbar .vs-tool-group.right{display:contents}
+  .vs-mobile-tool{min-width:48px!important}
+}
+
+.vs-panel-head-actions{display:flex;align-items:center;gap:5px}
+.vs-mobile-close{display:none}
+@media(max-width:760px){.vs-mobile-close{display:grid}}
