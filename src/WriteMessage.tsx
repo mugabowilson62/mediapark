@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, FileText, Languages, Sparkles, WandSparkles, X, Undo2, Search, Eraser, CaseSensitive, AlignLeft, SpellCheck, Shrink, Expand, RefreshCw, BookOpenText, ArrowLeftRight } from "lucide-react";
 
+type SavedDocument = { id: string; title: string; content: string; folder: string; updatedAt: number; };
+const DOCUMENTS_KEY = "mediapark.writer.documents.v1";
 const purposes = ["Personal message", "Business letter", "Email", "Social media caption", "Advertisement", "Music announcement", "Video script", "Speech", "Story or poem"];
 const tones = ["Friendly", "Professional", "Persuasive", "Warm", "Creative", "Formal"];
 const languages = ["English", "Kinyarwanda", "French", "Swahili"];
@@ -47,6 +49,13 @@ export default function WriteMessage() {
   const [translationInput, setTranslationInput] = useState("");
   const [translationOutput, setTranslationOutput] = useState("");
   const [templateCategory, setTemplateCategory] = useState("All");
+  const [documents, setDocuments] = useState<SavedDocument[]>(() => { try { const saved = localStorage.getItem(DOCUMENTS_KEY); return saved ? JSON.parse(saved) as SavedDocument[] : []; } catch { return []; } });
+  const [activeDocumentId, setActiveDocumentId] = useState<string | null>(null);
+  const [documentSearch, setDocumentSearch] = useState("");
+  const [documentFolder, setDocumentFolder] = useState("General");
+  const [documentTitle, setDocumentTitle] = useState("Untitled document");
+  const [showDocuments, setShowDocuments] = useState(true);
+  useEffect(() => { try { localStorage.setItem(DOCUMENTS_KEY, JSON.stringify(documents)); } catch { setNotice("Device storage is full. Export or delete an old document to free space."); } }, [documents]);
 
   const updateDraft = (next: string) => { setHistory((previous) => [...previous.slice(-19), draft]); setDraft(next); };
   const localEdit = (label: string, transform: (text: string) => string) => {
@@ -85,6 +94,12 @@ export default function WriteMessage() {
   };
   const wordCount = draft.trim() ? draft.trim().split(/\s+/).length : 0;
 
+  const saveDocument = () => { if (!draft.trim()) { setNotice("Write some content before saving a document."); return; } const now = Date.now(); const id = activeDocumentId || (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(now)); const next: SavedDocument = { id, title: documentTitle.trim() || "Untitled document", content: draft, folder: documentFolder, updatedAt: now }; setDocuments(previous => [next, ...previous.filter(item => item.id !== id)]); setActiveDocumentId(id); setNotice("Document saved on this device."); };
+  const createDocument = () => { setDraft(""); setActiveDocumentId(null); setDocumentTitle("Untitled document"); setDocumentFolder("General"); setHistory([]); setNotice("New document started. Save it when ready."); };
+  const openDocument = (item: SavedDocument) => { setDraft(item.content); setActiveDocumentId(item.id); setDocumentTitle(item.title); setDocumentFolder(item.folder); setHistory([]); setNotice("Opened " + item.title + "."); };
+  const renameDocument = (item: SavedDocument) => { const nextTitle = window.prompt("Rename document", item.title); if (nextTitle?.trim()) setDocuments(previous => previous.map(doc => doc.id === item.id ? { ...doc, title: nextTitle.trim(), updatedAt: Date.now() } : doc)); };
+  const deleteDocument = (item: SavedDocument) => { if (!window.confirm("Delete " + item.title + "? This cannot be undone.")) return; setDocuments(previous => previous.filter(doc => doc.id !== item.id)); if (activeDocumentId === item.id) { setActiveDocumentId(null); setDraft(""); setDocumentTitle("Untitled document"); } setNotice("Document deleted from this device."); };
+  const exportDocument = (item: SavedDocument) => { const blob = new Blob([item.content], { type: "text/plain;charset=utf-8" }); const url = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = url; link.download = (item.title.replace(/[^a-z0-9-_ ]/gi, "").trim() || "document") + ".txt"; link.click(); URL.revokeObjectURL(url); };
   return <section className="writer-page" aria-labelledby="writer-title">
     <div className="writer-heading"><div><div className="writer-eyebrow"><Sparkles size={14}/> MPARK CREATIVE TOOLS</div><h1 id="writer-title">Write <span>Message</span></h1><p>Turn your ideas into clear, thoughtful words.</p></div><div className="writer-heading-mark"><WandSparkles size={27}/></div></div>
     <div className="writer-workspace">
@@ -115,6 +130,7 @@ export default function WriteMessage() {
         {notice && <div className="writer-notice" role="status" aria-live="polite">{notice}<button type="button" onClick={() => setNotice("")} aria-label="Dismiss message">×</button></div>}
       </div>
     </div>
+    <section className="writer-documents" aria-labelledby="writer-documents-title"><div className="writer-documents-head"><div><span>PHASE 6 · DOCUMENT MANAGEMENT</span><h2 id="writer-documents-title"><FileText size={20}/> My documents</h2><p>Save, organise, find, reopen and export your writing on this device.</p></div><button type="button" onClick={createDocument}>+ New document</button></div><div className="writer-documents-actions"><label><span>Document title</span><input value={documentTitle} onChange={event => setDocumentTitle(event.target.value)} maxLength={100}/></label><label><span>Folder</span><select value={documentFolder} onChange={event => setDocumentFolder(event.target.value)}><option>General</option><option>Business</option><option>Education</option><option>Music & media</option><option>Marketing</option><option>Personal</option></select></label><button type="button" onClick={saveDocument}>Save document</button></div><div className="writer-documents-search"><Search size={16}/><input value={documentSearch} onChange={event => setDocumentSearch(event.target.value)} placeholder="Search your saved documents…"/><span>{documents.length} saved</span></div><div className="writer-documents-list">{documents.filter(item => (item.title + " " + item.content + " " + item.folder).toLowerCase().includes(documentSearch.toLowerCase())).sort((a,b)=>b.updatedAt-a.updatedAt).map(item => <article key={item.id} className="writer-document-card"><div><b>{item.title}</b><small>{item.folder} · {new Date(item.updatedAt).toLocaleString()} · {item.content.trim().split(/\\s+/).filter(Boolean).length} words</small><p>{item.content.slice(0,150)}{item.content.length>150?"…":""}</p></div><div><button type="button" onClick={()=>openDocument(item)}>Open</button><button type="button" onClick={()=>renameDocument(item)}>Rename</button><button type="button" onClick={()=>exportDocument(item)}>Export TXT</button><button type="button" onClick={()=>deleteDocument(item)}>Delete</button></div></article>)}{documents.length===0 && <p className="writer-documents-empty">No saved documents yet. Write something above and choose “Save document”.</p>}</div><p className="writer-documents-note">Autosaves the document library after each library change. These documents are stored in this browser on this device; cloud and cross-device account sync are not enabled in this phase.</p></section>
     <section className="writer-translation" aria-labelledby="writer-translation-title">
       <div className="writer-translation-heading"><div><span>PHASE 4 · LANGUAGE TOOLS</span><h2 id="writer-translation-title"><Languages size={20}/> Translation workspace</h2><p>Prepare text and choose the languages for translation.</p></div><button type="button" onClick={useDraftForTranslation}>Use canvas text</button></div>
       <div className="writer-translation-languages">
