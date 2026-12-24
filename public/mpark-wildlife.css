@@ -1,0 +1,58 @@
+/* MPARK fixed wildlife dashboard: decorations live inside the existing screen. */
+.mpark-wildlife-layer { display:none; }
+@media (max-width:720px) and (orientation:portrait) {
+  .app-shell:not(.studio-active) > .main-area { min-height:0!important; height:100dvh!important; overflow:hidden!important; }
+  .app-shell:not(.studio-active) .page-content:has(.mobile-dashboard) {
+    flex:1 1 0!important; height:0!important; min-height:0!important; max-height:none!important;
+    overflow:hidden!important; padding:7px 9px 3px!important; overscroll-behavior:none!important;
+  }
+  .mobile-dashboard {
+    position:relative!important; isolation:isolate; display:flex!important; flex-direction:column!important;
+    width:100%!important; height:100%!important; min-height:0!important; max-height:100%!important;
+    overflow:hidden!important; padding:0 0 2px!important; gap:clamp(5px,.85vh,8px)!important;
+    zoom:.86;
+  }
+  .mobile-dashboard > :not(.mpark-wildlife-layer) { position:relative; z-index:2; flex-shrink:0; }
+  .mpark-wildlife-layer { display:block; position:absolute; z-index:3; inset:0; overflow:hidden; pointer-events:none; }
+  .mpark-animal { position:absolute; display:block; pointer-events:none; filter:drop-shadow(0 7px 6px rgba(0,0,0,.58)); }
+  .mpark-animal-model { display:block; width:100%; height:100%; background:transparent; pointer-events:none; --poster-color:transparent; }
+  .mpark-animal-fallback { position:absolute; inset:0; display:grid; place-items:center; font-size:clamp(27px,8vw,48px); filter:drop-shadow(0 5px 5px #000); }
+  .mpark-animal-parrot { width:66px;height:72px;top:0;left:25%;transform:rotate(-8deg); }
+  .mpark-animal-deer { width:94px;height:104px;top:5%;right:1%; }
+  .mpark-animal-squirrel { width:58px;height:57px;top:31%;right:23%; }
+  .mpark-animal-elephant { width:80px;height:74px;top:70%;right:1%; }
+  .mpark-animal-zebra { width:72px;height:74px;top:49%;left:0; }
+  .mobile-welcome,.mobile-featured,.mobile-section-title,.mobile-tool-grid,.mobile-space-row,.mobile-tool-groups { position:relative; z-index:2; }
+  .mobile-welcome { min-height:58px!important; padding:2px 2px!important; }
+  .mobile-welcome h1 { font-size:clamp(19px,5.4vw,24px)!important; }
+  .mobile-featured { min-height:62px!important; padding:8px 10px!important; }
+  .mobile-featured-icon { width:40px!important;height:40px!important;flex-basis:40px!important; }
+  .mobile-section-title { min-height:17px; }
+  .mobile-section-title h2 { font-size:13px!important; }
+  .mobile-tool-grid { gap:7px!important; }
+  .mobile-tool-grid>button { min-height:67px!important; padding:7px!important; }
+  .mobile-tool-icon { width:32px!important;height:32px!important; }
+  .mobile-space-row { gap:5px!important; }
+  .mobile-space-row button { height:30px!important; min-height:30px!important; }
+  .mobile-tool-groups { display:grid!important; grid-template-columns:minmax(0,1fr)!important; gap:6px!important; flex:1 1 auto!important; min-height:0!important; overflow:hidden!important; }
+  .mobile-tool-group { min-height:0!important; padding:8px 9px!important; overflow:hidden!important; }
+  .mobile-tool-group-heading { margin-bottom:6px!important; }
+  .mobile-tool-group-heading span { font-size:9px!important; }
+  .mobile-tool-group-grid { gap:5px!important; }
+  .mobile-tool-group-grid button { min-height:39px!important; padding:5px 7px!important; }
+  .mobile-tool-group-grid button svg { width:16px!important;height:16px!important; }
+  .mobile-tool-group-grid button b { font-size:9px!important; }
+  .mobile-tool-group-grid button small { font-size:7px!important; }
+  .mobile-tool-group:nth-child(3) { display:none!important; }
+  .mobile-global-nav { z-index:95!important; min-height:58px!important; }
+  .mobile-global-nav button { min-height:45px!important; }
+}
+@media (max-width:390px) and (orientation:portrait) {
+  .mobile-dashboard { zoom:.80; }
+  .mpark-animal-parrot { width:55px;height:60px; }
+  .mpark-animal-deer { width:78px;height:88px; }
+  .mpark-animal-elephant { width:66px;height:60px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .mpark-animal-model { animation:none!important; }
+}
