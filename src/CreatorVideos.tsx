@@ -313,7 +313,9 @@ export default function CreatorVideos({ onRequestSignIn }: { onRequestSignIn?: (
         Object.values(videoRefs.current).forEach(element => {
           if (!element) return;
           element.muted = !enable;
-          if (enable) void element.play().catch(() => {
+          // Only the currently playing/visible clip should start; never launch
+          // every feed video at once when the global preference changes.
+          if (enable && !element.paused) void element.play().catch(() => {
             setError("Your browser blocked automatic sound. Tap the video once to allow playback; sound will then stay enabled across the feed.");
           });
         });
