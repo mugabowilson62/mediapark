@@ -255,7 +255,7 @@ function ExportDialog({ project, media, aspect, name, onClose, onPost }: {
   project: Project; media: Map<string, Media>; aspect: Aspect; name: string; onClose: () => void;
   onPost: (blob: Blob, extension: string) => Promise<void>;
 }) {
-  const [resolution, setResolution] = useState(720);
+  const [resolution, setResolution] = useState(480);
   const [targetSizeMB, setTargetSizeMB] = useState(8);
   const formats = useMemo(() => availableFormats(), []);
   const [format, setFormat] = useState<"mp4" | "webm">(formats[0] ?? "webm");
