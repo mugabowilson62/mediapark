@@ -63,12 +63,16 @@ export default function CreatorVideos() {
     setLoading(true); setError("");
     const { data: rows, error: rowsError } = await supabase.from("creator_videos")
       .select("id, author_id, storage_path, title, description, hashtags, category, audience, duration_seconds, created_at")
-      .order("created_at", { ascending: false }).limit(24);
+      .order("created_at", { ascending: false }).limit(12);
     if (rowsError) { setError("Videos could not load. Please refresh and try again."); setLoading(false); return; }
     const base = (rows ?? []) as VideoRow[];
     if (!base.length) { setVideos([]); setLoading(false); return; }
     const ids = base.map(v => v.id);
     const authorIds = [...new Set(base.map(v => v.author_id))];
+    // Start media URL signing immediately so it runs alongside the metadata requests.
+    const signedResultsPromise = Promise.all(base.map(row =>
+      supabase.storage.from("creator-videos").createSignedUrl(row.storage_path, 3600)
+    ));
     const [profilesResult, likesResult, commentsResult, followsResult] = await Promise.all([
       supabase.from("profiles").select("id, username, full_name, avatar_url, bio").in("id", authorIds),
       supabase.from("creator_video_likes").select("video_id, user_id").in("video_id", ids),
@@ -80,13 +84,13 @@ export default function CreatorVideos() {
     const likeRows = (likesResult.data ?? []) as Array<{ video_id: string; user_id: string }>;
     const commentRows = (commentsResult.data ?? []) as Array<{ id: string; video_id: string }>;
     setFollowing((followsResult.data ?? []).map((f: { followed_id: string }) => f.followed_id));
-    const hydrated = await Promise.all(base.map(async row => {
-      const { data: signed } = await supabase.storage.from("creator-videos").createSignedUrl(row.storage_path, 3600);
+    const signedResults = await signedResultsPromise;
+    const hydrated = base.map((row, index) => {
       const ownLikes = likeRows.filter(l => l.video_id === row.id);
-      return { ...row, url: signed?.signedUrl ?? "", creator: profileMap.get(row.author_id) ?? null,
+      return { ...row, url: signedResults[index].data?.signedUrl ?? "", creator: profileMap.get(row.author_id) ?? null,
         likeCount: ownLikes.length, liked: ownLikes.some(l => l.user_id === userId),
         commentCount: commentRows.filter(c => c.video_id === row.id).length };
-    }));
+    });
     setVideos(hydrated.filter(v => v.url));
     setLoading(false);
   }, [userId]);
