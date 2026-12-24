@@ -6,3 +6,28 @@
 .feed-art-five{background:radial-gradient(circle at 28% 24%,#e4b8a2 0 10%,transparent 26%),linear-gradient(135deg,#493b65,#9b7890 58%,#d4a88c)}
 .feed-art-six{background:radial-gradient(circle at 72% 28%,#d5d7a0 0 8%,transparent 24%),linear-gradient(135deg,#173f3b,#397a69 55%,#b5a36a)}
 @media(max-width:640px){.discover-filter-bar{margin-right:-4px;padding-bottom:13px}.discover-filter{padding:8px 13px;font-size:.78rem}}
+
+
+/* Discover landing: prominent content destinations and a visible mobile feed. */
+.discover-quick-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 18px}
+.discover-quick-link{display:flex;align-items:center;gap:12px;min-width:0;min-height:92px;padding:15px;border:1px solid rgba(153,211,164,.2);border-radius:16px;background:linear-gradient(145deg,rgba(20,57,35,.92),rgba(8,27,17,.94));color:#eff8ef;text-align:left;cursor:pointer;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.discover-quick-link:hover,.discover-quick-link.active{transform:translateY(-2px);border-color:rgba(147,232,157,.65);background:linear-gradient(145deg,rgba(31,91,51,.96),rgba(9,35,20,.98))}
+.discover-quick-link>span:nth-child(2){display:grid;gap:5px;flex:1;min-width:0}
+.discover-quick-link b{font-size:14px;font-weight:800}
+.discover-quick-link small{color:#a9c5ae;font-size:11px;line-height:1.35}
+.discover-quick-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:13px;background:rgba(138,226,151,.13);color:#b5f2b7}
+.discover-quick-link>svg:last-child{flex:0 0 auto;color:#a7d9ad}
+.discover-quick-audio .discover-quick-icon{background:rgba(211,142,211,.13);color:#e8b5ed}
+.discover-quick-news .discover-quick-icon{background:rgba(112,174,222,.14);color:#a9d7ff}
+@media(max-width:720px){
+  .app-shell[data-active-nav="Discover"] .page-content:has(.mobile-dashboard)>.discover-section{display:flex!important;flex:1 1 auto;flex-direction:column;min-height:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px 0 calc(12px + env(safe-area-inset-bottom))}
+  .app-shell[data-active-nav="Discover"] .page-content:has(.mobile-dashboard)>.discover-section .section-heading{flex:0 0 auto;margin:4px 2px 12px}
+  .discover-quick-links{grid-template-columns:1fr;gap:8px;margin:0 0 12px}
+  .discover-quick-link{min-height:68px;padding:10px 12px;border-radius:13px}
+  .discover-quick-icon{width:42px;height:42px;flex-basis:42px}
+  .discover-quick-link b{font-size:13px}
+  .discover-quick-link small{font-size:10px}
+  .discover-filter-bar{flex:0 0 auto;position:sticky;top:0;z-index:8;margin:0;padding:8px 0 12px;background:linear-gradient(180deg,#071b12 82%,rgba(7,27,18,0))}
+  .discover-section>.creator-videos-page{flex:0 0 auto;min-height:0}
+}
+@media(min-width:721px){.discover-quick-links{max-width:1050px}}
