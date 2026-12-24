@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Camera, Check, LoaderCircle, LogOut, Save, UserRound } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import { useAuth } from "./AuthContext";
+import "./profile-logout.css";
 
 type Profile = {
   username: string;
