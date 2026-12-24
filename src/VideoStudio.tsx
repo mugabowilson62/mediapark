@@ -364,7 +364,7 @@ function ExportDialog({ project, media, aspect, name, onClose, onPost }: {
         {phase === "rendering" && (
           <div className="vs-dialog-body">
             <div className="vs-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}><span style={{ width: progress * 100 + "%" }} /></div>
-            <p className="vs-hint"><b>{Math.round(progress * 100)}%</b> rendered. Keep this tab open until it finishes.</p>
+            <p className="vs-hint"><b>{Math.round(progress * 100)}%</b> {progress < 0.15 ? "Preparing your video and loading media…" : progress < 0.97 ? "Rendering your timeline…" : "Finishing and saving the video file…"} Keep MediaPark open until it finishes.</p>
             <button className="vs-secondary" onClick={() => { abortRef.current?.abort(); setPhase("idle"); }}>Cancel export</button>
           </div>
         )}
