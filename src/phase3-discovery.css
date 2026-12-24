@@ -23,7 +23,7 @@
 @media(max-width:720px){
   .app-shell[data-active-nav="Discover"] .page-content:has(.mobile-dashboard)>.discover-section{display:flex!important;flex:1 1 auto;flex-direction:column;min-height:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px 0 calc(12px + env(safe-area-inset-bottom))}
   .app-shell[data-active-nav="Discover"] .page-content:has(.mobile-dashboard)>.discover-section .section-heading{flex:0 0 auto;margin:4px 2px 12px}
-  .discover-quick-links{grid-template-columns:1fr;gap:8px;margin:0 0 12px}
+  .discover-quick-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 12px}
   .discover-quick-link{min-height:68px;padding:10px 12px;border-radius:13px}
   .discover-quick-icon{width:42px;height:42px;flex-basis:42px}
   .discover-quick-link b{font-size:13px}
