@@ -9,7 +9,7 @@
 
 
 /* Discover landing: prominent content destinations and a visible mobile feed. */
-.discover-quick-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 18px}
+.discover-quick-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:4px 0 18px}
 .discover-quick-link{display:flex;align-items:center;gap:12px;min-width:0;min-height:92px;padding:15px;border:1px solid rgba(153,211,164,.2);border-radius:16px;background:linear-gradient(145deg,rgba(20,57,35,.92),rgba(8,27,17,.94));color:#eff8ef;text-align:left;cursor:pointer;transition:transform .18s ease,border-color .18s ease,background .18s ease}
 .discover-quick-link:hover,.discover-quick-link.active{transform:translateY(-2px);border-color:rgba(147,232,157,.65);background:linear-gradient(145deg,rgba(31,91,51,.96),rgba(9,35,20,.98))}
 .discover-quick-link>span:nth-child(2){display:grid;gap:5px;flex:1;min-width:0}
@@ -17,7 +17,7 @@
 .discover-quick-link small{color:#a9c5ae;font-size:11px;line-height:1.35}
 .discover-quick-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:13px;background:rgba(138,226,151,.13);color:#b5f2b7}
 .discover-quick-link>svg:last-child{flex:0 0 auto;color:#a7d9ad}
-.discover-quick-audio .discover-quick-icon{background:rgba(211,142,211,.13);color:#e8b5ed}
+.discover-quick-audio .discover-quick-icon{background:rgba(211,142,211,.13);color:#e8b5ed}\n.discover-quick-photo .discover-quick-icon{background:rgba(239,176,105,.14);color:#ffd09a}
 .discover-quick-news .discover-quick-icon{background:rgba(112,174,222,.14);color:#a9d7ff}
 @media(max-width:720px){
   .app-shell[data-active-nav="Discover"] .page-content:has(.mobile-dashboard)>.discover-section{display:flex!important;flex:1 1 auto;flex-direction:column;min-height:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px 0 calc(12px + env(safe-area-inset-bottom))}
