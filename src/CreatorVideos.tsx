@@ -15,7 +15,7 @@ const formatCount = (n: number) => n > 999 ? (n / 1000).toFixed(1).replace(/\.0$
 const formatDuration = (seconds: number) => seconds ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") : "Video";
 const nameOf = (p: Profile | null) => p?.full_name?.trim() || p?.username || "MediaPark creator";
 
-export default function CreatorVideos() {
+export default function CreatorVideos({ onRequestSignIn }: { onRequestSignIn?: () => void }) {
   const { session } = useAuth();
   const userId = session?.user.id ?? "";
   const [videos, setVideos] = useState<FeedVideo[]>([]);
@@ -63,7 +63,7 @@ export default function CreatorVideos() {
     setLoading(true); setError("");
     const { data: rows, error: rowsError } = await supabase.from("creator_videos")
       .select("id, author_id, storage_path, title, description, hashtags, category, audience, duration_seconds, created_at")
-      .order("created_at", { ascending: false }).limit(12);
+      .eq("audience", "public").order("created_at", { ascending: false }).limit(12);
     if (rowsError) { setError("Videos could not load. Please refresh and try again."); setLoading(false); return; }
     const base = (rows ?? []) as VideoRow[];
     if (!base.length) { setVideos([]); setLoading(false); return; }
@@ -238,8 +238,15 @@ export default function CreatorVideos() {
     }
   };
 
+  const requireSignIn = () => {
+    if (userId) return true;
+    setError("Sign in to like, comment, follow creators or post a video. You can keep watching public videos without an account.");
+    onRequestSignIn?.();
+    return false;
+  };
+
   const toggleLike = async (video: FeedVideo) => {
-    if (busyLike) return;
+    if (!requireSignIn() || busyLike) return;
     setBusyLike(video.id);
     const result = video.liked
       ? await supabase.from("creator_video_likes").delete().eq("video_id", video.id).eq("user_id", userId)
@@ -259,6 +266,7 @@ export default function CreatorVideos() {
   };
 
   const sendComment = async (videoId: string) => {
+    if (!requireSignIn()) return;
     const body = commentDraft.trim();
     if (!body || commentBusy) return;
     setCommentBusy(true);
@@ -270,7 +278,7 @@ export default function CreatorVideos() {
   };
 
   const toggleFollow = async (creator: Profile) => {
-    if (!creator || creator.id === userId) return;
+    if (!requireSignIn() || !creator || creator.id === userId) return;
     const isFollowing = following.includes(creator.id);
     const result = isFollowing
       ? await supabase.from("creator_follows").delete().eq("follower_id", userId).eq("followed_id", creator.id)
@@ -282,14 +290,14 @@ export default function CreatorVideos() {
   return <section className="creator-videos-page">
     <header className="cv-heading">
       <div><span className="cv-eyebrow">MEDIAPARK CREATOR NETWORK</span><h1>Explore videos</h1><p>Fresh stories, music and moments from creators.</p></div>
-      <button className="cv-post-trigger" onClick={() => setComposerOpen(true)}><Plus size={17}/> Post video</button>
+      <button className="cv-post-trigger" onClick={() => { if (requireSignIn()) setComposerOpen(true); }}><Plus size={17}/> Post video</button>
     </header>
     <div className="cv-categories" role="tablist" aria-label="Video categories">
       {categories.map(c => <button key={c} role="tab" aria-selected={category === c} className={category === c ? "active" : ""} onClick={() => setCategory(c)}>{c}</button>)}
     </div>
     {error && <div className="cv-error" role="alert">{error}<button onClick={() => setError("")} aria-label="Dismiss"><X size={15}/></button></div>}
     {loading ? <div className="cv-empty"><LoaderCircle className="cv-spin" size={26}/> Loading creator videos…</div> :
-      visibleVideos.length === 0 ? <div className="cv-empty"><VideoIcon size={35}/><b>{category === "All" ? "Your Explore feed starts here" : "No videos in " + category + " yet"}</b><span>Post your first video or choose another category.</span><button onClick={() => setComposerOpen(true)}><Upload size={16}/> Post a video</button></div> :
+      visibleVideos.length === 0 ? <div className="cv-empty"><VideoIcon size={35}/><b>{category === "All" ? "Your Explore feed starts here" : "No videos in " + category + " yet"}</b><span>Post your first video or choose another category.</span><button onClick={() => { if (requireSignIn()) setComposerOpen(true); }}><Upload size={16}/> Post a video</button></div> :
       <div className="cv-feed">{visibleVideos.map(video => <article className="cv-video-card" id={"cv-video-" + video.id} key={video.id}>
         <div className="cv-video-stage"><video ref={element => { videoRefs.current[video.id] = element; }} data-video-id={video.id} src={video.url} controls playsInline muted preload="metadata" poster="" onPlay={() => pauseOtherVideos(video.id)} onEnded={() => scrollToNextVideo(video.id)} onLoadedMetadata={e => { if (!video.duration_seconds && Number.isFinite(e.currentTarget.duration)) setVideos(current => current.map(v => v.id === video.id ? { ...v, duration_seconds: Math.floor(e.currentTarget.duration) } : v)); }} /><span className="cv-duration">{formatDuration(video.duration_seconds)}</span><div className="cv-video-rail" aria-label="Video actions"><button className={video.liked ? "is-liked" : ""} aria-label={video.liked ? "Unlike video" : "Like video"} aria-pressed={video.liked} onClick={() => void toggleLike(video)}><Heart size={25} fill={video.liked ? "currentColor" : "none"}/><b>{formatCount(video.likeCount)}</b></button><button aria-label="Comments" onClick={() => void openComments(video.id)}><MessageCircle size={24}/><b>{formatCount(video.commentCount)}</b></button><button aria-label="Share video" onClick={() => { const shareData = { title: video.title || "MediaPark video", text: video.description || "Watch this video on MediaPark", url: video.url }; if (navigator.share) void navigator.share(shareData).catch(() => undefined); else if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(video.url).then(() => setError("Video link copied."), () => setError("Could not copy the video link.")); }}><Share2 size={22}/><b>Share</b></button></div><span className="cv-wildlife-mark" aria-hidden="true">🦋</span></div>
         <div className="cv-video-info">

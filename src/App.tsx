@@ -247,7 +247,7 @@ function App() {
   };
 
   const handleNavigation = (name: string) => {
-    const protectedFeatures = ["Videos", "Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Write Message", "Community", "Find friends", "Saved", "Settings", "Discover", "Profile"];
+    const protectedFeatures = ["Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Write Message", "Community", "Find friends", "Saved", "Settings", "Profile"];
     if (protectedFeatures.includes(name)) {
       requestFeature(name);
       setMobileOpen(false);
@@ -390,7 +390,7 @@ function App() {
                 {[["VIDEO","Videos"],["AUDIO","Audio"],["PHOTO","Photos"],["CREATOR","Creators"],["NEWS","News"],["All","All"]].map(([category,label]) => <button key={category} className={"discover-filter " + (discoverCategory === category ? "active" : "")} aria-pressed={discoverCategory === category} onClick={() => setDiscoverCategory(category)}>{label}</button>)}
               </div>
               {discoverCategory === "VIDEO" ? (
-                <Suspense fallback={<div className="auth-loading">Loading creator videos…</div>}><CreatorVideos /></Suspense>
+                <Suspense fallback={<div className="auth-loading">Loading creator videos…</div>}><CreatorVideos onRequestSignIn={() => setPendingFeature("Videos")} /></Suspense>
               ) : (
                 <div className="discover-layout"><div className="feed-list">
                   {visibleFeedItems.filter(item => item.kind !== "VIDEO").map((item) => { const Icon = item.icon; return <article className="feed-card" key={item.name}><div className={"feed-art " + item.tone}><span className="feed-kind"><Icon size={13} /> {item.kind}</span><span className="feed-wildlife" aria-hidden="true">{item.kind === "AUDIO" ? "🦜" : "🦉"}</span><span className="feed-art-symbol">{item.kind === "AUDIO" ? <AudioLines size={46} /> : item.kind === "PHOTO" ? <Image size={43} /> : item.kind === "NEWS" ? <Newspaper size={43} /> : <UserCircle size={43} />}</span><span className="feed-art-caption">{item.kind === "AUDIO" ? "SOUND OF THE CITY" : item.kind === "PHOTO" ? "PHOTO STORIES" : item.kind === "NEWS" ? "THE DAILY EDIT" : "CREATOR SPOTLIGHT"}</span></div><div className="feed-body"><div className="feed-author"><div className="avatar">{item.name.charAt(0)}</div><div><b>{item.name}</b><small>{item.handle} · {item.time}</small></div></div><h3>{item.title}</h3></div></article>; })}
@@ -399,7 +399,7 @@ function App() {
               )}
             </section>
           ) : activeNav === "Videos" ? (
-            <Suspense fallback={<div className="auth-loading">Opening Explore Videos…</div>}><CreatorVideos /></Suspense>
+            <Suspense fallback={<div className="auth-loading">Opening Explore Videos…</div>}><CreatorVideos onRequestSignIn={() => setPendingFeature("Videos")} /></Suspense>
           ) : activeNav === "Admin" ? (
             session?.user.app_metadata?.role === "admin" ? <Suspense fallback={<div className="auth-loading">Opening private admin dashboard…</div>}><AdminDashboard /></Suspense> : <div className="auth-loading">Admin access required.</div>
           ) : activeNav === "Write Message" ? (
