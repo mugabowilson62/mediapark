@@ -79,10 +79,10 @@ type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Pro
 function App() {
   const { session, loading: authLoading, signOut } = useAuth();
   const [startupComplete, setStartupComplete] = useState(false);
-  const [activeNav, setActiveNav] = useState("Home");
+  const [activeNav, setActiveNav] = useState("Discover");
   const [expandedGroups, setExpandedGroups] = useState<string[]>(["EXPLORE"]);
   const [search, setSearch] = useState("");
-  const [discoverCategory, setDiscoverCategory] = useState("All");
+  const [discoverCategory, setDiscoverCategory] = useState("VIDEO");
   const [notice, setNotice] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -196,10 +196,10 @@ function App() {
   useEffect(() => {
     const openAdminRoute = () => {
       if (window.location.hash === "#admin") {
-        if (!session) setActiveNav("Home");
-        else setActiveNav(session.user.app_metadata?.role === "admin" ? "Admin" : "Home");
+        if (!session) setActiveNav("Discover");
+        else setActiveNav(session.user.app_metadata?.role === "admin" ? "Admin" : "Discover");
       } else if (activeNav === "Admin") {
-        setActiveNav("Home");
+        setActiveNav("Discover");
       }
     };
     openAdminRoute();
@@ -265,7 +265,7 @@ function App() {
 
   const navGroups = [
     { label: "EXPLORE", items: [
-      { name: "Home", icon: Compass }, { name: "Discover", icon: TrendingUp }, { name: "Videos", icon: MonitorPlay }, { name: "Music", icon: Headphones }, { name: "Live news", icon: Newspaper },
+      { name: "Workspace", icon: Compass }, { name: "Discover", icon: TrendingUp }, { name: "Videos", icon: MonitorPlay }, { name: "Music", icon: Headphones }, { name: "Live news", icon: Newspaper },
     ]},
     { label: "CREATE", items: [
       { name: "AI music", icon: Sparkles }, { name: "Write Message", icon: MessageCircle }, { name: "Audio studio", icon: Mic2 }, { name: "Video studio", icon: Video }, { name: "Image lab", icon: Image },
@@ -300,7 +300,7 @@ function App() {
 
   const sidebar = (
     <aside className="sidebar">
-      <a className="brand" href="#top" onClick={() => setActiveNav("Home")}>
+      <a className="brand" href="#top" onClick={() => setActiveNav("Discover")}>
         <span className="brand-mark"><AudioLines size={22} strokeWidth={2.5} /><i aria-hidden="true">🦋</i></span>
         <span>media<span className="brand-light">park</span><small>YOUR CREATIVE UNIVERSE</small></span>
       </a>
@@ -383,7 +383,18 @@ function App() {
 
 
 
-          {activeNav === "Videos" ? (
+          {activeNav === "Discover" ? (
+            <section className="section-block discover-section" aria-label="Discover MediaPark">
+              <div className="section-heading"><div><div className="overline">MEDIA PARK · DISCOVER</div><h1>Discover</h1><p>Videos first. Switch to audio or other creator posts whenever you like.</p></div></div>
+              <div className="discover-filter-bar" role="group" aria-label="Choose discovery content">
+                {[["VIDEO","Videos"],["AUDIO","Audio"],["PHOTO","Photos"],["CREATOR","Creators"],["NEWS","News"],["All","All"]].map(([category,label]) => <button key={category} className={"discover-filter " + (discoverCategory === category ? "active" : "")} aria-pressed={discoverCategory === category} onClick={() => setDiscoverCategory(category)}>{label}</button>)}
+              </div>
+              <div className="discover-layout"><div className="feed-list">
+                {visibleFeedItems.map((item) => { const Icon = item.icon; return <article className="feed-card" key={item.name}><div className={"feed-art " + item.tone}><span className="feed-kind"><Icon size={13} /> {item.kind}</span><span className="feed-wildlife" aria-hidden="true">{item.kind === "VIDEO" ? "🦓" : item.kind === "AUDIO" ? "🦜" : "🦉"}</span><span className="feed-art-symbol">{item.kind === "VIDEO" ? <Play size={34} fill="currentColor" /> : item.kind === "AUDIO" ? <AudioLines size={46} /> : <Newspaper size={43} />}</span><span className="feed-art-caption">{item.kind === "VIDEO" ? "MOMENTS IN MOTION" : item.kind === "AUDIO" ? "SOUND OF THE CITY" : "THE DAILY EDIT"}</span></div><div className="feed-body"><div className="feed-author"><div className="avatar">{item.name.charAt(0)}</div><div><b>{item.name}</b><small>{item.handle} · {item.time}</small></div></div><h3>{item.title}</h3></div></article>; })}
+                {visibleFeedItems.length === 0 && <div className="empty-state">No posts are available in this preview yet.</div>}
+              </div></div>
+            </section>
+          ) : activeNav === "Videos" ? (
             <Suspense fallback={<div className="auth-loading">Opening Explore Videos…</div>}><CreatorVideos /></Suspense>
           ) : activeNav === "Admin" ? (
             session?.user.app_metadata?.role === "admin" ? <Suspense fallback={<div className="auth-loading">Opening private admin dashboard…</div>}><AdminDashboard /></Suspense> : <div className="auth-loading">Admin access required.</div>
@@ -450,8 +461,8 @@ function App() {
               </section>
             </div>
             <div className="mobile-bottom-nav" role="navigation" aria-label="Main navigation">
-              <button className="active" onClick={() => handleNavigation("Home")}><Compass size={19}/><span>Home</span></button>
-              <button onClick={() => handleNavigation("Discover")}><TrendingUp size={19}/><span>Discover</span></button>
+              <button onClick={() => handleNavigation("Home")}><Compass size={19}/><span>Workspace</span></button>
+              <button className="active" onClick={() => handleNavigation("Discover")}><TrendingUp size={19}/><span>Discover</span></button>
               <button onClick={() => requestFeature("AI music")}><Sparkles size={20}/><span>Create</span></button>
               <button onClick={() => handleNavigation("Music")}><Headphones size={19}/><span>Music</span></button>
               <button onClick={() => handleNavigation("Profile")}><UserCircle size={19}/><span>Profile</span></button>
@@ -562,8 +573,8 @@ function App() {
           </div>}
         </div>
         {!studioMode && <nav className="mobile-global-nav" aria-label="MediaPark shortcuts">
-          <button className={activeNav === "Home" ? "active" : ""} onClick={() => handleNavigation("Home")}><Compass size={18}/><span>Home</span></button>
-          <button className={["Discover","Videos","Music","Live news"].includes(activeNav) ? "active" : ""} onClick={() => handleNavigation("Discover")}><TrendingUp size={18}/><span>Explore</span></button>
+          <button className={activeNav === "Home" ? "active" : ""} onClick={() => handleNavigation("Home")}><Compass size={18}/><span>Workspace</span></button>
+          <button className={["Discover","Videos","Music","Live news"].includes(activeNav) ? "active" : ""} onClick={() => handleNavigation("Discover")}><TrendingUp size={18}/><span>Discover</span></button>
           <button className={["AI music","Write Message","Video studio","Audio studio","Image lab"].includes(activeNav) ? "active" : ""} onClick={() => requestFeature("Video studio")}><Sparkles size={18}/><span>Create</span></button>
           <button className={["Profile","Community","Find friends","Messages","Saved","Games","Settings"].includes(activeNav) ? "active" : ""} onClick={() => handleNavigation("Profile")}><UserCircle size={18}/><span>My space</span></button>
         </nav>}
