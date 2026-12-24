@@ -17,7 +17,8 @@
 .discover-quick-link small{color:#a9c5ae;font-size:11px;line-height:1.35}
 .discover-quick-icon{display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;border-radius:13px;background:rgba(138,226,151,.13);color:#b5f2b7}
 .discover-quick-link>svg:last-child{flex:0 0 auto;color:#a7d9ad}
-.discover-quick-audio .discover-quick-icon{background:rgba(211,142,211,.13);color:#e8b5ed}\n.discover-quick-photo .discover-quick-icon{background:rgba(239,176,105,.14);color:#ffd09a}
+.discover-quick-audio .discover-quick-icon{background:rgba(211,142,211,.13);color:#e8b5ed}
+.discover-quick-photo .discover-quick-icon{background:rgba(239,176,105,.14);color:#ffd09a}
 .discover-quick-news .discover-quick-icon{background:rgba(112,174,222,.14);color:#a9d7ff}
 @media(max-width:720px){
   .app-shell[data-active-nav="Discover"] .page-content:has(.mobile-dashboard)>.discover-section{display:flex!important;flex:1 1 auto;flex-direction:column;min-height:0;height:100%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px 0 calc(12px + env(safe-area-inset-bottom))}
