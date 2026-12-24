@@ -346,7 +346,10 @@ export async function exportVideo(options: ExportOptions): Promise<ExportResult>
       runtimes.push(runtime);
     }
 
+    onProgress(0.02);
     await audioContext.resume();
+    let prepared = 0;
+    const preparationTotal = Math.max(1, runtimes.length);
     await Promise.all(
       runtimes.map(async (r) => {
         if (r.image) await waitFor(r.image, ["load", "error"], () => r.image!.complete);
@@ -355,8 +358,11 @@ export async function exportVideo(options: ExportOptions): Promise<ExportResult>
           r.element.currentTime = r.clip.inPoint;
           await waitFor(r.element, ["seeked", "error"], () => false, 1500);
         }
+        prepared += 1;
+        onProgress(0.02 + (prepared / preparationTotal) * 0.13);
       }),
     );
+    onProgress(0.15);
     if (signal.aborted) throw new DOMException("Export cancelled", "AbortError");
 
     captureStream = new MediaStream([...canvas.captureStream(fps).getVideoTracks(), ...destination.stream.getAudioTracks()]);
@@ -439,7 +445,7 @@ export async function exportVideo(options: ExportOptions): Promise<ExportResult>
         try {
           const t = Math.min((now - begin) / 1000, total);
           render(t);
-          onProgress(t / total);
+          onProgress(0.15 + (t / total) * 0.82);
           if (t >= total) return resolve();
           frame = requestAnimationFrame(tick);
         } catch (error) {
@@ -449,12 +455,15 @@ export async function exportVideo(options: ExportOptions): Promise<ExportResult>
       };
       frame = requestAnimationFrame(tick);
     });
+    onProgress(0.98);
     await new Promise((r) => window.setTimeout(r, 300));
     if (recorder.state !== "inactive") recorder.stop();
     await stopped;
     if (signal.aborted) throw new DOMException("Export cancelled", "AbortError");
     const recorded = new Blob(chunks, { type: chosen.mime.split(";")[0] || "video/webm" });
-    return { blob: await fixWebmDuration(recorded, total), mime: chosen.mime, extension: chosen.extension };
+    const blob = await fixWebmDuration(recorded, total);
+    onProgress(1);
+    return { blob, mime: chosen.mime, extension: chosen.extension };
   } finally {
     cleanup();
   }
