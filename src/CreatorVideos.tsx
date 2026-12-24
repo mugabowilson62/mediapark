@@ -47,7 +47,7 @@ export default function CreatorVideos() {
     setLoading(true); setError("");
     const { data: rows, error: rowsError } = await supabase.from("creator_videos")
       .select("id, author_id, storage_path, title, description, hashtags, category, audience, duration_seconds, created_at")
-      .order("created_at", { ascending: false }).limit(60);
+      .order("created_at", { ascending: false }).limit(24);
     if (rowsError) { setError("Videos could not load. Please refresh and try again."); setLoading(false); return; }
     const base = (rows ?? []) as VideoRow[];
     if (!base.length) { setVideos([]); setLoading(false); return; }
