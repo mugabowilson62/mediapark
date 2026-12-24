@@ -75,7 +75,9 @@ export default function CreatorVideos({ onRequestSignIn }: { onRequestSignIn?: (
     ));
     const [profilesResult, likesResult, commentsResult, followsResult] = await Promise.all([
       supabase.from("profiles").select("id, username, full_name, avatar_url, bio").in("id", authorIds),
-      supabase.from("creator_video_likes").select("video_id, user_id").in("video_id", ids),
+      userId
+        ? supabase.from("creator_video_likes").select("video_id, user_id").in("video_id", ids)
+        : Promise.resolve({ data: [] as Array<{ video_id: string; user_id: string }>, error: null }),
       supabase.from("creator_video_comments").select("id, video_id").in("video_id", ids),
       userId
         ? supabase.from("creator_follows").select("followed_id").eq("follower_id", userId)
@@ -89,11 +91,20 @@ export default function CreatorVideos({ onRequestSignIn }: { onRequestSignIn?: (
     const signedResults = await signedResultsPromise;
     const hydrated = base.map((row, index) => {
       const ownLikes = likeRows.filter(l => l.video_id === row.id);
-      return { ...row, url: signedResults[index].data?.signedUrl ?? "", creator: profileMap.get(row.author_id) ?? null,
-        likeCount: ownLikes.length, liked: ownLikes.some(l => l.user_id === userId),
+      const signedUrl = signedResults[index].data?.signedUrl ?? "";
+      return { ...row, url: signedUrl, creator: profileMap.get(row.author_id) ?? null,
+        likeCount: ownLikes.length, liked: Boolean(userId) && ownLikes.some(l => l.user_id === userId),
         commentCount: commentRows.filter(c => c.video_id === row.id).length };
     });
-    setVideos(hydrated.filter(v => v.url));
+    const playable = hydrated.filter(v => v.url);
+    setVideos(playable);
+    if (playable.length !== base.length) {
+      const failedIndex = hydrated.findIndex(v => !v.url);
+      const storageError = signedResults[failedIndex]?.error;
+      setError(storageError?.message
+        ? "Some public videos could not be opened: " + storageError.message
+        : "Some public video files could not be opened. Please refresh and try again.");
+    }
     setLoading(false);
   }, [userId]);
 
@@ -316,7 +327,7 @@ export default function CreatorVideos({ onRequestSignIn }: { onRequestSignIn?: (
       <label>Description<textarea value={description} onChange={e => setDescription(e.target.value)} maxLength={2200} placeholder="Tell viewers what your video is about…"/></label>
       <label><span className="cv-label-icon"><Hash size={14}/> Hashtags</span><input value={hashtags} onChange={e => setHashtags(e.target.value)} placeholder="#comedy #music #madeinrwanda"/></label>
       <div className="cv-form-row"><label>Category<select value={postCategory} onChange={e => setPostCategory(e.target.value as Exclude<Category,"All">)}>{categories.filter(c => c !== "All").map(c => <option key={c}>{c}</option>)}</select></label><label>Audience<select value={audience} onChange={e => setAudience(e.target.value as Audience)}><option value="public">Public · everyone</option><option value="followers">Followers only</option><option value="private">Only me</option></select></label></div>
-      <div className="cv-audience-note">{audience === "public" ? "Anyone signed in to MediaPark can discover and watch this video." : audience === "followers" ? "Only people who follow your creator profile can watch." : "This video is visible only to you."}</div>
+      <div className="cv-audience-note">{audience === "public" ? "Anyone, including visitors who are not signed in, can discover and watch this video." : audience === "followers" ? "Only people who follow your creator profile can watch." : "This video is visible only to you."}</div>
       <button className="cv-publish" disabled={!file || posting} onClick={() => void publish()}>{posting ? <><LoaderCircle className="cv-spin" size={17}/> Uploading {uploadProgress}% · publishing…</> : <><Upload size={17}/> Publish video</>}</button>
     </section></div>}
     {profileOpen && <div className="cv-modal-backdrop" role="presentation" onClick={() => setProfileOpen(null)}><section className="cv-profile-pop" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}><button className="cv-profile-close" onClick={() => setProfileOpen(null)}><X size={18}/></button><div className="cv-profile-avatar">{profileOpen.avatar_url ? <img src={profileOpen.avatar_url} alt=""/> : <UserRound size={27}/>}</div><h2>{nameOf(profileOpen)}</h2><p>@{profileOpen.username || "creator"}</p>{profileOpen.bio && <span>{profileOpen.bio}</span>}{profileOpen.id !== userId && <button className="cv-follow" onClick={() => void toggleFollow(profileOpen)}>{following.includes(profileOpen.id) ? "Following" : "Follow creator"}</button>}</section></div>}
