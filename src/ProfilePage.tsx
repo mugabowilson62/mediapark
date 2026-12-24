@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Camera, Check, LoaderCircle, Save, UserRound } from "lucide-react";
+import { Camera, Check, LoaderCircle, LogOut, Save, UserRound } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import { useAuth } from "./AuthContext";
 
@@ -13,12 +13,13 @@ type Profile = {
 const emptyProfile: Profile = { username: "", full_name: "", bio: "", avatar_url: null };
 
 export default function ProfilePage() {
-  const { session } = useAuth();
+  const { session, signOut } = useAuth();
   const user = session?.user;
   const [profile, setProfile] = useState<Profile>(emptyProfile);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -90,6 +91,17 @@ export default function ProfilePage() {
     setUploadingAvatar(false);
   };
 
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    setError("");
+    try {
+      await signOut();
+    } catch (signOutError) {
+      setError(signOutError instanceof Error ? signOutError.message : "Could not log out. Please try again.");
+      setSigningOut(false);
+    }
+  };
+
   const saveProfile = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user) return;
@@ -154,6 +166,15 @@ export default function ProfilePage() {
           <button className="profile-save-button" type="submit" disabled={saving}><Save size={17} /> {saving ? "Saving…" : "Save profile"}</button>
         </form>
       </div>
+      <section className="profile-logout-section" aria-label="Account sign out">
+        <div className="profile-logout-copy">
+          <h2>Finished for now?</h2>
+          <p>Log out of your MediaPark account on this device.</p>
+        </div>
+        <button className="profile-logout-button" type="button" onClick={() => void handleSignOut()} disabled={signingOut}>
+          <LogOut size={17} /> {signingOut ? "Logging out…" : "Log out"}
+        </button>
+      </section>
     </section>
   );
 }
