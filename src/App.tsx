@@ -14,6 +14,7 @@ const CreatorCommunity = lazy(() => import("./CreatorCommunity"));
 const DirectMessages = lazy(() => import("./DirectMessages"));
 const CreatorVideos = lazy(() => import("./CreatorVideos"));
 import AuthScreen from "./AuthScreen";
+import AdminGate from "./AdminGate";
 import MyProjectsDashboard from "./MyProjectsDashboard";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
