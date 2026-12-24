@@ -56,6 +56,8 @@ const youtubeVideos = [
   { id: "MgA9JKlC9-k", title: "Muziki Rwanda · Video 3" },
 ];
 
+
+
 const feedItems = [
   { name: "Nia Creates", handle: "@niacreates", time: "12 min ago", title: "A little sunset, a little sound 🌅", kind: "VIDEO", icon: Video, tone: "feed-art-one", likes: "2.4k" },
   { name: "Kivu Sound", handle: "@kivusound", time: "38 min ago", title: "New beat idea — late night in Kigali", kind: "AUDIO", icon: Headphones, tone: "feed-art-two", likes: "986" },
@@ -381,17 +383,6 @@ function App() {
           {activeNav === "Discover" ? (
             <section className="section-block discover-section" aria-label="Discover MediaPark">
               <div className="section-heading"><div><div className="overline">MEDIA PARK · DISCOVER</div><h1>Discover</h1><p>Videos first. Switch to audio or other creator posts whenever you like.</p></div></div>
-              <div className="discover-quick-links" role="group" aria-label="Explore MediaPark content">
-                <button className={"discover-quick-link discover-quick-video " + (discoverCategory === "VIDEO" ? "active" : "")} aria-pressed={discoverCategory === "VIDEO"} onClick={() => setDiscoverCategory("VIDEO")}>
-                  <span className="discover-quick-icon"><MonitorPlay size={25} /></span><span><b>Explore videos</b><small>Watch creator videos</small></span><ChevronRight size={19} />
-                </button>
-                <button className={"discover-quick-link discover-quick-audio " + (discoverCategory === "AUDIO" ? "active" : "")} aria-pressed={discoverCategory === "AUDIO"} onClick={() => setDiscoverCategory("AUDIO")}>
-                  <span className="discover-quick-icon"><Headphones size={24} /></span><span><b>Explore audio</b><small>Sounds and music</small></span><ChevronRight size={19} />
-                </button>
-                <button className={"discover-quick-link discover-quick-news " + (discoverCategory === "NEWS" ? "active" : "")} aria-pressed={discoverCategory === "NEWS"} onClick={() => setDiscoverCategory("NEWS")}>
-                  <span className="discover-quick-icon"><Newspaper size={24} /></span><span><b>Explore news</b><small>Stories and updates</small></span><ChevronRight size={19} />
-                </button>
-              </div>
               <div className="discover-filter-bar" role="group" aria-label="More discovery categories">
                 {[["VIDEO","Videos"],["AUDIO","Audio"],["PHOTO","Photos"],["CREATOR","Creators"],["NEWS","News"],["All","All"]].map(([category,label]) => <button key={category} className={"discover-filter " + (discoverCategory === category ? "active" : "")} aria-pressed={discoverCategory === category} onClick={() => setDiscoverCategory(category)}>{label}</button>)}
               </div>
@@ -399,10 +390,27 @@ function App() {
                 <Suspense fallback={<div className="auth-loading">Loading creator videos…</div>}><CreatorVideos onRequestSignIn={() => setPendingFeature("Videos")} /></Suspense>
               ) : (
                 <div className="discover-layout"><div className="feed-list">
-                  {visibleFeedItems.filter(item => item.kind !== "VIDEO").map((item) => { const Icon = item.icon; return <article className="feed-card" key={item.name}><div className={"feed-art " + item.tone}><span className="feed-kind"><Icon size={13} /> {item.kind}</span><span className="feed-wildlife" aria-hidden="true">{item.kind === "AUDIO" ? "🦜" : "🦉"}</span><span className="feed-art-symbol">{item.kind === "AUDIO" ? <AudioLines size={46} /> : item.kind === "PHOTO" ? <Image size={43} /> : item.kind === "NEWS" ? <Newspaper size={43} /> : <UserCircle size={43} />}</span><span className="feed-art-caption">{item.kind === "AUDIO" ? "SOUND OF THE CITY" : item.kind === "PHOTO" ? "PHOTO STORIES" : item.kind === "NEWS" ? "THE DAILY EDIT" : "CREATOR SPOTLIGHT"}</span></div><div className="feed-body"><div className="feed-author"><div className="avatar">{item.name.charAt(0)}</div><div><b>{item.name}</b><small>{item.handle} · {item.time}</small></div></div><h3>{item.title}</h3></div></article>; })}
-                  {visibleFeedItems.filter(item => item.kind !== "VIDEO").length === 0 && <div className="empty-state">No posts are available in this category yet. New creator posts will appear here.</div>}
+                  <div className="empty-state">
+                    <b>{discoverCategory === "AUDIO" ? "No public audio posts yet" : discoverCategory === "PHOTO" ? "No public image posts yet" : discoverCategory === "NEWS" ? "News discovery is coming soon" : discoverCategory === "CREATOR" ? "Creator profiles are coming soon" : "No other public posts yet"}</b>
+                    <span>{discoverCategory === "AUDIO" ? "Public audio uploads will appear here when Audio Studio publishing is connected." : discoverCategory === "PHOTO" ? "Public images and artwork will appear here when image-post publishing is connected." : "Public creator videos are available in the Videos section."}</span>
+                    <button className="discover-filter active" onClick={() => setDiscoverCategory("VIDEO")}>Watch public videos</button>
+                  </div>
                 </div></div>
               )}
+              <div className="discover-quick-links" role="group" aria-label="Explore MediaPark content">
+                <button className={"discover-quick-link discover-quick-video " + (discoverCategory === "VIDEO" ? "active" : "")} aria-pressed={discoverCategory === "VIDEO"} onClick={() => setDiscoverCategory("VIDEO")}>
+                  <span className="discover-quick-icon"><MonitorPlay size={25} /></span><span><b>Explore videos</b><small>Watch creator videos</small></span><ChevronRight size={19} />
+                </button>
+                <button className={"discover-quick-link discover-quick-audio " + (discoverCategory === "AUDIO" ? "active" : "")} aria-pressed={discoverCategory === "AUDIO"} onClick={() => setDiscoverCategory("AUDIO")}>
+                  <span className="discover-quick-icon"><Headphones size={24} /></span><span><b>Explore audio</b><small>Posted sounds and music</small></span><ChevronRight size={19} />
+                </button>
+                <button className={"discover-quick-link discover-quick-photo " + (discoverCategory === "PHOTO" ? "active" : "")} aria-pressed={discoverCategory === "PHOTO"} onClick={() => setDiscoverCategory("PHOTO")}>
+                  <span className="discover-quick-icon"><Image size={24} /></span><span><b>Explore photos</b><small>Posted images and artwork</small></span><ChevronRight size={19} />
+                </button>
+                <button className={"discover-quick-link discover-quick-news " + (discoverCategory === "NEWS" ? "active" : "")} aria-pressed={discoverCategory === "NEWS"} onClick={() => setDiscoverCategory("NEWS")}>
+                  <span className="discover-quick-icon"><Newspaper size={24} /></span><span><b>Explore news</b><small>Stories and updates</small></span><ChevronRight size={19} />
+                </button>
+              </div>
             </section>
           ) : activeNav === "Videos" ? (
             <Suspense fallback={<div className="auth-loading">Opening Explore Videos…</div>}><CreatorVideos onRequestSignIn={() => setPendingFeature("Videos")} /></Suspense>
