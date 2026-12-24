@@ -1,6 +1,6 @@
 (() => {
   const animals = [
-    { id: "parrot", label: "African wildlife bird", emoji: "🦜", src: "https://models.vinish.dev/wildlife/giraffe.glb", className: "mpark-animal-parrot" },
+    { id: "giraffe", label: "Giraffe", emoji: "🦒", src: "https://models.vinish.dev/wildlife/giraffe.glb", className: "mpark-animal-parrot" },
     { id: "deer", label: "African lion", emoji: "🦁", src: "https://models.vinish.dev/wildlife/lion.glb", className: "mpark-animal-deer" },
     { id: "squirrel", label: "Red fox", emoji: "🦊", src: "https://models.vinish.dev/wildlife/fox.glb", className: "mpark-animal-squirrel" },
     { id: "elephant", label: "African elephant", emoji: "🐘", src: "https://models.vinish.dev/wildlife/elephant.glb", className: "mpark-animal-elephant" },
