@@ -24,5 +24,7 @@
  .cv-video-info{padding:10px 12px}
 }
 
-/* Always-visible audio affordance for autoplay-muted creator videos. */
-.cv-sound-toggle{position:absolute;z-index:4;top:10px;left:10px;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 11px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(2,12,7,.72);color:#fff;font-size:11px;font-weight:800;cursor:pointer;backdrop-filter:blur(8px);box-shadow:0 2px 12px rgba(0,0,0,.25)}.cv-sound-toggle span{display:grid;place-items:center}
+/* One sound control for the whole Discover feed, not repeated on each video. */
+.cv-global-sound{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid rgba(139,218,163,.38);border-radius:999px;background:rgba(35,139,80,.16);color:#d7f8e1;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
+.cv-global-sound[aria-pressed="true"]{background:#238b50;border-color:#48b976;color:#fff}
+@media(max-width:600px){.cv-global-sound{min-height:34px;padding:7px 9px;font-size:10px}.cv-heading{flex-wrap:wrap}.cv-heading .cv-post-trigger{margin-left:auto}}
