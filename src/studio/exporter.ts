@@ -28,11 +28,13 @@ type Runtime = {
   playing: boolean;
 };
 
+// Prefer Chrome's broadly supported WebM path on mobile/desktop, with MP4
+// retained as an explicit option when the browser reports native support.
 const MIME_CANDIDATES: Array<{ mime: string; extension: string }> = [
-  { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", extension: "mp4" },
-  { mime: "video/webm;codecs=vp9,opus", extension: "webm" },
   { mime: "video/webm;codecs=vp8,opus", extension: "webm" },
+  { mime: "video/webm;codecs=vp9,opus", extension: "webm" },
   { mime: "video/webm", extension: "webm" },
+  { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", extension: "mp4" },
 ];
 
 /** Containers this browser can record to, best first. */
@@ -332,7 +334,7 @@ export async function exportVideo(options: ExportOptions): Promise<ExportResult>
         runtime.image = image;
       } else {
         const element = document.createElement(item.kind === "video" && track.kind === "video" ? "video" : "audio");
-        element.preload = "auto";
+        element.preload = "metadata";
         element.src = item.url;
         element.playbackRate = clip.speed;
         const source = audioContext.createMediaElementSource(element);
@@ -436,7 +438,7 @@ export async function exportVideo(options: ExportOptions): Promise<ExportResult>
     };
 
     render(0);
-    recorder.start(250);
+    recorder.start(1000);
     await new Promise<void>((resolve, reject) => {
       const begin = performance.now();
       let frame = 0;
