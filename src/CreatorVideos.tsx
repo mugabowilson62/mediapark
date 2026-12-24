@@ -100,6 +100,40 @@ export default function CreatorVideos() {
 
   const visibleVideos = useMemo(() => videos.filter(v => category === "All" || v.category === category), [videos, category]);
 
+  // Play only the video that is predominantly visible. Muted autoplay is permitted
+  // by mobile browsers; viewers can unmute with the native controls.
+  useEffect(() => {
+    if (!visibleVideos.length || typeof IntersectionObserver === "undefined") return;
+    const ratios = new Map<string, number>();
+    let activeId = "";
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const id = (entry.target as HTMLElement).dataset.videoId || "";
+        if (id) ratios.set(id, entry.isIntersecting ? entry.intersectionRatio : 0);
+      }
+      const best = [...ratios.entries()].sort((a, b) => b[1] - a[1])[0];
+      if (!best || best[1] < 0.62 || best[0] === activeId) return;
+      const next = videoRefs.current[best[0]];
+      if (!next) return;
+      activeId = best[0];
+      pauseOtherVideos(activeId);
+      next.muted = true;
+      const attempt = next.play();
+      if (attempt && typeof attempt.catch === "function") attempt.catch(() => {
+        // Keep native controls available if the browser or device blocks autoplay.
+      });
+    }, { threshold: [0, 0.25, 0.5, 0.62, 0.75, 0.9, 1] });
+    visibleVideos.forEach(video => {
+      const card = document.getElementById("cv-video-" + video.id);
+      if (card) {
+        card.dataset.videoId = video.id;
+        observer.observe(card);
+      }
+    });
+    return () => observer.disconnect();
+  }, [visibleVideos]);
+
+
   const chooseFile = (next: File | null) => {
     if (!next) return;
     if (!next.type.startsWith("video/")) { setError("Choose a video file from your gallery."); return; }
@@ -253,7 +287,7 @@ export default function CreatorVideos() {
     {loading ? <div className="cv-empty"><LoaderCircle className="cv-spin" size={26}/> Loading creator videos…</div> :
       visibleVideos.length === 0 ? <div className="cv-empty"><VideoIcon size={35}/><b>{category === "All" ? "Your Explore feed starts here" : "No videos in " + category + " yet"}</b><span>Post your first video or choose another category.</span><button onClick={() => setComposerOpen(true)}><Upload size={16}/> Post a video</button></div> :
       <div className="cv-feed">{visibleVideos.map(video => <article className="cv-video-card" id={"cv-video-" + video.id} key={video.id}>
-        <div className="cv-video-stage"><video ref={element => { videoRefs.current[video.id] = element; }} src={video.url} controls playsInline preload="metadata" poster="" onPlay={() => pauseOtherVideos(video.id)} onEnded={() => scrollToNextVideo(video.id)} onLoadedMetadata={e => { if (!video.duration_seconds && Number.isFinite(e.currentTarget.duration)) setVideos(current => current.map(v => v.id === video.id ? { ...v, duration_seconds: Math.floor(e.currentTarget.duration) } : v)); }} /><span className="cv-duration">{formatDuration(video.duration_seconds)}</span><div className="cv-video-rail" aria-label="Video actions"><button className={video.liked ? "is-liked" : ""} aria-label={video.liked ? "Unlike video" : "Like video"} aria-pressed={video.liked} onClick={() => void toggleLike(video)}><Heart size={25} fill={video.liked ? "currentColor" : "none"}/><b>{formatCount(video.likeCount)}</b></button><button aria-label="Comments" onClick={() => void openComments(video.id)}><MessageCircle size={24}/><b>{formatCount(video.commentCount)}</b></button><button aria-label="Share video" onClick={() => { const shareData = { title: video.title || "MediaPark video", text: video.description || "Watch this video on MediaPark", url: video.url }; if (navigator.share) void navigator.share(shareData).catch(() => undefined); else if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(video.url).then(() => setError("Video link copied."), () => setError("Could not copy the video link.")); }}><Share2 size={22}/><b>Share</b></button></div><span className="cv-wildlife-mark" aria-hidden="true">🦋</span></div>
+        <div className="cv-video-stage"><video ref={element => { videoRefs.current[video.id] = element; }} src={video.url} controls playsInline muted preload="metadata" poster="" onPlay={() => pauseOtherVideos(video.id)} onEnded={() => scrollToNextVideo(video.id)} onLoadedMetadata={e => { if (!video.duration_seconds && Number.isFinite(e.currentTarget.duration)) setVideos(current => current.map(v => v.id === video.id ? { ...v, duration_seconds: Math.floor(e.currentTarget.duration) } : v)); }} /><span className="cv-duration">{formatDuration(video.duration_seconds)}</span><div className="cv-video-rail" aria-label="Video actions"><button className={video.liked ? "is-liked" : ""} aria-label={video.liked ? "Unlike video" : "Like video"} aria-pressed={video.liked} onClick={() => void toggleLike(video)}><Heart size={25} fill={video.liked ? "currentColor" : "none"}/><b>{formatCount(video.likeCount)}</b></button><button aria-label="Comments" onClick={() => void openComments(video.id)}><MessageCircle size={24}/><b>{formatCount(video.commentCount)}</b></button><button aria-label="Share video" onClick={() => { const shareData = { title: video.title || "MediaPark video", text: video.description || "Watch this video on MediaPark", url: video.url }; if (navigator.share) void navigator.share(shareData).catch(() => undefined); else if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(video.url).then(() => setError("Video link copied."), () => setError("Could not copy the video link.")); }}><Share2 size={22}/><b>Share</b></button></div><span className="cv-wildlife-mark" aria-hidden="true">🦋</span></div>
         <div className="cv-video-info">
           <div className="cv-creator-line"><button className="cv-avatar" onClick={() => setProfileOpen(video.creator)}>{video.creator?.avatar_url ? <img src={video.creator.avatar_url} alt=""/> : <UserRound size={18}/>}</button><button className="cv-creator-name" onClick={() => setProfileOpen(video.creator)}><b>{nameOf(video.creator)}</b><small>@{video.creator?.username || "creator"}</small></button><span className="cv-category-pill">{video.category}</span></div>
           {video.title && <h2>{video.title}</h2>}
