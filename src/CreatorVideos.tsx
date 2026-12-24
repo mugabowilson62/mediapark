@@ -92,7 +92,7 @@ export default function CreatorVideos() {
 
   const uploadVideoWithProgress = (path: string, videoFile: File, accessToken: string) => new Promise<void>((resolve, reject) => {
     const encodedPath = path.split("/").map(encodeURIComponent).join("/");
-    const url = supabaseUrl.replace(/\\/$/, "") + "/storage/v1/object/creator-videos/" + encodedPath;
+    const url = supabaseUrl.replace(/\/$/, "") + "/storage/v1/object/creator-videos/" + encodedPath;
     let attempt = 0;
     const send = () => {
       const request = new XMLHttpRequest();
@@ -142,8 +142,8 @@ export default function CreatorVideos() {
       await uploadVideoWithProgress(path, file, authData.session.access_token);
       uploaded = true;
 
-      const tags = hashtags.split(/[\\s,]+/)
-        .map(tag => tag.trim().replace(/^#/, "").replace(/[^\\p{L}\\p{N}_]/gu, ""))
+      const tags = hashtags.split(/[\s,]+/)
+        .map(tag => tag.trim().replace(/^#/, "").replace(/[^\p{L}\p{N}_]/gu, ""))
         .filter(Boolean).slice(0, 12);
       const { error: insertError } = await supabase.from("creator_videos").insert({
         author_id: userId,
