@@ -91,24 +91,56 @@ export default function CreatorVideos() {
 
   const publish = async () => {
     if (!userId || !file || posting) return;
-    setPosting(true); setError("");
+    if (!title.trim()) { setError("Add a title before publishing your video."); return; }
+    setPosting(true);
+    setError("");
     const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "mp4";
     const path = userId + "/" + crypto.randomUUID() + "." + extension;
-    const { error: uploadError } = await supabase.storage.from("creator-videos").upload(path, file, { contentType: file.type || "video/mp4", upsert: false, cacheControl: "3600" });
-    if (uploadError) { setError("Upload failed: " + uploadError.message); setPosting(false); return; }
-    const tags = hashtags.split(/[\s,]+/).map(tag => tag.trim().replace(/^#/, "").replace(/[^\p{L}\p{N}_]/gu, "")).filter(Boolean).slice(0, 12);
-    const { error: insertError } = await supabase.from("creator_videos").insert({
-      author_id: userId, storage_path: path, title: title.trim().slice(0, 120),
-      description: description.trim().slice(0, 2200), hashtags: tags, category: postCategory,
-      audience, duration_seconds: duration, file_size_bytes: file.size,
-    });
-    if (insertError) {
-      await supabase.storage.from("creator-videos").remove([path]);
-      setError("Your video uploaded, but its post could not be saved: " + insertError.message);
-      setPosting(false); return;
+    let uploaded = false;
+    try {
+      const { error: uploadError } = await supabase.storage.from("creator-videos").upload(path, file, {
+        contentType: file.type || (extension === "webm" ? "video/webm" : "video/mp4"),
+        upsert: false,
+        cacheControl: "3600",
+      });
+      if (uploadError) throw new Error("Upload failed: " + uploadError.message);
+      uploaded = true;
+
+      const tags = hashtags.split(/[\\s,]+/)
+        .map(tag => tag.trim().replace(/^#/, "").replace(/[^\\p{L}\\p{N}_]/gu, ""))
+        .filter(Boolean).slice(0, 12);
+      const { error: insertError } = await supabase.from("creator_videos").insert({
+        author_id: userId,
+        storage_path: path,
+        title: title.trim().slice(0, 120),
+        description: description.trim().slice(0, 2200),
+        hashtags: tags,
+        category: postCategory,
+        audience,
+        duration_seconds: duration,
+        file_size_bytes: file.size,
+      });
+      if (insertError) throw new Error("The video uploaded, but its post could not be saved: " + insertError.message);
+
+      setFile(null);
+      if (preview) URL.revokeObjectURL(preview);
+      setPreview("");
+      setTitle("");
+      setDescription("");
+      setHashtags("");
+      setDuration(0);
+      setComposerOpen(false);
+      await loadFeed();
+    } catch (error) {
+      if (uploaded) {
+        await supabase.storage.from("creator-videos").remove([path]).catch(() => undefined);
+      }
+      setError(error instanceof Error
+        ? error.message
+        : "Publishing failed because the connection was interrupted. Check your internet connection and try again.");
+    } finally {
+      setPosting(false);
     }
-    setFile(null); setPreview(""); setTitle(""); setDescription(""); setHashtags(""); setDuration(0);
-    setComposerOpen(false); setPosting(false); await loadFeed();
   };
 
   const toggleLike = async (video: FeedVideo) => {
