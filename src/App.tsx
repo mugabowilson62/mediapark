@@ -56,14 +56,7 @@ const youtubeVideos = [
   { id: "MgA9JKlC9-k", title: "Muziki Rwanda · Video 3" },
 ];
 
-const feedItems = [
-  { name: "Nia Creates", handle: "@niacreates", time: "12 min ago", title: "A little sunset, a little sound 🌅", kind: "VIDEO", icon: Video, tone: "feed-art-one", likes: "2.4k" },
-  { name: "Kivu Sound", handle: "@kivusound", time: "38 min ago", title: "New beat idea — late night in Kigali", kind: "AUDIO", icon: Headphones, tone: "feed-art-two", likes: "986" },
-  { name: "World Brief", handle: "@worldbrief", time: "1 hr ago", title: "The stories people are talking about today", kind: "NEWS", icon: Newspaper, tone: "feed-art-three", likes: "1.2k" },
-  { name: "Amahoro Frames", handle: "@amahoroframes", time: "2 hrs ago", title: "Kigali in the golden hour — a photo story", kind: "PHOTO", icon: Image, tone: "feed-art-four", likes: "754" },
-  { name: "Imena Studio", handle: "@imenastudio", time: "3 hrs ago", title: "Meet a creator turning everyday moments into art", kind: "CREATOR", icon: UserCircle, tone: "feed-art-five", likes: "1.8k" },
-  { name: "East Africa Motion", handle: "@eamotion", time: "4 hrs ago", title: "A new short film from the hills", kind: "VIDEO", icon: Video, tone: "feed-art-six", likes: "3.1k" },
-];
+
 
 function readStoredList(key: string): string[] {
   try {
@@ -270,24 +263,6 @@ function App() {
     ]},
   ];
 
-  const visibleFeedItems = [...feedItems].filter((item) => {
-    const query = search.trim().toLowerCase();
-    const matchesSearch = !query || (item.title + " " + item.name + " " + item.handle + " " + item.kind).toLowerCase().includes(query);
-    const matchesSection =
-      activeNav === "Videos" ? item.kind === "VIDEO" :
-      activeNav === "Music" ? item.kind === "AUDIO" :
-      activeNav === "Live news" ? item.kind === "NEWS" :
-      activeNav === "Saved" ? saved.includes(item.name) :
-      true;
-    const matchesCategory = discoverCategory === "All" || item.kind === discoverCategory;
-    return matchesSearch && matchesSection && matchesCategory;
-  }).sort((a, b) => {
-    if (discoverCategory !== "All") return 0;
-    const aEngaged = liked.includes(a.name) || saved.includes(a.name) ? 1 : 0;
-    const bEngaged = liked.includes(b.name) || saved.includes(b.name) ? 1 : 0;
-    return bEngaged - aEngaged;
-  });
-
   const visibleFeatures = features.filter(({ title, description }) => {
     const query = search.trim().toLowerCase();
     return !query || (title + " " + description).toLowerCase().includes(query);
@@ -386,7 +361,10 @@ function App() {
                   <span className="discover-quick-icon"><MonitorPlay size={25} /></span><span><b>Explore videos</b><small>Watch creator videos</small></span><ChevronRight size={19} />
                 </button>
                 <button className={"discover-quick-link discover-quick-audio " + (discoverCategory === "AUDIO" ? "active" : "")} aria-pressed={discoverCategory === "AUDIO"} onClick={() => setDiscoverCategory("AUDIO")}>
-                  <span className="discover-quick-icon"><Headphones size={24} /></span><span><b>Explore audio</b><small>Sounds and music</small></span><ChevronRight size={19} />
+                  <span className="discover-quick-icon"><Headphones size={24} /></span><span><b>Explore audio</b><small>Posted sounds and music</small></span><ChevronRight size={19} />
+                </button>
+                <button className={"discover-quick-link discover-quick-photo " + (discoverCategory === "PHOTO" ? "active" : "")} aria-pressed={discoverCategory === "PHOTO"} onClick={() => setDiscoverCategory("PHOTO")}>
+                  <span className="discover-quick-icon"><Image size={24} /></span><span><b>Explore photos</b><small>Posted images and artwork</small></span><ChevronRight size={19} />
                 </button>
                 <button className={"discover-quick-link discover-quick-news " + (discoverCategory === "NEWS" ? "active" : "")} aria-pressed={discoverCategory === "NEWS"} onClick={() => setDiscoverCategory("NEWS")}>
                   <span className="discover-quick-icon"><Newspaper size={24} /></span><span><b>Explore news</b><small>Stories and updates</small></span><ChevronRight size={19} />
@@ -399,8 +377,11 @@ function App() {
                 <Suspense fallback={<div className="auth-loading">Loading creator videos…</div>}><CreatorVideos onRequestSignIn={() => setPendingFeature("Videos")} /></Suspense>
               ) : (
                 <div className="discover-layout"><div className="feed-list">
-                  {visibleFeedItems.filter(item => item.kind !== "VIDEO").map((item) => { const Icon = item.icon; return <article className="feed-card" key={item.name}><div className={"feed-art " + item.tone}><span className="feed-kind"><Icon size={13} /> {item.kind}</span><span className="feed-wildlife" aria-hidden="true">{item.kind === "AUDIO" ? "🦜" : "🦉"}</span><span className="feed-art-symbol">{item.kind === "AUDIO" ? <AudioLines size={46} /> : item.kind === "PHOTO" ? <Image size={43} /> : item.kind === "NEWS" ? <Newspaper size={43} /> : <UserCircle size={43} />}</span><span className="feed-art-caption">{item.kind === "AUDIO" ? "SOUND OF THE CITY" : item.kind === "PHOTO" ? "PHOTO STORIES" : item.kind === "NEWS" ? "THE DAILY EDIT" : "CREATOR SPOTLIGHT"}</span></div><div className="feed-body"><div className="feed-author"><div className="avatar">{item.name.charAt(0)}</div><div><b>{item.name}</b><small>{item.handle} · {item.time}</small></div></div><h3>{item.title}</h3></div></article>; })}
-                  {visibleFeedItems.filter(item => item.kind !== "VIDEO").length === 0 && <div className="empty-state">No posts are available in this category yet. New creator posts will appear here.</div>}
+                  <div className="empty-state">
+                    <b>{discoverCategory === "AUDIO" ? "No public audio posts yet" : discoverCategory === "PHOTO" ? "No public image posts yet" : discoverCategory === "NEWS" ? "News discovery is coming soon" : discoverCategory === "CREATOR" ? "Creator profiles are coming soon" : "No other public posts yet"}</b>
+                    <span>{discoverCategory === "AUDIO" ? "Public audio uploads will appear here when Audio Studio publishing is connected." : discoverCategory === "PHOTO" ? "Public images and artwork will appear here when image-post publishing is connected." : "Public creator videos are available in the Videos section."}</span>
+                    <button className="discover-filter active" onClick={() => setDiscoverCategory("VIDEO")}>Watch public videos</button>
+                  </div>
                 </div></div>
               )}
             </section>
