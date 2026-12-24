@@ -58,6 +58,15 @@ const youtubeVideos = [
 
 
 
+const feedItems = [
+  { name: "Nia Creates", handle: "@niacreates", time: "12 min ago", title: "A little sunset, a little sound 🌅", kind: "VIDEO", icon: Video, tone: "feed-art-one", likes: "2.4k" },
+  { name: "Kivu Sound", handle: "@kivusound", time: "38 min ago", title: "New beat idea — late night in Kigali", kind: "AUDIO", icon: Headphones, tone: "feed-art-two", likes: "986" },
+  { name: "World Brief", handle: "@worldbrief", time: "1 hr ago", title: "The stories people are talking about today", kind: "NEWS", icon: Newspaper, tone: "feed-art-three", likes: "1.2k" },
+  { name: "Amahoro Frames", handle: "@amahoroframes", time: "2 hrs ago", title: "Kigali in the golden hour — a photo story", kind: "PHOTO", icon: Image, tone: "feed-art-four", likes: "754" },
+  { name: "Imena Studio", handle: "@imenastudio", time: "3 hrs ago", title: "Meet a creator turning everyday moments into art", kind: "CREATOR", icon: UserCircle, tone: "feed-art-five", likes: "1.8k" },
+  { name: "East Africa Motion", handle: "@eamotion", time: "4 hrs ago", title: "A new short film from the hills", kind: "VIDEO", icon: Video, tone: "feed-art-six", likes: "3.1k" },
+];
+
 function readStoredList(key: string): string[] {
   try {
     const stored = window.localStorage.getItem(key);
@@ -262,6 +271,24 @@ function App() {
       { name: "Profile", icon: UserCircle }, { name: "Find friends", icon: Users }, { name: "Messages", icon: MessageCircle }, { name: "Saved", icon: Bookmark }, { name: "Games", icon: Gamepad2 }, { name: "Settings", icon: Settings2 },
     ]},
   ];
+
+  const visibleFeedItems = [...feedItems].filter((item) => {
+    const query = search.trim().toLowerCase();
+    const matchesSearch = !query || (item.title + " " + item.name + " " + item.handle + " " + item.kind).toLowerCase().includes(query);
+    const matchesSection =
+      activeNav === "Videos" ? item.kind === "VIDEO" :
+      activeNav === "Music" ? item.kind === "AUDIO" :
+      activeNav === "Live news" ? item.kind === "NEWS" :
+      activeNav === "Saved" ? saved.includes(item.name) :
+      true;
+    const matchesCategory = discoverCategory === "All" || item.kind === discoverCategory;
+    return matchesSearch && matchesSection && matchesCategory;
+  }).sort((a, b) => {
+    if (discoverCategory !== "All") return 0;
+    const aEngaged = liked.includes(a.name) || saved.includes(a.name) ? 1 : 0;
+    const bEngaged = liked.includes(b.name) || saved.includes(b.name) ? 1 : 0;
+    return bEngaged - aEngaged;
+  });
 
   const visibleFeatures = features.filter(({ title, description }) => {
     const query = search.trim().toLowerCase();
