@@ -11,7 +11,9 @@
     width:100%!important; height:100%!important; min-height:0!important; max-height:100%!important;
     overflow:hidden!important; padding:0 0 2px!important; gap:clamp(5px,.85vh,8px)!important;
     zoom:.86;
+    background:radial-gradient(ellipse at 78% 8%,rgba(106,203,130,.27),transparent 27%),radial-gradient(ellipse at 12% 62%,rgba(34,120,67,.25),transparent 34%),linear-gradient(90deg,transparent 43%,rgba(102,190,211,.13) 48%,rgba(129,206,255,.17) 51%,transparent 57%),linear-gradient(145deg,#062317 0%,#071c16 58%,#082a1a 100%);
   }
+  .mobile-dashboard::after { content:"";position:absolute;z-index:0;left:-4%;right:-4%;bottom:-2px;height:13%;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(153,226,255,.26),transparent 48%),linear-gradient(180deg,rgba(25,119,137,.12),rgba(4,49,39,.58));border-radius:50% 50% 0 0; }
   .mobile-dashboard > :not(.mpark-wildlife-layer) { position:relative; z-index:2; flex-shrink:0; }
   .mpark-wildlife-layer { display:block; position:absolute; z-index:3; inset:0; overflow:hidden; pointer-events:none; }
   .mpark-animal { position:absolute; display:block; pointer-events:none; filter:drop-shadow(0 7px 6px rgba(0,0,0,.58)); }
@@ -34,6 +36,7 @@
   .mobile-tool-icon { width:32px!important;height:32px!important; }
   .mobile-space-row { gap:5px!important; }
   .mobile-space-row button { height:30px!important; min-height:30px!important; }
+  .mobile-dashboard > .mobile-tool-groups { flex-shrink:1!important; }
   .mobile-tool-groups { display:grid!important; grid-template-columns:minmax(0,1fr)!important; gap:6px!important; flex:1 1 auto!important; min-height:0!important; overflow:hidden!important; }
   .mobile-tool-group { min-height:0!important; padding:8px 9px!important; overflow:hidden!important; }
   .mobile-tool-group-heading { margin-bottom:6px!important; }
