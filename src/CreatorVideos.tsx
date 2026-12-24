@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Heart, MessageCircle, Plus, Upload, X, Eye, Users, Lock, Hash, UserRound, Send, LoaderCircle, Video as VideoIcon } from "lucide-react";
-import { supabase } from "./lib/supabase";
+import { supabase, supabasePublishableKey, supabaseUrl } from "./lib/supabase";
 import { useAuth } from "./AuthContext";
 import "./creator-videos.css";
 
@@ -23,6 +23,7 @@ export default function CreatorVideos() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [posting, setPosting] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
   const [composerOpen, setComposerOpen] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
@@ -89,6 +90,44 @@ export default function CreatorVideos() {
     setError("");
   };
 
+  const uploadVideoWithProgress = (path: string, videoFile: File, accessToken: string) => new Promise<void>((resolve, reject) => {
+    const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+    const url = supabaseUrl.replace(/\\/$/, "") + "/storage/v1/object/creator-videos/" + encodedPath;
+    let attempt = 0;
+    const send = () => {
+      const request = new XMLHttpRequest();
+      request.open("POST", url);
+      request.setRequestHeader("Authorization", "Bearer " + accessToken);
+      request.setRequestHeader("apikey", supabasePublishableKey);
+      request.setRequestHeader("Content-Type", videoFile.type || "application/octet-stream");
+      request.setRequestHeader("Cache-Control", "3600");
+      request.setRequestHeader("x-upsert", "false");
+      request.upload.onprogress = event => {
+        if (event.lengthComputable) setUploadProgress(Math.min(99, Math.round(event.loaded / event.total * 100)));
+      };
+      request.onload = () => {
+        if (request.status >= 200 && request.status < 300) {
+          setUploadProgress(100);
+          resolve();
+          return;
+        }
+        let message = "Storage returned HTTP " + request.status + ".";
+        try {
+          const body = JSON.parse(request.responseText) as { message?: string; error?: string };
+          message = body.message || body.error || message;
+        } catch { /* Keep the HTTP status message. */ }
+        reject(new Error("Upload failed: " + message));
+      };
+      request.onerror = () => {
+        if (attempt++ < 2) window.setTimeout(send, 900 * attempt);
+        else reject(new Error("Connection interrupted during upload. Check your signal and try again; the post was not published."));
+      };
+      request.onabort = () => reject(new Error("Upload was cancelled."));
+      request.send(videoFile);
+    };
+    send();
+  });
+
   const publish = async () => {
     if (!userId || !file || posting) return;
     if (!title.trim()) { setError("Add a title before publishing your video."); return; }
@@ -98,12 +137,9 @@ export default function CreatorVideos() {
     const path = userId + "/" + crypto.randomUUID() + "." + extension;
     let uploaded = false;
     try {
-      const { error: uploadError } = await supabase.storage.from("creator-videos").upload(path, file, {
-        contentType: file.type || (extension === "webm" ? "video/webm" : "video/mp4"),
-        upsert: false,
-        cacheControl: "3600",
-      });
-      if (uploadError) throw new Error("Upload failed: " + uploadError.message);
+      const { data: authData, error: authError } = await supabase.auth.getSession();
+      if (authError || !authData.session?.access_token) throw new Error("Your sign-in session expired. Sign in again before uploading.");
+      await uploadVideoWithProgress(path, file, authData.session.access_token);
       uploaded = true;
 
       const tags = hashtags.split(/[\\s,]+/)
@@ -140,6 +176,7 @@ export default function CreatorVideos() {
         : "Publishing failed because the connection was interrupted. Check your internet connection and try again.");
     } finally {
       setPosting(false);
+      setUploadProgress(0);
     }
   };
 
@@ -214,7 +251,7 @@ export default function CreatorVideos() {
       <label><span className="cv-label-icon"><Hash size={14}/> Hashtags</span><input value={hashtags} onChange={e => setHashtags(e.target.value)} placeholder="#comedy #music #madeinrwanda"/></label>
       <div className="cv-form-row"><label>Category<select value={postCategory} onChange={e => setPostCategory(e.target.value as Exclude<Category,"All">)}>{categories.filter(c => c !== "All").map(c => <option key={c}>{c}</option>)}</select></label><label>Audience<select value={audience} onChange={e => setAudience(e.target.value as Audience)}><option value="public">Public · everyone</option><option value="followers">Followers only</option><option value="private">Only me</option></select></label></div>
       <div className="cv-audience-note">{audience === "public" ? "Anyone signed in to MediaPark can discover and watch this video." : audience === "followers" ? "Only people who follow your creator profile can watch." : "This video is visible only to you."}</div>
-      <button className="cv-publish" disabled={!file || posting} onClick={() => void publish()}>{posting ? <><LoaderCircle className="cv-spin" size={17}/> Uploading and publishing…</> : <><Upload size={17}/> Publish video</>}</button>
+      <button className="cv-publish" disabled={!file || posting} onClick={() => void publish()}>{posting ? <><LoaderCircle className="cv-spin" size={17}/> Uploading {uploadProgress}% · publishing…</> : <><Upload size={17}/> Publish video</>}</button>
     </section></div>}
     {profileOpen && <div className="cv-modal-backdrop" role="presentation" onClick={() => setProfileOpen(null)}><section className="cv-profile-pop" role="dialog" aria-modal="true" onClick={e => e.stopPropagation()}><button className="cv-profile-close" onClick={() => setProfileOpen(null)}><X size={18}/></button><div className="cv-profile-avatar">{profileOpen.avatar_url ? <img src={profileOpen.avatar_url} alt=""/> : <UserRound size={27}/>}</div><h2>{nameOf(profileOpen)}</h2><p>@{profileOpen.username || "creator"}</p>{profileOpen.bio && <span>{profileOpen.bio}</span>}{profileOpen.id !== userId && <button className="cv-follow" onClick={() => void toggleFollow(profileOpen)}>{following.includes(profileOpen.id) ? "Following" : "Follow creator"}</button>}</section></div>}
   </section>;
