@@ -389,10 +389,14 @@ function App() {
               <div className="discover-filter-bar" role="group" aria-label="Choose discovery content">
                 {[["VIDEO","Videos"],["AUDIO","Audio"],["PHOTO","Photos"],["CREATOR","Creators"],["NEWS","News"],["All","All"]].map(([category,label]) => <button key={category} className={"discover-filter " + (discoverCategory === category ? "active" : "")} aria-pressed={discoverCategory === category} onClick={() => setDiscoverCategory(category)}>{label}</button>)}
               </div>
-              <div className="discover-layout"><div className="feed-list">
-                {visibleFeedItems.map((item) => { const Icon = item.icon; return <article className="feed-card" key={item.name}><div className={"feed-art " + item.tone}><span className="feed-kind"><Icon size={13} /> {item.kind}</span><span className="feed-wildlife" aria-hidden="true">{item.kind === "VIDEO" ? "🦓" : item.kind === "AUDIO" ? "🦜" : "🦉"}</span><span className="feed-art-symbol">{item.kind === "VIDEO" ? <Play size={34} fill="currentColor" /> : item.kind === "AUDIO" ? <AudioLines size={46} /> : <Newspaper size={43} />}</span><span className="feed-art-caption">{item.kind === "VIDEO" ? "MOMENTS IN MOTION" : item.kind === "AUDIO" ? "SOUND OF THE CITY" : "THE DAILY EDIT"}</span></div><div className="feed-body"><div className="feed-author"><div className="avatar">{item.name.charAt(0)}</div><div><b>{item.name}</b><small>{item.handle} · {item.time}</small></div></div><h3>{item.title}</h3></div></article>; })}
-                {visibleFeedItems.length === 0 && <div className="empty-state">No posts are available in this preview yet.</div>}
-              </div></div>
+              {discoverCategory === "VIDEO" ? (
+                <Suspense fallback={<div className="auth-loading">Loading creator videos…</div>}><CreatorVideos /></Suspense>
+              ) : (
+                <div className="discover-layout"><div className="feed-list">
+                  {visibleFeedItems.filter(item => item.kind !== "VIDEO").map((item) => { const Icon = item.icon; return <article className="feed-card" key={item.name}><div className={"feed-art " + item.tone}><span className="feed-kind"><Icon size={13} /> {item.kind}</span><span className="feed-wildlife" aria-hidden="true">{item.kind === "AUDIO" ? "🦜" : "🦉"}</span><span className="feed-art-symbol">{item.kind === "AUDIO" ? <AudioLines size={46} /> : item.kind === "PHOTO" ? <Image size={43} /> : item.kind === "NEWS" ? <Newspaper size={43} /> : <UserCircle size={43} />}</span><span className="feed-art-caption">{item.kind === "AUDIO" ? "SOUND OF THE CITY" : item.kind === "PHOTO" ? "PHOTO STORIES" : item.kind === "NEWS" ? "THE DAILY EDIT" : "CREATOR SPOTLIGHT"}</span></div><div className="feed-body"><div className="feed-author"><div className="avatar">{item.name.charAt(0)}</div><div><b>{item.name}</b><small>{item.handle} · {item.time}</small></div></div><h3>{item.title}</h3></div></article>; })}
+                  {visibleFeedItems.filter(item => item.kind !== "VIDEO").length === 0 && <div className="empty-state">No posts are available in this category yet. New creator posts will appear here.</div>}
+                </div></div>
+              )}
             </section>
           ) : activeNav === "Videos" ? (
             <Suspense fallback={<div className="auth-loading">Opening Explore Videos…</div>}><CreatorVideos /></Suspense>
