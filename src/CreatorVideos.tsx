@@ -40,8 +40,10 @@ export default function CreatorVideos({ onRequestSignIn }: { onRequestSignIn?: (
   const [profileOpen, setProfileOpen] = useState<Profile | null>(null);
   const [following, setFollowing] = useState<string[]>([]);
   const [busyLike, setBusyLike] = useState<string | null>(null);
-  const [soundEnabledVideo, setSoundEnabledVideo] = useState<string | null>(null);
-  const soundEnabledVideoRef = useRef<string | null>(null);
+  // One feed-wide sound preference: once enabled, it carries across every video.
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const soundEnabledRef = useRef(false);
+  useEffect(() => { soundEnabledRef.current = soundEnabled; }, [soundEnabled]);
   const fileInput = useRef<HTMLInputElement>(null);
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
   const pauseOtherVideos = (activeId: string) => {
@@ -137,13 +139,8 @@ export default function CreatorVideos({ onRequestSignIn }: { onRequestSignIn?: (
       if (!next) return;
       activeId = best[0];
       pauseOtherVideos(activeId);
-      // Autoplay stays muted for browser compatibility; the sound control below
-      // lets viewers enable audio with a direct tap.
-      if (soundEnabledVideoRef.current !== best[0]) {
-        next.muted = true;
-        soundEnabledVideoRef.current = null;
-        setSoundEnabledVideo(null);
-      }
+      // Apply the single feed-wide sound preference to every newly active video.
+      next.muted = !soundEnabledRef.current;
       const attempt = next.play();
       if (attempt && typeof attempt.catch === "function") attempt.catch(() => {
         // Native controls remain available if the browser blocks autoplay.
@@ -154,7 +151,7 @@ export default function CreatorVideos({ onRequestSignIn }: { onRequestSignIn?: (
       if (element) observer.observe(element);
     });
     return () => observer.disconnect();
-  }, [visibleVideos]);
+  }, [visibleVideos, soundEnabled]);
 
 
   const chooseFile = (next: File | null) => {
@@ -309,6 +306,18 @@ export default function CreatorVideos({ onRequestSignIn }: { onRequestSignIn?: (
   return <section className="creator-videos-page">
     <header className="cv-heading">
       <div><span className="cv-eyebrow">MEDIAPARK CREATOR NETWORK</span><h1>Explore videos</h1><p>Fresh stories, music and moments from creators.</p></div>
+      <button type="button" className="cv-global-sound" aria-pressed={soundEnabled} onClick={() => {
+        const enable = !soundEnabledRef.current;
+        soundEnabledRef.current = enable;
+        setSoundEnabled(enable);
+        Object.values(videoRefs.current).forEach(element => {
+          if (!element) return;
+          element.muted = !enable;
+          if (enable) void element.play().catch(() => {
+            setError("Your browser blocked automatic sound. Tap the video once to allow playback; sound will then stay enabled across the feed.");
+          });
+        });
+      }}>{soundEnabled ? <Volume2 size={17}/> : <VolumeX size={17}/>} {soundEnabled ? "Sound on for all" : "Enable sound for all"}</button>
       <button className="cv-post-trigger" onClick={() => { if (requireSignIn()) setComposerOpen(true); }}><Plus size={17}/> Post video</button>
     </header>
     <div className="cv-categories" role="tablist" aria-label="Video categories">
@@ -318,7 +327,7 @@ export default function CreatorVideos({ onRequestSignIn }: { onRequestSignIn?: (
     {loading ? <div className="cv-empty"><LoaderCircle className="cv-spin" size={26}/> Loading creator videos…</div> :
       visibleVideos.length === 0 ? <div className="cv-empty"><VideoIcon size={35}/><b>{category === "All" ? "Your Explore feed starts here" : "No videos in " + category + " yet"}</b><span>Post your first video or choose another category.</span><button onClick={() => { if (requireSignIn()) setComposerOpen(true); }}><Upload size={16}/> Post a video</button></div> :
       <div className="cv-feed">{visibleVideos.map(video => <article className="cv-video-card" id={"cv-video-" + video.id} key={video.id}>
-        <div className="cv-video-stage"><video ref={element => { videoRefs.current[video.id] = element; }} data-video-id={video.id} src={video.url} controls playsInline muted preload="metadata" poster="" onPlay={() => pauseOtherVideos(video.id)} onEnded={() => scrollToNextVideo(video.id)} onLoadedMetadata={e => { if (!video.duration_seconds && Number.isFinite(e.currentTarget.duration)) setVideos(current => current.map(v => v.id === video.id ? { ...v, duration_seconds: Math.floor(e.currentTarget.duration) } : v)); }} /><button type="button" className="cv-sound-toggle" aria-label={soundEnabledVideo === video.id ? "Turn sound off" : "Turn sound on"} aria-pressed={soundEnabledVideo === video.id} onClick={() => { const element = videoRefs.current[video.id]; if (!element) return; const enableSound = element.muted; element.muted = !enableSound; soundEnabledVideoRef.current = enableSound ? video.id : null; setSoundEnabledVideo(enableSound ? video.id : null); if (enableSound) void element.play().catch(() => setError("Tap the video play control, then try sound again.")); }}><span>{soundEnabledVideo === video.id ? <Volume2 size={17}/> : <VolumeX size={17}/>}</span>{soundEnabledVideo === video.id ? "Sound on" : "Tap for sound"}</button><span className="cv-duration">{formatDuration(video.duration_seconds)}</span><div className="cv-video-rail" aria-label="Video actions"><button className={video.liked ? "is-liked" : ""} aria-label={video.liked ? "Unlike video" : "Like video"} aria-pressed={video.liked} onClick={() => void toggleLike(video)}><Heart size={25} fill={video.liked ? "currentColor" : "none"}/><b>{formatCount(video.likeCount)}</b></button><button aria-label="Comments" onClick={() => void openComments(video.id)}><MessageCircle size={24}/><b>{formatCount(video.commentCount)}</b></button><button aria-label="Share video" onClick={() => { const shareData = { title: video.title || "MediaPark video", text: video.description || "Watch this video on MediaPark", url: video.url }; if (navigator.share) void navigator.share(shareData).catch(() => undefined); else if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(video.url).then(() => setError("Video link copied."), () => setError("Could not copy the video link.")); }}><Share2 size={22}/><b>Share</b></button></div><span className="cv-wildlife-mark" aria-hidden="true">🦋</span></div>
+        <div className="cv-video-stage"><video ref={element => { videoRefs.current[video.id] = element; if (element) element.muted = !soundEnabledRef.current; }} data-video-id={video.id} src={video.url} playsInline muted={!soundEnabled} preload="metadata" poster="" onPlay={() => pauseOtherVideos(video.id)} onEnded={() => scrollToNextVideo(video.id)} onLoadedMetadata={e => { if (!video.duration_seconds && Number.isFinite(e.currentTarget.duration)) setVideos(current => current.map(v => v.id === video.id ? { ...v, duration_seconds: Math.floor(e.currentTarget.duration) } : v)); }} /><span className="cv-duration">{formatDuration(video.duration_seconds)}</span><div className="cv-video-rail" aria-label="Video actions"><button className={video.liked ? "is-liked" : ""} aria-label={video.liked ? "Unlike video" : "Like video"} aria-pressed={video.liked} onClick={() => void toggleLike(video)}><Heart size={25} fill={video.liked ? "currentColor" : "none"}/><b>{formatCount(video.likeCount)}</b></button><button aria-label="Comments" onClick={() => void openComments(video.id)}><MessageCircle size={24}/><b>{formatCount(video.commentCount)}</b></button><button aria-label="Share video" onClick={() => { const shareData = { title: video.title || "MediaPark video", text: video.description || "Watch this video on MediaPark", url: video.url }; if (navigator.share) void navigator.share(shareData).catch(() => undefined); else if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(video.url).then(() => setError("Video link copied."), () => setError("Could not copy the video link.")); }}><Share2 size={22}/><b>Share</b></button></div><span className="cv-wildlife-mark" aria-hidden="true">🦋</span></div>
         <div className="cv-video-info">
           <div className="cv-creator-line"><button className="cv-avatar" onClick={() => setProfileOpen(video.creator)}>{video.creator?.avatar_url ? <img src={video.creator.avatar_url} alt=""/> : <UserRound size={18}/>}</button><button className="cv-creator-name" onClick={() => setProfileOpen(video.creator)}><b>{nameOf(video.creator)}</b><small>@{video.creator?.username || "creator"}</small></button><span className="cv-category-pill">{video.category}</span></div>
           {video.title && <h2>{video.title}</h2>}
