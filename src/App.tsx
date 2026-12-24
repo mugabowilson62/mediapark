@@ -14,6 +14,7 @@ const CreatorCommunity = lazy(() => import("./CreatorCommunity"));
 const DirectMessages = lazy(() => import("./DirectMessages"));
 const CreatorVideos = lazy(() => import("./CreatorVideos"));
 import AuthScreen from "./AuthScreen";
+import AdminGate from "./AdminGate";
 import MyProjectsDashboard from "./MyProjectsDashboard";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
@@ -79,6 +80,7 @@ type InstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Pro
 function App() {
   const { session, loading: authLoading, signOut } = useAuth();
   const [startupComplete, setStartupComplete] = useState(false);
+  const [adminRoute, setAdminRoute] = useState(() => window.location.hash === "#admin");
   const [activeNav, setActiveNav] = useState("Discover");
   const [expandedGroups, setExpandedGroups] = useState<string[]>(["EXPLORE"]);
   const [search, setSearch] = useState("");
@@ -191,21 +193,12 @@ function App() {
     }
   }, [session, pendingFeature]);
 
-  // The admin entry point is deliberately absent from navigation. The server still
-  // verifies the app_metadata role before returning any privileged data or actions.
+  // Admin access is a separate route, never a public navigation destination.
   useEffect(() => {
-    const openAdminRoute = () => {
-      if (window.location.hash === "#admin") {
-        if (!session) setActiveNav("Discover");
-        else setActiveNav(session.user.app_metadata?.role === "admin" ? "Admin" : "Discover");
-      } else if (activeNav === "Admin") {
-        setActiveNav("Discover");
-      }
-    };
-    openAdminRoute();
-    window.addEventListener("hashchange", openAdminRoute);
-    return () => window.removeEventListener("hashchange", openAdminRoute);
-  }, [session, activeNav]);
+    const syncAdminRoute = () => setAdminRoute(window.location.hash === "#admin");
+    window.addEventListener("hashchange", syncAdminRoute);
+    return () => window.removeEventListener("hashchange", syncAdminRoute);
+  }, []);
 
   if (!startupComplete) return (
     <main className="mediapark-startup" aria-label="MediaPark starting" style={{ position: "fixed", inset: 0, zIndex: 9999, display: "grid", placeItems: "center", overflow: "hidden", background: "#071b13", color: "#fff", fontFamily: "inherit" }}>
@@ -224,6 +217,8 @@ function App() {
   );
 
   if (authLoading) return <div className="auth-loading">Preparing your MediaPark workspace…</div>;
+
+  if (adminRoute) return <AdminGate />;
 
   if (!session && pendingFeature) return <AuthScreen onCancel={() => setPendingFeature(null)} />;
 
