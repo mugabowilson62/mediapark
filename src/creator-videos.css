@@ -28,3 +28,8 @@
 .cv-global-sound{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:8px 12px;border:1px solid rgba(139,218,163,.38);border-radius:999px;background:rgba(35,139,80,.16);color:#d7f8e1;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
 .cv-global-sound[aria-pressed="true"]{background:#238b50;border-color:#48b976;color:#fff}
 @media(max-width:600px){.cv-global-sound{min-height:34px;padding:7px 9px;font-size:10px}.cv-heading{flex-wrap:wrap}.cv-heading .cv-post-trigger{margin-left:auto}}
+
+/* The first feed video owns the single, persistent feed-wide audio action. */
+.cv-first-audio-button{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:12px 20px;border:1px solid rgba(255,255,255,.65);border-radius:999px;background:rgba(5,24,14,.86);color:#fff;font-size:14px;font-weight:900;letter-spacing:.01em;box-shadow:0 8px 30px rgba(0,0,0,.4);backdrop-filter:blur(8px);cursor:pointer}
+.cv-first-audio-button.is-enabled{background:rgba(24,116,62,.9);border-color:#8ee0a4}
+.cv-first-audio-button:focus-visible{outline:3px solid #a8f0bd;outline-offset:3px}
