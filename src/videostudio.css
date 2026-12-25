@@ -1083,3 +1083,119 @@
 .vs-panel-head-actions{display:flex;align-items:center;gap:5px}
 .vs-mobile-close{display:none}
 @media(max-width:760px){.vs-mobile-close{display:grid}}
+
+
+/* MediaPark phone editor: compact timeline and non-blocking text/sticker drawer. */
+@media (max-width: 760px) {
+  .vs {
+    gap: 5px !important;
+  }
+  .vs-main {
+    flex: 0 0 36% !important;
+    min-height: 108px !important;
+    max-height: 40dvh !important;
+  }
+  .vs-preview {
+    min-height: 0 !important;
+    height: 100% !important;
+    padding: 5px !important;
+  }
+  .vs-bottom {
+    flex: 0 0 clamp(184px, 27dvh, 232px) !important;
+    min-height: 184px !important;
+    max-height: 30dvh !important;
+    overflow: hidden !important;
+  }
+  .vs-transport {
+    flex: 0 0 32px !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    padding: 2px 5px !important;
+  }
+  .vs-timecode b { font-size: 11px !important; }
+  .vs-timecode span { font-size: 8px !important; }
+  .vs-controls .vs-icon-btn { width: 23px !important; height: 25px !important; }
+  .vs-play { width: 28px !important; height: 28px !important; }
+  .vs-tl-scroll {
+    flex: 1 1 0 !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    height: auto !important;
+    overflow: auto !important;
+  }
+  .vs-ruler-row, .vs-ruler {
+    height: 18px !important;
+    min-height: 18px !important;
+  }
+  .vs-track, .vs-lane, .vs-label {
+    height: 25px !important;
+    min-height: 25px !important;
+  }
+  .vs-clip { height: 20px !important; }
+  .vs-add-row { height: 22px !important; }
+  .vs-toolbar {
+    flex: 0 0 32px !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    padding: 1px 3px !important;
+    gap: 2px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+  .vs-tool {
+    min-width: 39px !important;
+    padding: 1px 3px !important;
+    gap: 1px !important;
+    font-size: 7px !important;
+  }
+  .vs-tool svg { width: 13px !important; height: 13px !important; }
+  .vs-tool span { font-size: 7px !important; }
+
+  /* The drawer stays below the preview and scrolls internally on small screens. */
+  .vs.mobile-panel-media .vs-media {
+    top: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    height: min(39dvh, 390px) !important;
+    max-height: min(39dvh, 390px) !important;
+    min-height: 0 !important;
+    z-index: 30 !important;
+    overflow: hidden !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 28px rgba(0,0,0,.48) !important;
+  }
+  .vs.mobile-panel-media .vs-media .vs-text-library {
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    padding: 8px !important;
+    gap: 9px !important;
+  }
+  .vs-text-library .vs-library-section { gap: 6px !important; }
+  .vs-text-library .vs-library-section > b { font-size: 10px !important; }
+  .vs-text-library .vs-template-grid { gap: 5px !important; }
+  .vs-text-library .vs-template-grid button {
+    min-height: 43px !important;
+    padding: 4px !important;
+    gap: 2px !important;
+  }
+  .vs-text-library .vs-template-grid strong { font-size: 14px !important; }
+  .vs-text-library .vs-template-grid span { font-size: 8px !important; }
+  .vs-text-library .vs-sticker-grid { gap: 5px !important; }
+  .vs-text-library .vs-sticker-grid button { font-size: 17px !important; }
+  .vs-text-library .vs-library-section .vs-hint {
+    font-size: 9px !important;
+    line-height: 1.35 !important;
+  }
+}
+@media (max-width: 390px) {
+  .vs-bottom { flex-basis: 184px !important; min-height: 184px !important; }
+  .vs-main { flex-basis: 34% !important; }
+  .vs-tool { min-width: 35px !important; }
+  .vs.mobile-panel-media .vs-media {
+    height: min(37dvh, 340px) !important;
+    max-height: min(37dvh, 340px) !important;
+  }
+}
