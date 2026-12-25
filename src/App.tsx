@@ -16,10 +16,10 @@ const CreatorVideos = lazy(() => import("./CreatorVideos"));
 import AuthScreen from "./AuthScreen";
 import AdminGate from "./AdminGate";
 import MyProjectsDashboard from "./MyProjectsDashboard";
+import CreatorDashboard from "./CreatorDashboard";
 import { useAuth } from "./AuthContext";
 import { supabase } from "./lib/supabase";
 import "./home-hero.css";
-import NatureWorld from "./NatureWorld";
 import "./write-message.css";
 import "./creative-universe.css";
 import "./phase3-discovery.css";
@@ -433,6 +433,7 @@ function App() {
           ) : activeNav === "Image lab" ? (
             <Suspense fallback={<div className="auth-loading">Opening Image Lab…</div>}><ImageLab /></Suspense>
           ) : (<>
+          <CreatorDashboard userId={session?.user.id ?? null} onOpenVideos={() => setActiveNav("Videos")} />
           <MyProjectsDashboard userId={session?.user.id ?? null} onOpenStudio={requestFeature} />
           <section className="mobile-dashboard" aria-label="Mediapark mobile home">
             <div className="mobile-welcome"><div><span className="mobile-eyebrow">YOUR CREATIVE UNIVERSE</span><h1>Welcome to <span>MPARK</span></h1><p>Create. Listen. Share.</p></div><span className="mobile-mark"><AudioLines size={25}/></span></div>
@@ -546,7 +547,6 @@ function App() {
             <div className="homepage-hero-scroll" aria-hidden="true"><span /> SCROLL TO EXPLORE</div>
           </section>
 
-          <NatureWorld />
 
           <section className="section-block">
             <div className="section-heading"><div><div className="overline">PHASE 2 · CREATIVE UNIVERSE</div><h2>One creative universe. Six ways to make.</h2><p>Jump straight into a studio, explore videos, find music or catch up on live stories.</p></div><span className="creative-universe-count">06 CREATIVE SPACES</span></div>
