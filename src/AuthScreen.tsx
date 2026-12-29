@@ -16,6 +16,7 @@ export default function AuthScreen({ onCancel }: { onCancel: () => void }) {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -34,6 +35,7 @@ export default function AuthScreen({ onCancel }: { onCancel: () => void }) {
         setMessage("If an account exists for this email, a password reset link is on its way.");
       } else if (mode === "signup") {
         const cleanUsername = username.trim().toLowerCase().replace(/^@/, "");
+        if (password !== confirmPassword) throw new Error("Your passwords do not match. Please enter them again.");
         if (!/^[a-z0-9_.-]{3,24}$/.test(cleanUsername)) {
           throw new Error("Choose a username with 3–24 letters, numbers, dots, underscores or hyphens.");
         }
@@ -110,7 +112,7 @@ export default function AuthScreen({ onCancel }: { onCancel: () => void }) {
           <p className="auth-password-hint"><KeyRound size={13}/> 3–24 characters: letters, numbers, dots, underscores or hyphens.</p>
         </>}
         <label htmlFor="auth-email">Email address</label><div className="auth-input-wrap"><Mail size={18}/><input id="auth-email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={event => setEmail(event.target.value)} required/></div>
-        {!resetMode && <><div className="auth-label-row"><label htmlFor="auth-password">Password</label>{mode === "signin" && <button type="button" onClick={() => { setResetMode(true); clearFeedback(); }}>Forgot password?</button>}</div><div className="auth-input-wrap"><LockKeyhole size={18}/><input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder={mode === "signup" ? "Create a secure password" : "Enter your password"} minLength={mode === "signup" ? 8 : undefined} value={password} onChange={event => setPassword(event.target.value)} required/><button type="button" className="auth-show-password" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div>{mode === "signup" && <p className="auth-password-hint"><KeyRound size={13}/> Use at least 8 characters. Avoid reusing passwords from other sites.</p>}</>}
+        {!resetMode && <><div className="auth-label-row"><label htmlFor="auth-password">Password</label>{mode === "signin" && <button type="button" onClick={() => { setResetMode(true); clearFeedback(); }}>Forgot password?</button>}</div><div className="auth-input-wrap"><LockKeyhole size={18}/><input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder={mode === "signup" ? "Create a secure password" : "Enter your password"} minLength={mode === "signup" ? 8 : undefined} value={password} onChange={event => setPassword(event.target.value)} required/><button type="button" className="auth-show-password" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div>{mode === "signup" && <><p className="auth-password-hint"><KeyRound size={13}/> Use at least 8 characters. Avoid reusing passwords from other sites.</p><label htmlFor="auth-confirm-password">Confirm password</label><div className="auth-input-wrap"><LockKeyhole size={18}/><input id="auth-confirm-password" type={showPassword ? "text" : "password"} autoComplete="new-password" placeholder="Enter your password again" minLength={8} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} required/></div></>}</>}
         {error && <div className="auth-feedback error" role="alert">{error}</div>}{message && <div className="auth-feedback success" role="status">{message}</div>}
         <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : resetMode ? "Send reset link" : mode === "signin" ? "Enter MediaPark" : "Create my account"} <ArrowRight size={18}/></button>
       </form>
