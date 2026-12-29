@@ -46,7 +46,7 @@ export default function AuthScreen({ onCancel }: { onCancel: () => void }) {
           },
         });
         if (authError) throw authError;
-        if (data.session) {
+        if (data.session && data.user) {
           const { error: profileError } = await supabase.from("profiles").upsert({
             id: data.user.id,
             username: cleanUsername,
