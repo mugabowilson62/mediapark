@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { AudioLines, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Sparkles, ShieldCheck, CirclePlay, Music2, Leaf, KeyRound } from "lucide-react";
+import { AudioLines, ArrowRight, Eye, EyeOff, LockKeyhole, Mail, Sparkles, ShieldCheck, CirclePlay, Music2, Leaf, KeyRound, UserRound } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import "./auth.css";
 
@@ -13,6 +13,7 @@ const featuredVideos = [
 
 export default function AuthScreen({ onCancel }: { onCancel: () => void }) {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -23,33 +24,59 @@ export default function AuthScreen({ onCancel }: { onCancel: () => void }) {
   const clearFeedback = () => { setMessage(""); setError(""); };
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault(); setBusy(true); clearFeedback();
+    event.preventDefault();
+    setBusy(true);
+    clearFeedback();
     try {
       if (resetMode) {
         const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: MEDIAPARK_SITE_URL });
         if (resetError) throw resetError;
         setMessage("If an account exists for this email, a password reset link is on its way.");
       } else if (mode === "signup") {
-        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: MEDIAPARK_SITE_URL } });
+        const cleanUsername = username.trim().toLowerCase().replace(/^@/, "");
+        if (!/^[a-z0-9_.-]{3,24}$/.test(cleanUsername)) {
+          throw new Error("Choose a username with 3–24 letters, numbers, dots, underscores or hyphens.");
+        }
+        const { data, error: authError } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: { username: cleanUsername, full_name: cleanUsername },
+            emailRedirectTo: MEDIAPARK_SITE_URL,
+          },
+        });
         if (authError) throw authError;
-        setMessage(data.session ? "Your account is ready. Welcome to MediaPark!" : "Account created. Check your inbox (and spam folder) for the confirmation link, then sign in.");
+        if (data.session) {
+          const { error: profileError } = await supabase.from("profiles").upsert({
+            id: data.user.id,
+            username: cleanUsername,
+            full_name: cleanUsername,
+            bio: "",
+            updated_at: new Date().toISOString(),
+          });
+          if (profileError) {
+            console.error("MediaPark account created; profile setup needs completion:", profileError.message);
+            setMessage("Your account is ready. You can enter MediaPark and finish setting up your profile.");
+          } else {
+            setMessage("Your account is ready. Welcome to MediaPark!");
+          }
+        } else {
+          setMessage("Your account request was received, but email confirmation is still enabled in the MediaPark Supabase project. The project setting must be switched off before users can enter immediately.");
+        }
       } else {
         const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (authError) throw authError;
       }
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again."); }
-    finally { setBusy(false); }
-  };
-
-  const resendConfirmation = async () => {
-    if (!email.trim()) { setError("Enter your email address first."); return; }
-    setBusy(true); clearFeedback();
-    try {
-      const { error: resendError } = await supabase.auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: MEDIAPARK_SITE_URL } });
-      if (resendError) throw resendError;
-      setMessage("If this address has a pending confirmation, a new email has been sent.");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not resend the confirmation email."); }
-    finally { setBusy(false); }
+    } catch (cause) {
+      const code = typeof cause === "object" && cause !== null && "code" in cause ? String((cause as { code?: unknown }).code ?? "") : "";
+      if (code === "23505") {
+        setError("That username is already taken. Please choose another username and try again.");
+      } else {
+        setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
+      }
+    } finally {
+      setBusy(false);
+    }
   };
 
   return <main className="auth-page">
@@ -74,15 +101,19 @@ export default function AuthScreen({ onCancel }: { onCancel: () => void }) {
     <section className="auth-form-side"><div className="auth-form-card">
       <div className="auth-form-kicker"><span className="auth-kicker-dot"/> WELCOME TO MEDIAPARK</div>
       <h2>{resetMode ? "Reset your password" : mode === "signin" ? "Welcome back." : "Create your account."}</h2>
-      <p className="auth-subtitle">{resetMode ? "We’ll send a secure reset link to your email address." : mode === "signin" ? "Your creative workspace is ready when you are." : "Join the creative universe. Your next idea belongs here."}</p>
+      <p className="auth-subtitle">{resetMode ? "We’ll send a secure reset link to your email address." : mode === "signin" ? "Your creative workspace is ready when you are." : "Choose your username and create your account in a few simple steps."}</p>
       {!resetMode && <div className="auth-tabs" role="tablist" aria-label="Account access"><button type="button" role="tab" aria-selected={mode === "signin"} className={mode === "signin" ? "selected" : ""} onClick={() => { setMode("signin"); clearFeedback(); }}>Sign in</button><button type="button" role="tab" aria-selected={mode === "signup"} className={mode === "signup" ? "selected" : ""} onClick={() => { setMode("signup"); clearFeedback(); }}>Create account</button></div>}
       <form className="auth-form" onSubmit={submit}>
+        {mode === "signup" && !resetMode && <>
+          <label htmlFor="auth-username">Choose a username</label>
+          <div className="auth-input-wrap"><UserRound size={18}/><input id="auth-username" type="text" autoComplete="username" placeholder="yourname" value={username} onChange={event => setUsername(event.target.value)} minLength={3} maxLength={24} pattern="[A-Za-z0-9_.-]{3,24}" title="Use 3–24 letters, numbers, dots, underscores or hyphens." required/></div>
+          <p className="auth-password-hint"><KeyRound size={13}/> 3–24 characters: letters, numbers, dots, underscores or hyphens.</p>
+        </>}
         <label htmlFor="auth-email">Email address</label><div className="auth-input-wrap"><Mail size={18}/><input id="auth-email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={event => setEmail(event.target.value)} required/></div>
         {!resetMode && <><div className="auth-label-row"><label htmlFor="auth-password">Password</label>{mode === "signin" && <button type="button" onClick={() => { setResetMode(true); clearFeedback(); }}>Forgot password?</button>}</div><div className="auth-input-wrap"><LockKeyhole size={18}/><input id="auth-password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder={mode === "signup" ? "Create a secure password" : "Enter your password"} minLength={mode === "signup" ? 8 : undefined} value={password} onChange={event => setPassword(event.target.value)} required/><button type="button" className="auth-show-password" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? "Hide password" : "Show password"}>{showPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div>{mode === "signup" && <p className="auth-password-hint"><KeyRound size={13}/> Use at least 8 characters. Avoid reusing passwords from other sites.</p>}</>}
         {error && <div className="auth-feedback error" role="alert">{error}</div>}{message && <div className="auth-feedback success" role="status">{message}</div>}
         <button className="auth-submit" type="submit" disabled={busy}>{busy ? "Please wait…" : resetMode ? "Send reset link" : mode === "signin" ? "Enter MediaPark" : "Create my account"} <ArrowRight size={18}/></button>
       </form>
-      {mode === "signin" && !resetMode && <button className="auth-resend" type="button" disabled={busy} onClick={() => void resendConfirmation()}>Didn’t receive your confirmation email? <span>Resend it</span></button>}
       {resetMode && <button className="auth-back-link" type="button" onClick={() => { setResetMode(false); clearFeedback(); }}>← Back to sign in</button>}
       <button type="button" className="auth-back-home" onClick={onCancel}>← Explore public MediaPark</button>
       <div className="auth-security-note"><ShieldCheck size={15}/> Secure sign-in · Your projects stay connected to your account</div>
