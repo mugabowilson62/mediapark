@@ -49,21 +49,10 @@ export default function AuthScreen({ onCancel }: { onCancel: () => void }) {
         });
         if (authError) throw authError;
         if (data.session && data.user) {
-          const { error: profileError } = await supabase.from("profiles").upsert({
-            id: data.user.id,
-            username: cleanUsername,
-            full_name: cleanUsername,
-            bio: "",
-            updated_at: new Date().toISOString(),
-          });
-          if (profileError) {
-            console.error("MediaPark account created; profile setup needs completion:", profileError.message);
-            setMessage("Your account is ready. You can enter MediaPark and finish setting up your profile.");
-          } else {
-            setMessage("Your account is ready. Welcome to MediaPark!");
-          }
+          // The database trigger creates the profile atomically with the auth user.
+          setMessage("Your account is ready. Welcome to MediaPark!");
         } else {
-          setMessage("Your account was created, but MediaPark did not receive an active sign-in session. Please try signing in with your new account. If the problem continues, contact MediaPark support.");
+          setMessage("MediaPark did not receive an active sign-in session. Email confirmation must be disabled in Supabase for immediate entry. You can also try signing in if this account already exists.");
         }
       } else {
         const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
@@ -71,10 +60,13 @@ export default function AuthScreen({ onCancel }: { onCancel: () => void }) {
       }
     } catch (cause) {
       const code = typeof cause === "object" && cause !== null && "code" in cause ? String((cause as { code?: unknown }).code ?? "") : "";
-      if (code === "23505") {
-        setError("That username is already taken. Please choose another username and try again.");
+      const details = cause instanceof Error ? cause.message : "Something went wrong. Please try again.";
+      if (code === "23505" || /profiles_username_(?:lower_)?key/i.test(details)) {
+        setError("That username is already taken. Choose a different username and try again.");
+      } else if (/already registered|user already exists|user_already_exists/i.test(details)) {
+        setError("We could not create an account with those details. If you already have a MediaPark account, switch to Sign in.");
       } else {
-        setError(cause instanceof Error ? cause.message : "Something went wrong. Please try again.");
+        setError(details);
       }
     } finally {
       setBusy(false);
