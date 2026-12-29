@@ -521,7 +521,15 @@ export default function VideoStudio({ onNavigateToExplore }: { onNavigateToExplo
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const data = await loadAll();
+      let data: Awaited<ReturnType<typeof loadAll>> = null;
+      try {
+        data = await loadAll();
+      } catch (cause) {
+        if (!cancelled) {
+          console.error("MediaPark video cloud restore failed:", cause);
+          setStatus("Cloud restore is unavailable. Checking this device for your last saved project.");
+        }
+      }
       if (cancelled) return;
       let recovery: { project: Project; aspect: Aspect; name: string } | null = null;
       try {
