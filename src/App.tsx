@@ -244,7 +244,7 @@ function App() {
   };
 
   const handleNavigation = (name: string) => {
-    const protectedFeatures = ["Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Write Message", "Community", "Find friends", "Saved", "Settings", "Profile"];
+    const protectedFeatures = ["My Space", "Video studio", "Audio studio", "AI music", "Image lab", "Games", "Messages", "Write Message", "Community", "Find friends", "Saved", "Settings", "Profile"];
     if (protectedFeatures.includes(name)) {
       requestFeature(name);
       setMobileOpen(false);
@@ -262,7 +262,7 @@ function App() {
 
   const navGroups = [
     { label: "EXPLORE", items: [
-      { name: "Workspace", icon: Compass }, { name: "Discover", icon: TrendingUp }, { name: "Videos", icon: MonitorPlay }, { name: "Music", icon: Headphones }, { name: "Live news", icon: Newspaper },
+      { name: "My Space", icon: Compass }, { name: "Discover", icon: TrendingUp }, { name: "Videos", icon: MonitorPlay }, { name: "Music", icon: Headphones }, { name: "Live news", icon: Newspaper },
     ]},
     { label: "CREATE", items: [
       { name: "AI music", icon: Sparkles }, { name: "Write Message", icon: MessageCircle }, { name: "Audio studio", icon: Mic2 }, { name: "Video studio", icon: Video }, { name: "Image lab", icon: Image },
@@ -311,7 +311,7 @@ function App() {
             </button>
             {isExpanded && <div className="nav-subitems">
               {group.items.map(({ name, icon: Icon }) => (
-                <button className={"nav-item " + (activeNav === name ? "active" : "")} aria-current={activeNav === name ? "page" : undefined} key={name} onClick={() => { handleNavigation(name); if (!["Home", "Discover", "Videos", "Music", "Live news", "Community", "Find friends", "Messages", "Saved", "Write Message", "Video studio", "Audio studio"].includes(name)) showNotice(name); }}>
+                <button className={"nav-item " + (activeNav === name ? "active" : "")} aria-current={activeNav === name ? "page" : undefined} key={name} onClick={() => { handleNavigation(name); if (!["Home", "My Space", "Discover", "Videos", "Music", "Live news", "Community", "Find friends", "Messages", "Saved", "Write Message", "Video studio", "Audio studio"].includes(name)) showNotice(name); }}>
                   <Icon size={18} strokeWidth={1.8} /><span>{name}</span>{name === "Messages" && <i className="unread-dot" />}
                 </button>
               ))}
@@ -432,7 +432,10 @@ function App() {
             <Suspense fallback={<div className="auth-loading">Opening AI Music Studio…</div>}><AIMusicStudio /></Suspense>
           ) : activeNav === "Image lab" ? (
             <Suspense fallback={<div className="auth-loading">Opening Image Lab…</div>}><ImageLab /></Suspense>
-          ) : (<>
+          ) : activeNav === "My Space" ? (<>
+            <CreatorDashboard userId={session?.user.id ?? null} onOpenVideos={() => setActiveNav("Videos")} />
+            <MyProjectsDashboard userId={session?.user.id ?? null} onOpenStudio={requestFeature} />
+          </>) : (<>
           <CreatorDashboard userId={session?.user.id ?? null} onOpenVideos={() => setActiveNav("Videos")} />
           <MyProjectsDashboard userId={session?.user.id ?? null} onOpenStudio={requestFeature} />
           <section className="mobile-dashboard" aria-label="Mediapark mobile home">
@@ -480,7 +483,7 @@ function App() {
               </section>
             </div>
             <div className="mobile-bottom-nav" role="navigation" aria-label="Main navigation">
-              <button onClick={() => handleNavigation("Home")}><Compass size={19}/><span>Workspace</span></button>
+              <button onClick={() => handleNavigation("My Space")}><Compass size={19}/><span>My Space</span></button>
               <button className="active" onClick={() => handleNavigation("Discover")}><TrendingUp size={19}/><span>Discover</span></button>
               <button onClick={() => requestFeature("AI music")}><Sparkles size={20}/><span>Create</span></button>
               <button onClick={() => handleNavigation("Music")}><Headphones size={19}/><span>Music</span></button>
@@ -591,7 +594,7 @@ function App() {
           </div>}
         </div>
         {!studioMode && <nav className="mobile-global-nav" aria-label="MediaPark shortcuts">
-          <button className={activeNav === "Home" ? "active" : ""} onClick={() => handleNavigation("Home")}><Compass size={18}/><span>Workspace</span></button>
+          <button className={activeNav === "My Space" ? "active" : ""} onClick={() => handleNavigation("My Space")}><Compass size={18}/><span>My Space</span></button>
           <button className={["Discover","Videos","Music","Live news"].includes(activeNav) ? "active" : ""} onClick={() => handleNavigation("Discover")}><TrendingUp size={18}/><span>Discover</span></button>
           <button className={["AI music","Write Message","Video studio","Audio studio","Image lab"].includes(activeNav) ? "active" : ""} onClick={() => requestFeature("Video studio")}><Sparkles size={18}/><span>Create</span></button>
           <button className={["Profile","Community","Find friends","Messages","Saved","Games","Settings"].includes(activeNav) ? "active" : ""} onClick={() => handleNavigation("Profile")}><UserCircle size={18}/><span>My space</span></button>
