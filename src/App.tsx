@@ -262,13 +262,13 @@ function App() {
 
   const navGroups = [
     { label: "EXPLORE", items: [
-      { name: "My Space", icon: Compass }, { name: "Discover", icon: TrendingUp }, { name: "Videos", icon: MonitorPlay }, { name: "Music", icon: Headphones }, { name: "Live news", icon: Newspaper },
+      { name: "Discover", icon: TrendingUp }, { name: "Videos", icon: MonitorPlay }, { name: "Music", icon: Headphones }, { name: "Live news", icon: Newspaper },
     ]},
     { label: "CREATE", items: [
       { name: "AI music", icon: Sparkles }, { name: "Write Message", icon: MessageCircle }, { name: "Audio studio", icon: Mic2 }, { name: "Video studio", icon: Video }, { name: "Image lab", icon: Image },
     ]},
     { label: "YOUR SPACE", items: [
-      { name: "Profile", icon: UserCircle }, { name: "Find friends", icon: Users }, { name: "Messages", icon: MessageCircle }, { name: "Saved", icon: Bookmark }, { name: "Games", icon: Gamepad2 }, { name: "Settings", icon: Settings2 },
+      { name: "My Space", icon: Compass }, { name: "Profile", icon: UserCircle }, { name: "Find friends", icon: Users }, { name: "Messages", icon: MessageCircle }, { name: "Saved", icon: Bookmark }, { name: "Games", icon: Gamepad2 }, { name: "Settings", icon: Settings2 },
     ]},
   ];
 
