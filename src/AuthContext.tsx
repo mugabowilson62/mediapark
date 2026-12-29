@@ -16,16 +16,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true;
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (error) console.error("Could not restore MediaPark session:", error.message);
-      if (mounted) {
-        setSession(data.session);
-        setLoading(false);
-      }
+    let authEventReceived = false;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      authEventReceived = true;
+      if (!mounted) return;
+      setSession(nextSession);
+      setLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
+    void supabase.auth.getSession().then(({ data, error }) => {
+      if (error) console.error("Could not restore MediaPark session:", error.message);
+      if (!mounted) return;
+      // An auth event can arrive before getSession resolves. Never overwrite
+      // the newer event state with a stale initial-session response.
+      if (!authEventReceived) setSession(data.session);
+      setLoading(false);
+    }).catch((error: unknown) => {
+      if (!mounted) return;
+      console.error("Could not restore MediaPark session:", error);
+      if (!authEventReceived) setSession(null);
       setLoading(false);
     });
 

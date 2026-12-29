@@ -360,7 +360,15 @@ export default function AudioStudio() {
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const data = await loadAudio();
+      let data: Awaited<ReturnType<typeof loadAudio>> = null;
+      try {
+        data = await loadAudio();
+      } catch (cause) {
+        if (!cancelled) {
+          console.error("MediaPark audio cloud restore failed:", cause);
+          setStatus("Cloud restore is unavailable. Checking this device for your last saved session.");
+        }
+      }
       if (cancelled) return;
       let recovery: { project: AProject; meta: Meta; name: string } | null = null;
       try {
