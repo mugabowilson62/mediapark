@@ -199,3 +199,23 @@
   .auth-submit { min-height: 39px; }
   .auth-security-note { margin-top: 6px; }
 }
+
+
+/* Signup adds a username field. Let shorter phones scroll naturally instead of clipping the form. */
+@media (max-width: 600px) {
+  .auth-page {
+    height: auto;
+    min-height: 100svh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    grid-template-rows: auto auto;
+  }
+  .auth-form-side {
+    min-width: 0;
+    align-items: start;
+  }
+  .auth-form-card {
+    min-width: 0;
+  }
+}
