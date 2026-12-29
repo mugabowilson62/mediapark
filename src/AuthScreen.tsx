@@ -63,7 +63,7 @@ export default function AuthScreen({ onCancel }: { onCancel: () => void }) {
             setMessage("Your account is ready. Welcome to MediaPark!");
           }
         } else {
-          setMessage("Your account request was received, but email confirmation is still enabled in the MediaPark Supabase project. The project setting must be switched off before users can enter immediately.");
+          setMessage("Your account was created, but MediaPark did not receive an active sign-in session. Please try signing in with your new account. If the problem continues, contact MediaPark support.");
         }
       } else {
         const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
