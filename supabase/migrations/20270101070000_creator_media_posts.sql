@@ -16,6 +16,8 @@ create table if not exists public.creator_media_posts (
 create index if not exists creator_media_posts_kind_created_idx
   on public.creator_media_posts(kind, created_at desc);
 alter table public.creator_media_posts enable row level security;
+grant select on public.creator_media_posts to anon;
+grant select, insert, update, delete on public.creator_media_posts to authenticated;
 drop policy if exists "Anyone can read public creator media posts" on public.creator_media_posts;
 create policy "Anyone can read public creator media posts"
   on public.creator_media_posts for select to anon, authenticated using (true);
@@ -32,9 +34,18 @@ create policy "Creators can delete their own media posts"
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
   'creator-media', 'creator-media', true, 52428800,
-  array['image/jpeg','image/png','image/webp','image/gif','audio/mpeg','audio/mp4','audio/wav','audio/x-wav','audio/ogg','audio/webm','audio/aac','audio/flac']
+  array['image/jpeg','image/png','image/webp','image/gif','image/avif','image/bmp','image/heic','image/heif','image/tiff','audio/mpeg','audio/mp4','audio/m4a','audio/x-m4a','audio/wav','audio/x-wav','audio/ogg','audio/webm','audio/aac','audio/flac','audio/aiff','audio/x-aiff','audio/opus','audio/amr','audio/x-ms-wma']
 )
 on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "Visitors can read profiles on public creator media posts" on public.profiles;
+create policy "Visitors can read profiles on public creator media posts"
+  on public.profiles for select to anon
+  using (exists (select 1 from public.creator_media_posts p where p.author_id = profiles.id));
+drop policy if exists "Signed-in users can read profiles on public creator media posts" on public.profiles;
+create policy "Signed-in users can read profiles on public creator media posts"
+  on public.profiles for select to authenticated
+  using (exists (select 1 from public.creator_media_posts p where p.author_id = profiles.id));
 
 drop policy if exists "Creators upload to their own public media folder" on storage.objects;
 create policy "Creators upload to their own public media folder"
