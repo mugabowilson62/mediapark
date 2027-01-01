@@ -32,7 +32,7 @@ export default function CreatorMedia({ kind, searchQuery = "", onRequestSignIn, 
     const authorIds=[...new Set(rows.map(r=>r.author_id))];
     const [profiles,urls]=await Promise.all([
       authorIds.length?supabase.from("profiles").select("id,username,full_name,avatar_url").in("id",authorIds):Promise.resolve({data:[] as Profile[]}),
-      Promise.all(rows.map(r=>r.storage_path?supabase.storage.from(BUCKET).createSignedUrl(r.storage_path,3600):Promise.resolve({data:{signedUrl:""}})))
+      Promise.all(rows.map(r=>Promise.resolve({data:{signedUrl:r.storage_path?supabase.storage.from(BUCKET).getPublicUrl(r.storage_path).data.publicUrl:""}})))
     ]);
     const map=new Map(((profiles.data??[]) as Profile[]).map(p=>[p.id,p]));
     setPosts(rows.map((r,i)=>({...r,url:urls[i].data?.signedUrl??"",creator:map.get(r.author_id)??null})).filter(r=>r.kind==="news"||Boolean(r.url)));
