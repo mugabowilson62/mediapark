@@ -387,7 +387,7 @@ function App() {
                 {[["VIDEO","Videos"],["AUDIO","Audio"],["PHOTO","Photos"],["CREATOR","Creators"],["NEWS","News"],["All","All"]].map(([category,label]) => <button key={category} className={"discover-filter " + (discoverCategory === category ? "active" : "")} aria-pressed={discoverCategory === category} onClick={() => setDiscoverCategory(category)}>{label}</button>)}
               </div>
               {discoverCategory === "VIDEO" ? (
-                <Suspense fallback={<div className="auth-loading">Loading creator videos…</div>}><CreatorVideos onRequestSignIn={() => setPendingFeature("Videos")} /></Suspense>
+                <Suspense fallback={<div className="auth-loading">Loading creator videos…</div>}><CreatorVideos onRequestSignIn={() => setPendingFeature("Videos")} searchQuery={search} /></Suspense>
               ) : (
                 <div className="discover-layout"><div className="feed-list">
                   <div className="empty-state">
@@ -413,7 +413,7 @@ function App() {
               </div>
             </section>
           ) : activeNav === "Videos" ? (
-            <Suspense fallback={<div className="auth-loading">Opening Explore Videos…</div>}><CreatorVideos onRequestSignIn={() => setPendingFeature("Videos")} /></Suspense>
+            <Suspense fallback={<div className="auth-loading">Opening Explore Videos…</div>}><CreatorVideos onRequestSignIn={() => setPendingFeature("Videos")} searchQuery={search} /></Suspense>
           ) : activeNav === "Admin" ? (
             session?.user.app_metadata?.role === "admin" ? <Suspense fallback={<div className="auth-loading">Opening private admin dashboard…</div>}><AdminDashboard /></Suspense> : <div className="auth-loading">Admin access required.</div>
           ) : activeNav === "Write Message" ? (
