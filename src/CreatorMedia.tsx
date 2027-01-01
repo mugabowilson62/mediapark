@@ -99,7 +99,7 @@ export default function CreatorMedia({ kind, searchQuery = "", onRequestSignIn, 
       </article>)}</div>}
     {open&&<div className="cm-backdrop" onClick={()=>!busy&&setOpen(false)}><section className="cm-composer" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}>
       <header><div><small>SHARE WITH MEDIAPARK</small><h2>{kind==="news"?"Write a news update":`Create a ${label} post`}</h2></div><button onClick={()=>setOpen(false)} disabled={busy} aria-label="Close"><X size={18}/></button></header>
-      {kind!=="news"&&<div className="cm-picker" onClick={()=>input.current?.click()}><input ref={input} type="file" accept={kind==="photo"?"image/*":"audio/*"} onChange={e=>{choose(e.currentTarget.files?.[0]??null);e.currentTarget.value=""}}/>
+      {kind!=="news"&&<div className="cm-picker" onClick={e=>{if((e.target as HTMLElement).closest("audio,button"))return;input.current?.click()}}><input ref={input} type="file" accept={kind==="photo"?"image/*":"audio/*"} onChange={e=>{choose(e.currentTarget.files?.[0]??null);e.currentTarget.value=""}}/>
         {preview?(kind==="photo"?<img src={preview} alt="Selected upload"/>:<audio src={preview} controls/>):<><Upload size={25}/><b>Choose from your device</b><span>Files from your PC, phone, or exported MediaPark projects.</span><small>Maximum 50 MB</small></>}
         {file&&<span>{file.name}</span>}
       </div>}
