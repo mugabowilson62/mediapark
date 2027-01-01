@@ -181,6 +181,9 @@ function AudioExportDialog({ project, sources, meta, setMeta, name, onClose }: {
       if (cancelled.current) return;
       const recorded = await recordSuccessfulExport("audio");
       if (!recorded.allowed) { setPhase("paywall"); return; }
+      const exportName = fileName + "." + output.extension;
+      const shareFile = new File([output.blob], exportName, { type: output.blob.type || (output.extension === "mp3" ? "audio/mpeg" : output.extension === "wav" ? "audio/wav" : "audio/mp4") });
+      window.dispatchEvent(new CustomEvent("mediapark:publish-export", { detail: { file: shareFile, kind: "audio" } }));
       const url = URL.createObjectURL(output.blob);
       urlRef.current = url;
       setResult({ url, size: output.blob.size, extension: output.extension, note: output.note });
