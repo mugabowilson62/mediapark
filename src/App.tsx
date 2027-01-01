@@ -13,6 +13,7 @@ const ProfilePage = lazy(() => import("./ProfilePage"));
 const CreatorCommunity = lazy(() => import("./CreatorCommunity"));
 const DirectMessages = lazy(() => import("./DirectMessages"));
 const CreatorVideos = lazy(() => import("./CreatorVideos"));
+const CreatorMedia = lazy(() => import("./CreatorMedia"));
 import AuthScreen from "./AuthScreen";
 import AdminGate from "./AdminGate";
 import MyProjectsDashboard from "./MyProjectsDashboard";
@@ -86,6 +87,7 @@ function App() {
   const [activeNav, setActiveNav] = useState("Discover");
   const [expandedGroups, setExpandedGroups] = useState<string[]>(["EXPLORE"]);
   const [search, setSearch] = useState("");
+  const [pendingShareFile, setPendingShareFile] = useState<File | null>(null);
   const [discoverCategory, setDiscoverCategory] = useState("VIDEO");
   const [notice, setNotice] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -123,6 +125,18 @@ function App() {
     window.addEventListener("beforeinstallprompt", handleInstallAvailable);
     window.addEventListener("appinstalled", handleInstalled);
     return () => { window.removeEventListener("beforeinstallprompt", handleInstallAvailable); window.removeEventListener("appinstalled", handleInstalled); };
+  }, []);
+
+  useEffect(() => {
+    const receiveExport = (event: Event) => {
+      const detail = (event as CustomEvent<{ file?: File; kind?: "audio" | "photo" }>).detail;
+      if (!detail?.file || (detail.kind !== "audio" && detail.kind !== "photo")) return;
+      setPendingShareFile(detail.file);
+      setDiscoverCategory(detail.kind === "audio" ? "AUDIO" : "PHOTO");
+      setActiveNav("Discover");
+    };
+    window.addEventListener("mediapark:publish-export", receiveExport);
+    return () => window.removeEventListener("mediapark:publish-export", receiveExport);
   }, []);
 
   useEffect(() => {
@@ -387,15 +401,16 @@ function App() {
                 {[["VIDEO","Videos"],["AUDIO","Audio"],["PHOTO","Photos"],["CREATOR","Creators"],["NEWS","News"],["All","All"]].map(([category,label]) => <button key={category} className={"discover-filter " + (discoverCategory === category ? "active" : "")} aria-pressed={discoverCategory === category} onClick={() => setDiscoverCategory(category)}>{label}</button>)}
               </div>
               {discoverCategory === "VIDEO" ? (
-                <Suspense fallback={<div className="auth-loading">Loading creator videos…</div>}><CreatorVideos onRequestSignIn={() => setPendingFeature("Videos")} /></Suspense>
+                <Suspense fallback={<div className="auth-loading">Loading creator videos…</div>}><CreatorVideos onRequestSignIn={() => setPendingFeature("Videos")} searchQuery={search} /></Suspense>
+              ) : discoverCategory === "AUDIO" || discoverCategory === "PHOTO" || discoverCategory === "NEWS" ? (
+                <Suspense fallback={<div className="auth-loading">Loading public posts…</div>}>
+                  <CreatorMedia kind={discoverCategory === "AUDIO" ? "audio" : discoverCategory === "PHOTO" ? "photo" : "news"}
+                    searchQuery={search} onRequestSignIn={() => setPendingFeature("Discover")}
+                    initialFile={pendingShareFile}
+                    onInitialFileConsumed={() => setPendingShareFile(null)} />
+                </Suspense>
               ) : (
-                <div className="discover-layout"><div className="feed-list">
-                  <div className="empty-state">
-                    <b>{discoverCategory === "AUDIO" ? "No public audio posts yet" : discoverCategory === "PHOTO" ? "No public image posts yet" : discoverCategory === "NEWS" ? "News discovery is coming soon" : discoverCategory === "CREATOR" ? "Creator profiles are coming soon" : "No other public posts yet"}</b>
-                    <span>{discoverCategory === "AUDIO" ? "Public audio uploads will appear here when Audio Studio publishing is connected." : discoverCategory === "PHOTO" ? "Public images and artwork will appear here when image-post publishing is connected." : "Public creator videos are available in the Videos section."}</span>
-                    <button className="discover-filter active" onClick={() => setDiscoverCategory("VIDEO")}>Watch public videos</button>
-                  </div>
-                </div></div>
+                <div className="discover-layout"><div className="feed-list"><div className="empty-state"><b>Creator profiles</b><span>Explore creator profiles through public video posts for now.</span><button className="discover-filter active" onClick={() => setDiscoverCategory("VIDEO")}>Watch public videos</button></div></div></div>
               )}
               <div className="discover-quick-links" role="group" aria-label="Explore MediaPark content">
                 <button className={"discover-quick-link discover-quick-video " + (discoverCategory === "VIDEO" ? "active" : "")} aria-pressed={discoverCategory === "VIDEO"} onClick={() => setDiscoverCategory("VIDEO")}>
@@ -413,7 +428,7 @@ function App() {
               </div>
             </section>
           ) : activeNav === "Videos" ? (
-            <Suspense fallback={<div className="auth-loading">Opening Explore Videos…</div>}><CreatorVideos onRequestSignIn={() => setPendingFeature("Videos")} /></Suspense>
+            <Suspense fallback={<div className="auth-loading">Opening Explore Videos…</div>}><CreatorVideos onRequestSignIn={() => setPendingFeature("Videos")} searchQuery={search} /></Suspense>
           ) : activeNav === "Admin" ? (
             session?.user.app_metadata?.role === "admin" ? <Suspense fallback={<div className="auth-loading">Opening private admin dashboard…</div>}><AdminDashboard /></Suspense> : <div className="auth-loading">Admin access required.</div>
           ) : activeNav === "Write Message" ? (

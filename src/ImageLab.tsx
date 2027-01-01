@@ -32,7 +32,10 @@ export default function ImageLab(){
   if(removeBg){const image=ctx.getImageData(0,0,canvas.width,canvas.height),d=image.data;const r=d[0],g=d[1],b=d[2],limit=tolerance*4.4;for(let i=0;i<d.length;i+=4){const dist=Math.sqrt((d[i]-r)**2+(d[i+1]-g)**2+(d[i+2]-b)**2);if(dist<limit)d[i+3]=0;else if(dist<limit+24)d[i+3]=Math.round(d[i+3]*(dist-limit)/24)}ctx.putImageData(image,0,0)}
   const blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error("Export failed")),"image/png"));
   const recorded=await recordSuccessfulExport("image");if(!recorded.allowed){setPaywallOpen(true);return;}
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(file.name.replace(/\.[^.]+$/,"")||"mediapark-image")+"-edited.png";a.click();URL.revokeObjectURL(a.href)
+  const exportName=(file.name.replace(/\.[^.]+$/, "")||"mediapark-image")+"-edited.png";
+  const shareFile=new File([blob],exportName,{type:"image/png"});
+  window.dispatchEvent(new CustomEvent("mediapark:publish-export",{detail:{file:shareFile,kind:"photo"}}));
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=exportName;a.click();URL.revokeObjectURL(a.href)
  }catch(e){alert(e instanceof Error?e.message:"Could not export image")}finally{setBusy(false)}};
  return <section className="image-lab">
   <header className="il-header"><div><div className="il-kicker"><Sparkles size={14}/> MEDIAPARK CREATIVE TOOLS</div><h1>Image <span>Lab</span></h1><p>Professional editing tools, right in your browser.</p></div><div className="il-header-actions"><button className="il-quiet" onClick={reset} disabled={!url}><RotateCcw size={16}/> Reset</button><button className="il-export" onClick={()=>void exportImage()} disabled={!url||busy}><Download size={16}/>{busy?"Preparing…":"Export PNG"}</button></div></header>

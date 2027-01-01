@@ -15,7 +15,7 @@ const formatCount = (n: number) => n > 999 ? (n / 1000).toFixed(1).replace(/\.0$
 const formatDuration = (seconds: number) => seconds ? Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0") : "Video";
 const nameOf = (p: Profile | null) => p?.full_name?.trim() || p?.username || "MediaPark creator";
 
-export default function CreatorVideos({ onRequestSignIn }: { onRequestSignIn?: () => void }) {
+export default function CreatorVideos({ onRequestSignIn, searchQuery = "" }: { onRequestSignIn?: () => void; searchQuery?: string }) {
   const { session } = useAuth();
   const userId = session?.user.id ?? "";
   const [videos, setVideos] = useState<FeedVideo[]>([]);
@@ -118,7 +118,21 @@ export default function CreatorVideos({ onRequestSignIn }: { onRequestSignIn?: (
   useEffect(() => { void loadFeed(); }, [loadFeed]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
-  const visibleVideos = useMemo(() => videos.filter(v => category === "All" || v.category === category), [videos, category]);
+  const visibleVideos = useMemo(() => {
+    const query = searchQuery.trim().toLocaleLowerCase();
+    return videos.filter(video => {
+      const matchesCategory = category === "All" || video.category === category;
+      const searchable = [
+        video.title,
+        video.description,
+        video.category,
+        video.creator?.full_name,
+        video.creator?.username,
+        ...(video.hashtags ?? []),
+      ].filter(Boolean).join(" ").toLocaleLowerCase();
+      return matchesCategory && (!query || searchable.includes(query));
+    });
+  }, [videos, category, searchQuery]);
 
   // Observe the actual video element (not the full card), so the play threshold
   // remains reachable on short Android screens where the card is taller than the viewport.
